@@ -19,15 +19,13 @@ export const RegisterForm = () => {
     email: registrationFormData?.email || '',
     phone: registrationFormData?.phone || '',
     password: '',
+    confirmPassword: '',
   });
   const [clientErrors, setClientErrors] = useState({});
 
   const registerMutation = useMutation({
     mutationFn: (userData) => authService.register(userData),
-    onSuccess: (data) => {
-      if (data?.data?.user) {
-        login(data.data.user);
-      }
+    onSuccess: () => {
       // Save form fields so they are populated if the user comes back to use another account
       saveRegistrationFormData({
         firstName: formData.firstName.trim(),
@@ -61,10 +59,23 @@ export const RegisterForm = () => {
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       errors.email = 'Please provide a valid email address.';
     }
+
     if (!formData.password) {
       errors.password = 'Password is required.';
     } else if (formData.password.length < 8) {
       errors.password = 'Password must be at least 8 characters long.';
+    } else if (!/[A-Z]/.test(formData.password)) {
+      errors.password = 'Password must contain at least one uppercase letter (A-Z).';
+    } else if (!/[0-9]/.test(formData.password)) {
+      errors.password = 'Password must contain at least one number (0-9).';
+    } else if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(formData.password)) {
+      errors.password = 'Password must contain at least one special symbol (!@#$%^&* etc.).';
+    }
+
+    if (!formData.confirmPassword) {
+      errors.confirmPassword = 'Please confirm your password.';
+    } else if (formData.password !== formData.confirmPassword) {
+      errors.confirmPassword = 'Passwords do not match.';
     }
 
     setClientErrors(errors);
@@ -80,6 +91,7 @@ export const RegisterForm = () => {
       email: formData.email.trim().toLowerCase(),
       phone: formData.phone.trim() || undefined,
       password: formData.password,
+      confirmPassword: formData.confirmPassword,
     });
   };
 
@@ -174,10 +186,24 @@ export const RegisterForm = () => {
           name="password"
           type="password"
           label="Password"
-          placeholder="At least 8 characters"
+          placeholder="Min 8 chars, uppercase, number & symbol"
           value={formData.password}
           onChange={handleChange}
           error={clientErrors.password}
+          required
+          autoComplete="new-password"
+          helperText="Must contain at least 8 characters, an uppercase letter, a number, and a symbol"
+        />
+
+        <InputField
+          id="register-confirmPassword"
+          name="confirmPassword"
+          type="password"
+          label="Confirm Password"
+          placeholder="Re-enter your password"
+          value={formData.confirmPassword}
+          onChange={handleChange}
+          error={clientErrors.confirmPassword}
           required
           autoComplete="new-password"
         />

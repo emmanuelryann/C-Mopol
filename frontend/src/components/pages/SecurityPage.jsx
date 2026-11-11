@@ -82,6 +82,22 @@ export const SecurityPage = () => {
       setPasswordStatus({ type: 'error', text: 'New password must be at least 8 characters long.' });
       return;
     }
+    if (!/[A-Z]/.test(passwordData.newPassword)) {
+      setPasswordStatus({ type: 'error', text: 'New password must contain at least one uppercase letter (A-Z).' });
+      return;
+    }
+    if (!/[0-9]/.test(passwordData.newPassword)) {
+      setPasswordStatus({ type: 'error', text: 'New password must contain at least one number (0-9).' });
+      return;
+    }
+    if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(passwordData.newPassword)) {
+      setPasswordStatus({ type: 'error', text: 'New password must contain at least one special symbol (!@#$%^&* etc.).' });
+      return;
+    }
+    if (passwordData.currentPassword === passwordData.newPassword) {
+      setPasswordStatus({ type: 'error', text: 'New password cannot be the same as your current password.' });
+      return;
+    }
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       setPasswordStatus({ type: 'error', text: 'New passwords do not match.' });
       return;
@@ -90,6 +106,7 @@ export const SecurityPage = () => {
     changePasswordMutation.mutate({
       currentPassword: passwordData.currentPassword,
       newPassword: passwordData.newPassword,
+      confirmPassword: passwordData.confirmPassword,
     });
   };
 
@@ -153,12 +170,13 @@ export const SecurityPage = () => {
               name="newPassword"
               type="password"
               label="New Password"
-              placeholder="At least 8 characters"
+              placeholder="Min 8 chars, uppercase, number & symbol"
               value={passwordData.newPassword}
               onChange={(e) =>
                 setPasswordData((prev) => ({ ...prev, newPassword: e.target.value }))
               }
               required
+              helperText="Must contain at least 8 characters, an uppercase letter, a number, and a symbol"
             />
 
             <InputField

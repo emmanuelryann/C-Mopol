@@ -3,6 +3,19 @@ import Joi from 'joi';
 // ── Helper ──────────────────────────────────────────────────────
 const objectId = Joi.string().lowercase().pattern(/^[0-9a-fA-F]{24}$/, 'ObjectId');
 
+// Strong password rule: min 8 characters, at least 1 uppercase letter, at least 1 number, at least 1 special symbol
+const strongPassword = Joi.string()
+  .min(8)
+  .pattern(/[A-Z]/, 'uppercase letter')
+  .pattern(/[0-9]/, 'number')
+  .pattern(/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/, 'special symbol')
+  .required()
+  .messages({
+    'string.min': 'Password must be at least 8 characters long.',
+    'string.pattern.name': 'Password must contain at least one {#name}.',
+    'any.required': 'Password is required.',
+  });
+
 /**
  * Validation middleware factory.
  * Validates req.body against the given Joi schema.
@@ -32,7 +45,10 @@ const createUser = Joi.object({
   firstName: Joi.string().trim().min(2).max(50).required(),
   lastName: Joi.string().trim().min(2).max(50).required(),
   email: Joi.string().email().lowercase().trim().required(),
-  password: Joi.string().min(8).required(),
+  password: strongPassword,
+  confirmPassword: Joi.string().valid(Joi.ref('password')).optional().messages({
+    'any.only': 'Passwords do not match.',
+  }),
   phone: Joi.string().allow(''),
 });
 
@@ -40,7 +56,7 @@ const updateUser = Joi.object({
   firstName: Joi.string().trim().min(2).max(50),
   lastName: Joi.string().trim().min(2).max(50),
   email: Joi.string().email().lowercase().trim(),
-  password: Joi.string().min(8),
+  password: strongPassword.optional(),
   phone: Joi.string().allow(''),
 }).min(1);
 
@@ -54,12 +70,18 @@ const forgotPasswordSchema = Joi.object({
 });
 
 const resetPasswordSchema = Joi.object({
-  password: Joi.string().min(8).required(),
+  password: strongPassword,
+  confirmPassword: Joi.string().valid(Joi.ref('password')).optional().messages({
+    'any.only': 'Passwords do not match.',
+  }),
 });
 
 const changePasswordSchema = Joi.object({
   currentPassword: Joi.string().required(),
-  newPassword: Joi.string().min(8).required(),
+  newPassword: strongPassword,
+  confirmPassword: Joi.string().valid(Joi.ref('newPassword')).optional().messages({
+    'any.only': 'Passwords do not match.',
+  }),
 });
 
 // ─────────────────────────────────────────────────────────────────

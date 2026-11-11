@@ -99,15 +99,17 @@ export const DashboardPage = () => {
               : 'Your email address has not been verified yet. Verify your email to activate full account features.'}
           </p>
 
-          <div style={{ marginTop: 'clamp(1rem, 2vw, 1.5rem)' }}>
-            <Link
-              to="/profile/verify-email"
-              className="dashboard-action-btn-link"
-              onClick={handleNavigate('/profile/verify-email')}
-            >
-              {user?.isEmailVerified ? 'View Verification Screen' : 'Verify Email Now'}
-            </Link>
-          </div>
+          {!user?.isEmailVerified && (
+            <div style={{ marginTop: 'clamp(1rem, 2vw, 1.5rem)' }}>
+              <Link
+                to="/profile/verify-email"
+                className="dashboard-action-btn-link"
+                onClick={handleNavigate('/profile/verify-email')}
+              >
+                Verify Email Now
+              </Link>
+            </div>
+          )}
         </section>
 
         {/* Security & Sessions Card */}

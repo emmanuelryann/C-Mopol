@@ -7,28 +7,47 @@ import { Button } from '../common/Button';
 import { AlertNotice } from '../common/AlertNotice';
 
 export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = null }) => {
-  const { unverifiedEmail, markEmailVerified, login } = useAuth();
+  const { unverifiedEmail, markEmailVerified, saveRegistrationFormData, setUnverifiedEmail } = useAuth();
   const [code, setCode] = useState('');
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
 
   const verifyMutation = useMutation({
     mutationFn: (data) => authService.verifyEmail(data),
     onSuccess: (res) => {
-      markEmailVerified();
-      if (res?.user) {
-        login(res.user);
-      }
-      setStatusMessage({
-        type: 'success',
-        text: res?.message || 'Email successfully verified! Redirecting to dashboard...',
-      });
-      setTimeout(() => {
-        if (onVerified) {
+      if (onVerified) {
+        // Flow from Profile verification
+        markEmailVerified();
+        setStatusMessage({
+          type: 'success',
+          text: res?.message || 'Email successfully verified! Redirecting to dashboard...',
+        });
+        setTimeout(() => {
           onVerified();
-        } else {
-          navigate('/dashboard');
+        }, 1500);
+      } else {
+        // Flow from Registration completion:
+        // Clear saved registration form data so the login fields are empty
+        try {
+          if (saveRegistrationFormData) saveRegistrationFormData(null);
+          if (setUnverifiedEmail) setUnverifiedEmail('');
+          sessionStorage.setItem(
+            'auth_notice',
+            'Email address verified and account created successfully! Please sign in with your credentials.'
+          );
+          localStorage.removeItem('c_mopol_reg_data');
+          localStorage.removeItem('c_mopol_unverified_email');
+        } catch {
+          // Ignore storage errors
         }
-      }, 1500);
+
+        setStatusMessage({
+          type: 'success',
+          text: res?.message || 'Email successfully verified! Redirecting to login...',
+        });
+        setTimeout(() => {
+          navigate('/login');
+        }, 1500);
+      }
     },
     onError: (err) => {
       setStatusMessage({

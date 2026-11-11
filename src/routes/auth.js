@@ -268,6 +268,8 @@ router.post('/login', validate(loginUser), async (req, res, next) => {
         lastName: user.lastName,
         email: user.email,
         role: user.role,
+        phone: user.phone,
+        isEmailVerified: Boolean(user.isEmailVerified),
       },
       accessToken,
     });
@@ -447,7 +449,7 @@ router.post('/verify-email', async (req, res, next) => {
       const rawPassword = decryptPassword(pending.encryptedPassword);
 
       // CREATE THE USER IN DATABASE ONLY NOW UPON SUCCESSFUL EMAIL VERIFICATION
-      const newUser = await User.create({
+      await User.create({
         firstName: pending.firstName,
         lastName: pending.lastName,
         email: pending.email,
@@ -459,38 +461,19 @@ router.post('/verify-email', async (req, res, next) => {
       // Remove the pending registration document
       await PendingRegistration.deleteMany({ email: pending.email });
 
-      // Create session and set auth cookies
-      const refreshToken = generateRefreshToken(newUser._id);
-      const session = await createOrUpdateSession(
-        newUser._id,
-        hashToken(refreshToken),
-        req,
-      );
-      const accessToken = generateAccessToken(newUser._id, session._id);
-
-      setCookies(res, accessToken, refreshToken);
-
       // Asynchronously dispatch welcome email
       emailService
         .sendWelcomeEmail({
-          to: newUser.email,
-          firstName: newUser.firstName,
+          to: pending.email,
+          firstName: pending.firstName,
         })
         .catch((err) => console.error('Welcome email dispatch error:', err.message));
 
+      // Do NOT set cookies or create a session here: the user must log in manually with their credentials
       return res.status(200).json({
         success: true,
-        message: 'Email address verified and account created successfully!',
-        user: {
-          _id: newUser._id,
-          firstName: newUser.firstName,
-          lastName: newUser.lastName,
-          email: newUser.email,
-          role: newUser.role,
-          phone: newUser.phone,
-          isEmailVerified: true,
-        },
-        accessToken,
+        message: 'Email address verified and account created successfully! Please log in to your account.',
+        verified: true,
       });
     }
 
@@ -536,8 +519,9 @@ router.post('/verify-email', async (req, res, next) => {
 // Link-based verification
 router.get('/verify-email/:token', async (req, res, next) => {
   try {
-    const { token } = req.params;
-    const hashedToken = hashToken(token);
+    const rawToken = (req.params.token || '').trim();
+    const cleanToken = decodeURIComponent(rawToken);
+    const hashedToken = hashToken(cleanToken);
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
     // ── STEP 1: Check Pending Registration First ──
@@ -550,7 +534,7 @@ router.get('/verify-email/:token', async (req, res, next) => {
       const rawPassword = decryptPassword(pending.encryptedPassword);
 
       // CREATE THE USER IN DATABASE ONLY NOW UPON SUCCESSFUL EMAIL VERIFICATION
-      const newUser = await User.create({
+      await User.create({
         firstName: pending.firstName,
         lastName: pending.lastName,
         email: pending.email,
@@ -561,40 +545,21 @@ router.get('/verify-email/:token', async (req, res, next) => {
 
       await PendingRegistration.deleteMany({ email: pending.email });
 
-      const refreshToken = generateRefreshToken(newUser._id);
-      const session = await createOrUpdateSession(
-        newUser._id,
-        hashToken(refreshToken),
-        req,
-      );
-      const accessToken = generateAccessToken(newUser._id, session._id);
-
-      setCookies(res, accessToken, refreshToken);
-
       emailService
         .sendWelcomeEmail({
-          to: newUser.email,
-          firstName: newUser.firstName,
+          to: pending.email,
+          firstName: pending.firstName,
         })
         .catch((err) => console.error('Welcome email dispatch error:', err.message));
 
       if (req.headers.accept?.includes('text/html')) {
-        return res.redirect(`${frontendUrl}/dashboard?verified=true`);
+        return res.redirect(`${frontendUrl}/login?verified=true`);
       }
 
       return res.status(200).json({
         success: true,
-        message: 'Email address verified and account created successfully.',
-        user: {
-          _id: newUser._id,
-          firstName: newUser.firstName,
-          lastName: newUser.lastName,
-          email: newUser.email,
-          role: newUser.role,
-          phone: newUser.phone,
-          isEmailVerified: true,
-        },
-        accessToken,
+        message: 'Email address verified and account created successfully. Please log in.',
+        verified: true,
       });
     }
 
@@ -606,9 +571,9 @@ router.get('/verify-email/:token', async (req, res, next) => {
 
     if (!user) {
       if (req.headers.accept?.includes('text/html')) {
-        return res.redirect(`${frontendUrl}/login?error=invalid_or_expired_verification_token`);
+        return res.redirect(`${frontendUrl}/login?error=invalid_or_expired_verification_link`);
       }
-      const error = new Error('Verification link is invalid or has expired.');
+      const error = new Error('This verification link is invalid or has expired.');
       error.statusCode = 400;
       return next(error);
     }
@@ -858,12 +823,12 @@ router.post(
         // Generate a random reset token
         const resetToken = crypto.randomBytes(32).toString('hex');
 
-        // Hash it with SHA-256 and store on the user with a 10-minute expiry
+        // Hash it with SHA-256 and store on the user with a 15-minute expiry
         user.passwordResetToken = crypto
           .createHash('sha256')
           .update(resetToken)
           .digest('hex');
-        user.passwordResetExpires = Date.now() + 10 * 60 * 1000;
+        user.passwordResetExpires = Date.now() + 15 * 60 * 1000;
         await user.save();
 
         // Dispatch password reset email via Resend
@@ -876,7 +841,7 @@ router.post(
         // Log in development for testing
         if (process.env.NODE_ENV === 'development') {
           console.log(
-            `\n🔑 [DEV ONLY] Password reset token for ${normalizedEmail}: ${resetToken}\n`,
+            `\n🔑 [DEV ONLY] Password reset key for ${normalizedEmail}: ${resetToken}\n`,
           );
         }
       }
@@ -899,23 +864,36 @@ router.post(
   validate(resetPasswordSchema),
   async (req, res, next) => {
     try {
-      const { token } = req.params;
+      const rawToken = (req.params.token || '').trim();
+      const cleanToken = decodeURIComponent(rawToken);
       const { password } = req.body;
 
       const hashedToken = crypto
         .createHash('sha256')
-        .update(token)
+        .update(cleanToken)
         .digest('hex');
 
       const user = await User.findOne({
         passwordResetToken: hashedToken,
         passwordResetExpires: { $gt: Date.now() },
-      }).select('+passwordResetToken +passwordResetExpires');
+      }).select('+password +passwordResetToken +passwordResetExpires');
 
       if (!user) {
-        const error = new Error('Token is invalid or has expired.');
+        const error = new Error(
+          'This password reset link is invalid or has expired. Please request a new password reset link.',
+        );
         error.statusCode = 400;
         return next(error);
+      }
+
+      // Prevent setting password to the current password
+      if (user.password) {
+        const isSamePassword = await bcrypt.compare(password, user.password);
+        if (isSamePassword) {
+          const error = new Error('New password cannot be the same as your current password.');
+          error.statusCode = 400;
+          return next(error);
+        }
       }
 
       user.password = password;

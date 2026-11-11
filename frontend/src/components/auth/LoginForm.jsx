@@ -19,10 +19,30 @@ export const LoginForm = () => {
 
   const [successNotice, setSuccessNotice] = useState(() => {
     try {
+      if (typeof window !== 'undefined') {
+        const searchParams = new URLSearchParams(window.location.search);
+        if (searchParams.get('verified') === 'true') {
+          return 'Email address verified and account created successfully! Please sign in with your credentials.';
+        }
+      }
       const notice = sessionStorage.getItem('auth_notice');
       if (notice) {
         sessionStorage.removeItem('auth_notice');
         return notice;
+      }
+      return '';
+    } catch {
+      return '';
+    }
+  });
+
+  const [urlErrorNotice] = useState(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const searchParams = new URLSearchParams(window.location.search);
+        if (searchParams.get('error')) {
+          return 'This verification link is invalid or has expired. Please log in or request a new link.';
+        }
       }
       return '';
     } catch {
@@ -86,12 +106,20 @@ export const LoginForm = () => {
       {/* Divider */}
       <AuthDivider text="OR" />
 
-      {/* Success notice (e.g. after password change) */}
+      {/* Success notice (e.g. after password change or email verification) */}
       {successNotice && (
         <AlertNotice
           type="success"
           message={successNotice}
           onClose={() => setSuccessNotice('')}
+        />
+      )}
+
+      {/* URL Error notice (e.g. invalid verification link) */}
+      {urlErrorNotice && !successNotice && (
+        <AlertNotice
+          type="error"
+          message={urlErrorNotice}
         />
       )}
 

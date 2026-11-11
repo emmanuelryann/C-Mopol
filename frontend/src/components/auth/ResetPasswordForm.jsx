@@ -45,14 +45,23 @@ export const ResetPasswordForm = ({ token: propToken = '' }) => {
     const errors = {};
     const effectiveToken = formData.token.trim();
     if (!effectiveToken) {
-      errors.token = 'Reset token is required.';
+      errors.token = 'Password reset security key is required.';
     }
     if (!formData.password) {
       errors.password = 'New password is required.';
     } else if (formData.password.length < 8) {
-      errors.password = 'Password must be at least 8 characters.';
+      errors.password = 'New password must be at least 8 characters long.';
+    } else if (!/[A-Z]/.test(formData.password)) {
+      errors.password = 'New password must contain at least one uppercase letter (A-Z).';
+    } else if (!/[0-9]/.test(formData.password)) {
+      errors.password = 'New password must contain at least one number (0-9).';
+    } else if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(formData.password)) {
+      errors.password = 'New password must contain at least one special symbol (!@#$%^&* etc.).';
     }
-    if (formData.password !== formData.confirmPassword) {
+
+    if (!formData.confirmPassword) {
+      errors.confirmPassword = 'Please confirm your new password.';
+    } else if (formData.password !== formData.confirmPassword) {
       errors.confirmPassword = 'Passwords do not match.';
     }
 
@@ -74,15 +83,20 @@ export const ResetPasswordForm = ({ token: propToken = '' }) => {
     navigate(path);
   };
 
+  const rawErrorMessage = resetMutation.error?.message || 'Password reset failed.';
+  const sanitizedErrorMessage = rawErrorMessage.replace(/token/gi, 'reset link');
+
   return (
     <div className="auth-form-content">
       {successMessage && <AlertNotice type="success" message={successMessage} />}
 
       {resetMutation.isError && (
-        <AlertNotice
-          type="error"
-          message={resetMutation.error?.message || 'Password reset failed.'}
-        />
+        <div style={{ marginBottom: 'clamp(0.75rem, 1.5vw, 1rem)' }}>
+          <AlertNotice
+            type="error"
+            message={sanitizedErrorMessage}
+          />
+        </div>
       )}
 
       <form onSubmit={handleSubmit} noValidate className="auth-native-form">
@@ -90,13 +104,13 @@ export const ResetPasswordForm = ({ token: propToken = '' }) => {
           <InputField
             id="reset-token"
             name="token"
-            label="Reset Token"
-            placeholder="Paste your reset token"
+            label="Security Verification Key"
+            placeholder="Paste your reset security key"
             value={formData.token}
             onChange={handleChange}
             error={clientErrors.token}
             required
-            helperText="Check your email or server log for your 64-character token"
+            helperText="Check your email for your security reset link or verification key"
           />
         )}
 
@@ -105,12 +119,13 @@ export const ResetPasswordForm = ({ token: propToken = '' }) => {
           name="password"
           type="password"
           label="New Password"
-          placeholder="At least 8 characters"
+          placeholder="Min 8 chars, uppercase, number & symbol"
           value={formData.password}
           onChange={handleChange}
           error={clientErrors.password}
           required
           autoComplete="new-password"
+          helperText="Must contain at least 8 characters, an uppercase letter, a number, and a symbol"
         />
 
         <InputField
