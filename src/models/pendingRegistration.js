@@ -74,9 +74,21 @@ const pendingRegistrationSchema = new mongoose.Schema(
       required: true,
       index: { expires: 0 }, // TTL index: MongoDB automatically removes expired pending registrations
     },
+    lastResentAt: {
+      type: Date,
+      default: Date.now,
+    },
   },
   { timestamps: true },
 );
+
+// Explicit TTL index definition
+pendingRegistrationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+// Purge helper for immediate removal of any expired records
+pendingRegistrationSchema.statics.purgeExpired = async function () {
+  return this.deleteMany({ expiresAt: { $lte: new Date() } });
+};
 
 const PendingRegistration = mongoose.model(
   'PendingRegistration',

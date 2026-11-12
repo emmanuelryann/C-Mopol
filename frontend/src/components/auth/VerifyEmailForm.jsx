@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, navigate } from '@reach/router';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
@@ -6,10 +6,76 @@ import authService from '../../services/authService';
 import { Button } from '../common/Button';
 import { AlertNotice } from '../common/AlertNotice';
 
+const RESEND_COOLDOWN_SECONDS = 120; // 2 minutes timer
+
 export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = null }) => {
   const { unverifiedEmail, markEmailVerified, saveRegistrationFormData, setUnverifiedEmail } = useAuth();
   const [code, setCode] = useState('');
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
+
+  const storageKey = `c_mopol_resend_cooldown_${(unverifiedEmail || 'default').toLowerCase()}`;
+
+  // Initialize countdown: check if cooldown is stored in sessionStorage;
+  // if not, activate initial 2-minute timer immediately since an email was just sent
+  const [countdown, setCountdown] = useState(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const storedExpiry = sessionStorage.getItem(storageKey);
+        if (storedExpiry) {
+          const remaining = Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000);
+          if (remaining > 0) return remaining;
+        }
+        // Activate 2-minute timer for the link that was just sent
+        const initialExpiry = Date.now() + RESEND_COOLDOWN_SECONDS * 1000;
+        sessionStorage.setItem(storageKey, String(initialExpiry));
+        return RESEND_COOLDOWN_SECONDS;
+      }
+    } catch {
+      // Fallback
+    }
+    return RESEND_COOLDOWN_SECONDS;
+  });
+
+  // Countdown interval effect
+  useEffect(() => {
+    if (countdown <= 0) return;
+
+    const intervalId = setInterval(() => {
+      try {
+        const storedExpiry = sessionStorage.getItem(storageKey);
+        if (storedExpiry) {
+          const remaining = Math.ceil((parseInt(storedExpiry, 10) - Date.now()) / 1000);
+          if (remaining <= 0) {
+            setCountdown(0);
+            sessionStorage.removeItem(storageKey);
+            clearInterval(intervalId);
+            return;
+          }
+          setCountdown(remaining);
+          return;
+        }
+      } catch {
+        // Fallback
+      }
+
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(intervalId);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [countdown, storageKey]);
+
+  // Format seconds to M:SS (e.g. 1:59)
+  const formatCountdown = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
 
   const verifyMutation = useMutation({
     mutationFn: (data) => authService.verifyEmail(data),
@@ -36,6 +102,7 @@ export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = nul
           );
           localStorage.removeItem('c_mopol_reg_data');
           localStorage.removeItem('c_mopol_unverified_email');
+          sessionStorage.removeItem(storageKey);
         } catch {
           // Ignore storage errors
         }
@@ -60,12 +127,31 @@ export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = nul
   const resendMutation = useMutation({
     mutationFn: () => authService.resendVerification(unverifiedEmail),
     onSuccess: (res) => {
+      // Restart the 2-minute timer on successful resend
+      const newExpiry = Date.now() + RESEND_COOLDOWN_SECONDS * 1000;
+      try {
+        sessionStorage.setItem(storageKey, String(newExpiry));
+      } catch {
+        // Ignore
+      }
+      setCountdown(RESEND_COOLDOWN_SECONDS);
+
       setStatusMessage({
         type: 'success',
         text: res?.message || 'Verification code resent! Please check your inbox.',
       });
     },
     onError: (err) => {
+      const remainingSeconds = err?.data?.remainingSeconds || err?.remainingSeconds;
+      if (remainingSeconds && Number(remainingSeconds) > 0) {
+        const sec = Number(remainingSeconds);
+        setCountdown(sec);
+        try {
+          sessionStorage.setItem(storageKey, String(Date.now() + sec * 1000));
+        } catch {
+          // Ignore
+        }
+      }
       setStatusMessage({
         type: 'error',
         text: err?.message || 'Failed to resend verification code. Please try again later.',
@@ -131,10 +217,15 @@ export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = nul
         <button
           type="button"
           onClick={() => resendMutation.mutate()}
-          disabled={resendMutation.isPending}
+          disabled={resendMutation.isPending || countdown > 0}
           className="verify-text-action-link"
+          aria-disabled={resendMutation.isPending || countdown > 0}
         >
-          {resendMutation.isPending ? 'Resending code...' : 'Resend verification Email'}
+          {resendMutation.isPending
+            ? 'Resending code...'
+            : countdown > 0
+            ? `Resend verification Email in ${formatCountdown(countdown)}`
+            : 'Resend verification Email'}
         </button>
 
         {/* Shown during initial registration verification, hidden on profile verification */}

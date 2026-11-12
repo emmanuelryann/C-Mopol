@@ -49,7 +49,7 @@ export async function request(endpoint, options = {}) {
     response = await fetch(url, config);
   } catch (networkError) {
     throw new ApiError(
-      'Unable to connect to the backend server. Please verify the backend is running on port 5001.',
+      'Server error',
       0
     );
   }

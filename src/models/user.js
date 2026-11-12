@@ -68,6 +68,11 @@ const userSchema = new mongoose.Schema(
       type: Date,
       select: false,
     },
+    lastVerificationEmailSentAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
   },
   { timestamps: true },
 );

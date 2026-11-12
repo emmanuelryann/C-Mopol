@@ -179,6 +179,7 @@ router.post('/register', validate(createUser), async (req, res, next) => {
       verificationCodeHash: hashToken(verificationCode),
       verificationTokenHash: hashToken(verificationToken),
       expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes TTL auto-purge
+      lastResentAt: new Date(),
     });
 
     // 5. Dispatch verification email via Resend
@@ -598,6 +599,8 @@ router.get('/verify-email/:token', async (req, res, next) => {
   }
 });
 
+const RESEND_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes (120 seconds)
+
 // Resend verification code
 router.post('/resend-verification', async (req, res, next) => {
   try {
@@ -614,11 +617,24 @@ router.post('/resend-verification', async (req, res, next) => {
     // ── STEP 1: Check Pending Registration ──
     const pending = await PendingRegistration.findOne({ email: normalizedEmail });
     if (pending) {
+      // Enforce 2-minute cooldown
+      const timeSinceLast = Date.now() - (pending.lastResentAt ? pending.lastResentAt.getTime() : 0);
+      if (timeSinceLast < RESEND_COOLDOWN_MS) {
+        const remainingSeconds = Math.ceil((RESEND_COOLDOWN_MS - timeSinceLast) / 1000);
+        const error = new Error(
+          `Please wait ${remainingSeconds} second${remainingSeconds !== 1 ? 's' : ''} before requesting a new verification email.`,
+        );
+        error.statusCode = 429;
+        error.remainingSeconds = remainingSeconds;
+        return next(error);
+      }
+
       const verificationCode = generateVerificationCode();
       const verificationToken = crypto.randomBytes(32).toString('hex');
 
       pending.verificationCodeHash = hashToken(verificationCode);
       pending.verificationTokenHash = hashToken(verificationToken);
+      pending.lastResentAt = new Date();
       pending.expiresAt = new Date(Date.now() + 15 * 60 * 1000);
       await pending.save();
 
@@ -640,7 +656,7 @@ router.post('/resend-verification', async (req, res, next) => {
     }
 
     // ── STEP 2: Check Existing User ──
-    const user = await User.findOne({ email: normalizedEmail });
+    const user = await User.findOne({ email: normalizedEmail }).select('+lastVerificationEmailSentAt');
 
     // Return generic message to prevent account discovery
     if (!user) {
@@ -657,11 +673,24 @@ router.post('/resend-verification', async (req, res, next) => {
       });
     }
 
+    // Enforce 2-minute cooldown
+    const timeSinceLast = Date.now() - (user.lastVerificationEmailSentAt ? user.lastVerificationEmailSentAt.getTime() : 0);
+    if (timeSinceLast < RESEND_COOLDOWN_MS) {
+      const remainingSeconds = Math.ceil((RESEND_COOLDOWN_MS - timeSinceLast) / 1000);
+      const error = new Error(
+        `Please wait ${remainingSeconds} second${remainingSeconds !== 1 ? 's' : ''} before requesting a new verification email.`,
+      );
+      error.statusCode = 429;
+      error.remainingSeconds = remainingSeconds;
+      return next(error);
+    }
+
     const verificationCode = generateVerificationCode();
     const verificationToken = crypto.randomBytes(32).toString('hex');
 
     user.emailVerificationCode = hashToken(verificationCode);
     user.emailVerificationToken = hashToken(verificationToken);
+    user.lastVerificationEmailSentAt = new Date();
     user.emailVerificationExpires = Date.now() + 15 * 60 * 1000;
     await user.save();
 
@@ -823,12 +852,12 @@ router.post(
         // Generate a random reset token
         const resetToken = crypto.randomBytes(32).toString('hex');
 
-        // Hash it with SHA-256 and store on the user with a 15-minute expiry
+        // Hash it with SHA-256 and store on the user with a 10-minute expiry
         user.passwordResetToken = crypto
           .createHash('sha256')
           .update(resetToken)
           .digest('hex');
-        user.passwordResetExpires = Date.now() + 15 * 60 * 1000;
+        user.passwordResetExpires = Date.now() + 10 * 60 * 1000;
         await user.save();
 
         // Dispatch password reset email via Resend
