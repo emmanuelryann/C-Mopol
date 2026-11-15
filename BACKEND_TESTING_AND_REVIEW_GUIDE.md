@@ -260,7 +260,7 @@ npm run dev
   - `DELETE /sessions/:sessionId`: Invalid session ID format -> `400 Bad Request` (*"Invalid session ID."*).✅
   - `DELETE /sessions/:sessionId`: Attempting to revoke own current session -> `400 Bad Request` (*"Cannot revoke your current session. Use the logout endpoint instead."*).✅
   - `DELETE /sessions/:sessionId`: Non-existent session ID -> `404 Not Found` (*"Session not found."*).✅
-  - Accessing with a revoked session token -> `401 Unauthorized` (*"Session has been revoked. Please log in again."*).
+  - Accessing with a revoked session token -> `401 Unauthorized` (*"Session has been revoked. Please log in again."*).✅
 
 ---
 
