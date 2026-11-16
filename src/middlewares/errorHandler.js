@@ -9,6 +9,7 @@ const notFound = (req, res, next) => {
 
 /**
  * Global Error-Handling Middleware
+ * Returns strictly { success: false, message: ... } to the frontend with no stack traces.
  */
 // eslint-disable-next-line no-unused-vars
 const errorHandler = (err, req, res, next) => {
@@ -24,15 +25,22 @@ const errorHandler = (err, req, res, next) => {
   // Mongoose duplicate key (E11000)
   if (err.code === 11000) {
     statusCode = 409;
-    const field = Object.keys(err.keyValue).join(', ');
-    message = `Duplicate value for field(s): ${field}`;
+    const field = Object.keys(err.keyValue || {}).join(', ');
+    message = field
+      ? `An account or record with this ${field} already exists.`
+      : 'Duplicate record conflict.';
   }
 
   // Mongoose validation error
-  if (err.name === 'ValidationError') {
+  if (err.name === 'ValidationError' && err.errors) {
     statusCode = 400;
-    message = 'Validation failed';
-    err.errors = Object.values(err.errors).map((e) => e.message);
+    const messages = Object.values(err.errors).map((e) => e.message);
+    message = messages.length ? messages.join('. ') : 'Validation failed';
+  }
+
+  // Joi validation error
+  if (err.errors && Array.isArray(err.errors) && err.errors.length) {
+    message = err.errors.join('. ');
   }
 
   // JSON parse error
@@ -41,16 +49,23 @@ const errorHandler = (err, req, res, next) => {
     message = 'Invalid JSON in request body';
   }
 
+  // Clean unescaped quotes from messages
+  if (typeof message === 'string') {
+    message = message.replace(/\"/g, '');
+  }
+
+  // Response strictly contains success and message (plus specific cases like remainingSeconds on rate-limiting)
   const response = {
     success: false,
     message,
-    ...(err.errors && err.errors.length && { errors: err.errors }),
-    ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
+    ...(err.remainingSeconds && { remainingSeconds: err.remainingSeconds }),
   };
 
-  console.error(`❌ [${statusCode}] ${message}`);
-  if (process.env.NODE_ENV === 'development') {
-    console.error(err.stack);
+  // Log errors on server console for debugging, never leak stack trace in HTTP response
+  if (statusCode >= 500) {
+    console.error(`❌ [SERVER ERROR 500] ${req.method} ${req.originalUrl}:`, err);
+  } else {
+    console.warn(`⚠️ [${statusCode}] ${req.method} ${req.originalUrl} - ${message}`);
   }
 
   res.status(statusCode).json(response);

@@ -50,7 +50,7 @@ export const ForgotPasswordForm = () => {
         <div className="forgot-password-success-box">
           <AlertNotice
             type="success"
-            message={`If an account with ${email} exists, a password reset link has been sent. Check your inbox and spam folder.`}
+            message={`A password reset link has been sent to ${email}. Please check your inbox and spam folder.`}
           />
           <div className="auth-switch-prompt" style={{ marginTop: 'clamp(1.5rem, 2.5vw, 2rem)' }}>
             <Link

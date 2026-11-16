@@ -27,9 +27,9 @@ const validate = (schema) => (req, res, next) => {
   });
 
   if (error) {
-    const err = new Error('Validation failed');
+    const messages = error.details.map((d) => d.message.replace(/\"/g, ''));
+    const err = new Error(messages.join('. '));
     err.statusCode = 400;
-    err.errors = error.details.map((d) => d.message);
     return next(err);
   }
 
