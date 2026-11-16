@@ -72,7 +72,6 @@ const pendingRegistrationSchema = new mongoose.Schema(
     expiresAt: {
       type: Date,
       required: true,
-      index: { expires: 0 }, // TTL index: MongoDB automatically removes expired pending registrations
     },
     lastResentAt: {
       type: Date,
@@ -82,7 +81,7 @@ const pendingRegistrationSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Explicit TTL index definition
+// TTL index: MongoDB automatically removes expired pending registrations once expiresAt has passed
 pendingRegistrationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 // Purge helper for immediate removal of any expired records
