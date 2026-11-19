@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 // Authentication Pages
 import { HomePage } from './components/pages/HomePage';
 import { CategoryPage } from './components/pages/CategoryPage';
+import { ProductDetailsPage } from './components/pages/ProductDetailsPage';
 import { LoginPage } from './components/pages/LoginPage';
 import { RegisterPage } from './components/pages/RegisterPage';
 import { VerifyEmailPage } from './components/pages/VerifyEmailPage';
@@ -26,6 +27,7 @@ import './styles/dashboard.css';
 import './styles/security.css';
 import './styles/home.css';
 import './styles/category.css';
+import './styles/product.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -53,6 +55,8 @@ export const App = () => {
                 <CategoryPage path="/category/storage" categoryKey="storage" />
                 <CategoryPage path="/category/gaming" categoryKey="gaming" />
                 <CategoryPage path="/category/:categorySlug" />
+                <ProductDetailsPage path="/product" />
+                <ProductDetailsPage path="/product/:productId" />
                 <LoginPage path="/login" />
                 <RegisterPage path="/signup" />
                 <RegisterPage path="/register" />
