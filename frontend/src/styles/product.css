@@ -1,0 +1,990 @@
+/* ==========================================================================
+   C-MOPOL PRODUCT DETAILS PAGE STYLES
+   - STRICT RESPONSIVE UNITS: ZERO PX USED ANYWHERE.
+   - clamp(), rem, em, %, vw, vh, min(), max() exclusively.
+   - Media queries ONLY for layout-changing device breakpoints.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Root Container & Structural Shell
+   -------------------------------------------------------------------------- */
+.product-page-root {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #F0F4F8;
+  color: #0B1B33;
+  overflow-x: hidden;
+}
+
+.product-page-main {
+  flex: 1 0 auto;
+  width: 100%;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem) 0 clamp(2rem, 3.5vw, 3.5rem) 0;
+}
+
+.product-page-container {
+  width: min(94%, 82rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 1.8vw, 1.75rem);
+}
+
+/* --------------------------------------------------------------------------
+   Breadcrumb Navigation
+   -------------------------------------------------------------------------- */
+.product-breadcrumb-nav {
+  display: flex;
+  align-items: center;
+}
+
+.product-breadcrumb-list {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: clamp(0.75rem, 0.85vw, 0.8125rem);
+  color: #64748B;
+  flex-wrap: wrap;
+}
+
+.breadcrumb-link {
+  color: #64748B;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.breadcrumb-link:hover {
+  color: #F57C00;
+}
+
+.breadcrumb-separator {
+  color: #94A3B8;
+  user-select: none;
+}
+
+.product-breadcrumb-list .current {
+  color: #0B1B33;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Main Showcase 2-Column Grid
+   -------------------------------------------------------------------------- */
+.product-showcase-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  gap: clamp(1.5rem, 3.2vw, 3.5rem);
+  align-items: start;
+}
+
+.showcase-left-col {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.showcase-right-col {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Product Gallery (Vertical Thumbnails + Large Preview)
+   -------------------------------------------------------------------------- */
+.product-gallery-root {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: clamp(0.625rem, 1vw, 1rem);
+  align-items: start;
+}
+
+.product-thumbnails-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.gallery-thumb-btn {
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.5rem;
+  background-color: #FFFFFF;
+  cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gallery-thumb-btn:hover {
+  border-color: #CBD5E1;
+}
+
+.gallery-thumb-btn.active {
+  border-color: #0B1B33;
+  box-shadow: 0 0 0 0.0625rem #0B1B33;
+}
+
+.thumb-img-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.3125rem;
+  background-color: #FAFAFA;
+}
+
+.thumb-img {
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+}
+
+.video-thumb-play-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(11, 27, 51, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.3125rem;
+}
+
+/* Main Display Card */
+.product-main-display-card {
+  position: relative;
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.75rem;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 20rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gallery-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #CBD5E1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.06);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.gallery-nav-arrow:hover {
+  background-color: #F1F5F9;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.gallery-nav-arrow.arrow-left {
+  left: 0.875rem;
+}
+
+.gallery-nav-arrow.arrow-right {
+  right: 0.875rem;
+}
+
+.main-display-frame {
+  width: 82%;
+  height: 82%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.main-display-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+}
+
+.gallery-indicator-dots {
+  position: absolute;
+  bottom: 0.875rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.indicator-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: #CBD5E1;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.indicator-dot.active {
+  background-color: #0B1B33;
+  transform: scale(1.25);
+}
+
+/* --------------------------------------------------------------------------
+   Product Highlights Box
+   -------------------------------------------------------------------------- */
+.product-highlights-box {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+}
+
+.highlights-title {
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  font-weight: 800;
+  color: #0B1B33;
+  margin-bottom: 0.75rem;
+}
+
+.highlights-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.highlights-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: clamp(0.8125rem, 0.9vw, 0.875rem);
+  color: #334155;
+  font-weight: 500;
+}
+
+.highlights-check-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Right Column: Product Info & Purchase Actions
+   -------------------------------------------------------------------------- */
+.product-info-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.product-brand-line {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.brand-logo-text {
+  font-size: 1.125rem;
+  font-weight: 900;
+  color: #16A34A;
+  letter-spacing: -0.01rem;
+}
+
+.product-title-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.25rem;
+}
+
+.product-main-heading {
+  font-size: clamp(1.625rem, 2.4vw, 2.125rem);
+  font-weight: 800;
+  color: #0B1B33;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.product-tag-pill {
+  background-color: #F57C00;
+  color: #FFFFFF;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02rem;
+}
+
+.product-model-subtitle {
+  font-size: clamp(0.8125rem, 0.9vw, 0.875rem);
+  color: #64748B;
+  margin-bottom: 0.75rem;
+}
+
+/* Rating Row */
+.product-rating-reviews-row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  margin-bottom: 1.125rem;
+}
+
+.stars-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.rating-score-text {
+  font-weight: 700;
+  color: #0B1B33;
+}
+
+.reviews-count-link {
+  color: #0284C7;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.reviews-count-link:hover {
+  text-decoration: underline;
+}
+
+/* Pricing Cluster */
+.product-pricing-cluster {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.price-main-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.price-currency {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0B1B33;
+}
+
+.price-bold {
+  font-size: clamp(1.625rem, 2.2vw, 2rem);
+  font-weight: 900;
+  color: #0B1B33;
+}
+
+.price-strikethrough {
+  font-size: 1.0625rem;
+  color: #94A3B8;
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.discount-pill-tag {
+  background-color: #FEF3C7;
+  color: #D97706;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+/* 3 Feature Badges Row */
+.product-feature-badges-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.625rem;
+  margin-bottom: 1.375rem;
+}
+
+.feature-badge-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.4375rem;
+  padding: 0.5625rem 0.6875rem;
+}
+
+.feature-badge-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #0B1B33;
+}
+
+.feature-badge-label {
+  font-size: clamp(0.6875rem, 0.78vw, 0.75rem);
+  font-weight: 700;
+  color: #0B1B33;
+  line-height: 1.25;
+}
+
+/* Color Variant Selector */
+.product-variant-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.variant-label-row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+.variant-title {
+  color: #0B1B33;
+  font-weight: 700;
+}
+
+.variant-active-value {
+  color: #64748B;
+  font-weight: 500;
+}
+
+.color-swatches-list {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.color-swatch-btn {
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  border: 0.09375rem solid #CBD5E1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  transition: transform 0.15s ease;
+}
+
+.color-swatch-btn:hover {
+  transform: scale(1.1);
+}
+
+.color-swatch-btn.selected {
+  border: 0.125rem solid #0B1B33;
+  outline: 0.125rem solid #CBD5E1;
+  outline-offset: 0.0625rem;
+}
+
+/* Quantity & Stock */
+.product-quantity-stock-wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.quantity-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #0B1B33;
+}
+
+.quantity-controls-card {
+  display: flex;
+  align-items: center;
+  border: 0.0625rem solid #CBD5E1;
+  border-radius: 0.375rem;
+  background-color: #FFFFFF;
+}
+
+.qty-btn-decrement,
+.qty-btn-increment {
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0B1B33;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.qty-btn-decrement:hover:not(:disabled),
+.qty-btn-increment:hover {
+  background-color: #F1F5F9;
+}
+
+.qty-btn-decrement:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.qty-number-display {
+  min-width: 2rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0B1B33;
+}
+
+.stock-delivery-status {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.78125rem;
+}
+
+.status-in-stock {
+  color: #10B981;
+  font-weight: 700;
+}
+
+.status-separator {
+  color: #94A3B8;
+}
+
+.status-shipping {
+  color: #64748B;
+}
+
+/* Action Buttons */
+.product-actions-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+.btn-add-cart {
+  background-color: #F57C00;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: clamp(0.8125rem, 0.95vw, 0.9375rem);
+  padding: 0.8125rem 1rem;
+  border-radius: 0.3125rem;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.15s ease;
+}
+
+.btn-add-cart:hover {
+  background-color: #E65100;
+}
+
+.btn-add-cart.added {
+  background-color: #10B981;
+}
+
+.btn-buy-now {
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #CBD5E1;
+  color: #0B1B33;
+  font-weight: 800;
+  font-size: clamp(0.8125rem, 0.95vw, 0.9375rem);
+  padding: 0.8125rem 1rem;
+  border-radius: 0.3125rem;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-buy-now:hover {
+  background-color: #F8FAFC;
+  border-color: #94A3B8;
+}
+
+/* Mini Trust Guarantees Bar */
+.product-mini-trust-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 0.0625rem solid #F1F5F9;
+  flex-wrap: wrap;
+}
+
+.mini-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: clamp(0.6875rem, 0.78vw, 0.75rem);
+  font-weight: 600;
+  color: #475569;
+}
+
+/* --------------------------------------------------------------------------
+   Product Tabs Section (Description, Specifications, Reviews)
+   -------------------------------------------------------------------------- */
+.product-tabs-section {
+  margin-top: clamp(1.75rem, 3vw, 2.75rem);
+  border-top: 0.0625rem solid #E2E8F0;
+  padding-top: 1.25rem;
+}
+
+.product-tabs-header {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2.5rem);
+  border-bottom: 0.0625rem solid #E2E8F0;
+  margin-bottom: 1.5rem;
+}
+
+.tab-nav-btn {
+  background: transparent;
+  border: none;
+  font-size: clamp(0.875rem, 1vw, 1rem);
+  font-weight: 700;
+  color: #64748B;
+  padding: 0.75rem 0.25rem;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.tab-nav-btn:hover {
+  color: #0B1B33;
+}
+
+.tab-nav-btn.active {
+  color: #0B1B33;
+}
+
+.tab-nav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -0.0625rem;
+  left: 0;
+  right: 0;
+  height: 0.1875rem;
+  background-color: #0B1B33;
+  border-radius: 0.125rem 0.125rem 0 0;
+}
+
+.product-tab-content-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tab Pane: Description */
+.tab-pane-description {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tab-overview-text {
+  font-size: clamp(0.8125rem, 0.95vw, 0.9375rem);
+  line-height: 1.6;
+  color: #475569;
+  max-width: 58rem;
+}
+
+.tab-section-heading {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0B1B33;
+  margin-bottom: 0.875rem;
+}
+
+.tab-feature-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.875rem;
+}
+
+.tab-feature-card {
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.tab-feature-card-title {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: #0B1B33;
+  margin-bottom: 0.25rem;
+}
+
+.tab-feature-card-text {
+  font-size: 0.8125rem;
+  color: #64748B;
+  line-height: 1.45;
+}
+
+.tab-box-contents {
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-box-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+}
+
+.tab-box-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: #475569;
+}
+
+.box-dot {
+  color: #F57C00;
+  font-weight: 800;
+}
+
+/* Tab Pane: Specifications */
+.tab-pane-specifications {
+  display: flex;
+  flex-direction: column;
+}
+
+.specs-table {
+  width: 100%;
+  max-width: 52rem;
+  border-collapse: collapse;
+}
+
+.specs-row {
+  border-bottom: 0.0625rem solid #F1F5F9;
+}
+
+.specs-label-col {
+  width: 38%;
+  padding: 0.75rem 0.5rem 0.75rem 0;
+  text-align: left;
+  font-size: 0.8125rem;
+  color: #64748B;
+  font-weight: 600;
+}
+
+.specs-value-col {
+  padding: 0.75rem 0.5rem;
+  font-size: 0.8125rem;
+  color: #0B1B33;
+  font-weight: 600;
+}
+
+/* Tab Pane: Reviews */
+.tab-pane-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.reviews-summary-card {
+  background-color: #F8FAFC;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  max-width: 25rem;
+}
+
+.summary-score-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3125rem;
+}
+
+.summary-big-num {
+  font-size: 2.25rem;
+  font-weight: 900;
+  color: #0B1B33;
+  line-height: 1;
+}
+
+.summary-stars {
+  display: flex;
+  align-items: center;
+  gap: 0.1875rem;
+}
+
+.summary-count-text {
+  font-size: 0.75rem;
+  color: #64748B;
+}
+
+.reviews-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-width: 52rem;
+}
+
+.review-card-item {
+  background-color: #F8FAFC;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.5rem;
+  padding: 1.125rem;
+}
+
+.review-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.375rem;
+}
+
+.reviewer-info {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+.reviewer-name {
+  color: #0B1B33;
+}
+
+.reviewer-location {
+  color: #64748B;
+}
+
+.review-date {
+  font-size: 0.75rem;
+  color: #94A3B8;
+}
+
+.review-rating-stars {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.verified-badge {
+  font-size: 0.6875rem;
+  color: #10B981;
+  font-weight: 700;
+  margin-left: 0.375rem;
+}
+
+.review-title {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: #0B1B33;
+  margin-bottom: 0.25rem;
+}
+
+.review-body {
+  font-size: 0.8125rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   Trust Features Bar on Product Page (Positioned Exactly as on Homepage)
+   -------------------------------------------------------------------------- */
+.product-trust-section {
+  width: 100%;
+  margin-top: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+.product-trust-wrapper {
+  width: 100%;
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2rem, 3.5vw, 3.5rem) 0;
+}
+
+.product-trust-inner {
+  width: min(94%, 82rem);
+  margin: 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   Device Breakpoints (Media Queries ONLY change layout)
+   -------------------------------------------------------------------------- */
+
+/* Tablet Breakpoint */
+@media (max-width: 60rem) {
+  .product-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .tab-feature-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile Phone Breakpoint */
+@media (max-width: 36rem) {
+  .product-gallery-root {
+    grid-template-columns: 1fr;
+  }
+
+  .product-thumbnails-col {
+    order: 2;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .gallery-thumb-btn {
+    width: 3.75rem;
+    height: 3.75rem;
+    flex-shrink: 0;
+  }
+
+  .product-feature-badges-row {
+    grid-template-columns: 1fr;
+  }
+
+  .product-actions-group {
+    grid-template-columns: 1fr;
+  }
+
+  .product-mini-trust-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .specs-label-col {
+    width: 45%;
+  }
+}

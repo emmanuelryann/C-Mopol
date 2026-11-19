@@ -241,15 +241,13 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
               />
             </section>
           </div>
+
+          {/* 5. Trust Features Bar (Positioned exactly as on Homepage) */}
+          <div className="category-trust-section">
+            <TrustFeaturesBar />
+          </div>
         </div>
       </main>
-
-      {/* 5. Trust Features Bar */}
-      <div className="category-trust-wrapper">
-        <div className="category-trust-inner">
-          <TrustFeaturesBar />
-        </div>
-      </div>
 
       {/* 6. Site Footer */}
       <HomeFooter />

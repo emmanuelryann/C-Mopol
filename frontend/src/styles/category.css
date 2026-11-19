@@ -21,7 +21,7 @@
 .category-main-content {
   flex: 1 0 auto;
   width: 100%;
-  padding: clamp(0.75rem, 1.5vw, 1.25rem) 0 clamp(1.5rem, 3vw, 2.5rem) 0;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem) 0 clamp(2rem, 3.5vw, 3.5rem) 0;
 }
 
 .category-content-container {
@@ -661,11 +661,16 @@
 }
 
 /* --------------------------------------------------------------------------
-   Trust Features Wrapper on Category Page
+   Trust Features Bar on Category Page (Positioned Exactly as on Homepage)
    -------------------------------------------------------------------------- */
+.category-trust-section {
+  width: 100%;
+  margin-top: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
 .category-trust-wrapper {
   width: 100%;
-  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0 0;
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2rem, 3.5vw, 3.5rem) 0;
 }
 
 .category-trust-inner {
