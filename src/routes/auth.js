@@ -847,40 +847,38 @@ router.post(
 
       const user = await User.findOne({ email: normalizedEmail });
 
-      if (!user) {
-        const error = new Error('No account found with this email address.');
-        error.statusCode = 404;
-        return next(error);
+      if (user) {
+        // Generate a random reset token
+        const resetToken = crypto.randomBytes(32).toString('hex');
+
+        // Hash it with SHA-256 and store on the user with a 10-minute expiry
+        user.passwordResetToken = crypto
+          .createHash('sha256')
+          .update(resetToken)
+          .digest('hex');
+        user.passwordResetExpires = Date.now() + 10 * 60 * 1000;
+        await user.save();
+
+        // Dispatch password reset email via Resend
+        await emailService.sendPasswordResetEmail({
+          to: user.email,
+          firstName: user.firstName,
+          resetToken,
+        });
+
+        // Log in development for testing
+        if (process.env.NODE_ENV === 'development') {
+          console.log(
+            `\n🔑 [DEV ONLY] Password reset key for ${normalizedEmail}: ${resetToken}\n`,
+          );
+        }
       }
 
-      // Generate a random reset token
-      const resetToken = crypto.randomBytes(32).toString('hex');
-
-      // Hash it with SHA-256 and store on the user with a 10-minute expiry
-      user.passwordResetToken = crypto
-        .createHash('sha256')
-        .update(resetToken)
-        .digest('hex');
-      user.passwordResetExpires = Date.now() + 10 * 60 * 1000;
-      await user.save();
-
-      // Dispatch password reset email via Resend
-      await emailService.sendPasswordResetEmail({
-        to: user.email,
-        firstName: user.firstName,
-        resetToken,
-      });
-
-      // Log in development for testing
-      if (process.env.NODE_ENV === 'development') {
-        console.log(
-          `\n🔑 [DEV ONLY] Password reset key for ${normalizedEmail}: ${resetToken}\n`,
-        );
-      }
-
+      // Return a generic 200 response to prevent account enumeration
       res.status(200).json({
         success: true,
-        message: 'A password reset link has been sent to your email address. Please check your inbox.',
+        message:
+          'If an account with that email exists, a password reset link has been sent.',
       });
     } catch (err) {
       next(err);
