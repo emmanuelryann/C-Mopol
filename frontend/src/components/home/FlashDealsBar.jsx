@@ -38,7 +38,7 @@ export const FlashDealsBar = () => {
         {/* Left: Badge & Title */}
         <div className="flash-deals-left">
           <div className="flash-deals-icon-badge">
-            <Icons.Lightning size="1.5rem" color="#FFFFFF" />
+            <Icons.Lightning size="1.375rem" color="#0B1B33" />
           </div>
           <div className="flash-deals-title-wrap">
             <h2 className="flash-deals-heading">FLASH DEALS</h2>
@@ -46,22 +46,33 @@ export const FlashDealsBar = () => {
           </div>
         </div>
 
-        {/* Center: Countdown Timer Boxes */}
+        {/* Center: Countdown Timer Boxes with Labels Below */}
         <div className="flash-deals-timer-wrap">
-          <div className="timer-box">
-            <span className="timer-digits">{formatNumber(timeLeft.days)}</span>
+          <div className="timer-col">
+            <div className="timer-box">
+              <span className="timer-digits">{formatNumber(timeLeft.days)}</span>
+            </div>
             <span className="timer-unit">Days</span>
           </div>
-          <div className="timer-box">
-            <span className="timer-digits">{formatNumber(timeLeft.hours)}</span>
+
+          <div className="timer-col">
+            <div className="timer-box">
+              <span className="timer-digits">{formatNumber(timeLeft.hours)}</span>
+            </div>
             <span className="timer-unit">Hrs</span>
           </div>
-          <div className="timer-box">
-            <span className="timer-digits">{formatNumber(timeLeft.minutes)}</span>
+
+          <div className="timer-col">
+            <div className="timer-box">
+              <span className="timer-digits">{formatNumber(timeLeft.minutes)}</span>
+            </div>
             <span className="timer-unit">Mins</span>
           </div>
-          <div className="timer-box">
-            <span className="timer-digits">{formatNumber(timeLeft.seconds)}</span>
+
+          <div className="timer-col">
+            <div className="timer-box">
+              <span className="timer-digits">{formatNumber(timeLeft.seconds)}</span>
+            </div>
             <span className="timer-unit">Secs</span>
           </div>
         </div>

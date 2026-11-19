@@ -37,7 +37,7 @@ export const TrustFeaturesBar = () => {
           return (
             <div key={item.id} className="trust-feature-badge-item">
               <div className="trust-badge-circle">
-                <Icon size="1.25rem" color="#F57C00" />
+                <Icon size="1.25rem" color="#0B1B33" />
               </div>
               <div className="trust-badge-text">
                 <h4 className="trust-badge-title">{item.title}</h4>
