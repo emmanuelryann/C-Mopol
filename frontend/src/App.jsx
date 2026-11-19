@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // Authentication Pages
+import { HomePage } from './components/pages/HomePage';
 import { LoginPage } from './components/pages/LoginPage';
 import { RegisterPage } from './components/pages/RegisterPage';
 import { VerifyEmailPage } from './components/pages/VerifyEmailPage';
@@ -22,6 +23,7 @@ import './styles/auth-forms.css';
 import './styles/auth-hero.css';
 import './styles/dashboard.css';
 import './styles/security.css';
+import './styles/home.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,7 +42,7 @@ export const App = () => {
           <div className="app-root-shell">
             <div className="app-main-viewport">
               <Router className="router-outlet-container">
-                <LoginPage path="/" />
+                <HomePage path="/" />
                 <LoginPage path="/login" />
                 <RegisterPage path="/signup" />
                 <RegisterPage path="/register" />
