@@ -1,17 +1,37 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from '@reach/router';
 import { useAuth } from '../../context/AuthContext';
 import { LogoBrand, Icons } from './HomeSVGs';
 
-export const MainHeader = ({ onToggleMobileNav, cartCount = 2 }) => {
+export const MainHeader = ({
+  onToggleMobileNav,
+  cartCount = 2,
+  searchValue = '',
+  onSearchChange,
+  onSearchSubmit,
+}) => {
   const { user } = useAuth();
-  const [searchQuery, setSearchQuery] = useState('');
+  const [internalSearch, setInternalSearch] = useState(searchValue);
 
-  const handleSearchSubmit = (e) => {
+  useEffect(() => {
+    setInternalSearch(searchValue);
+  }, [searchValue]);
+
+  const currentSearch = onSearchChange !== undefined ? searchValue : internalSearch;
+
+  const handleInputChange = (e) => {
+    const val = e.target.value;
+    if (onSearchChange) {
+      onSearchChange(val);
+    } else {
+      setInternalSearch(val);
+    }
+  };
+
+  const handleFormSubmit = (e) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      // Future search query handling / catalog filter
-      console.log('Search for:', searchQuery);
+    if (onSearchSubmit) {
+      onSearchSubmit(currentSearch);
     }
   };
 
@@ -30,13 +50,13 @@ export const MainHeader = ({ onToggleMobileNav, cartCount = 2 }) => {
         </div>
 
         {/* Center: Search Bar */}
-        <form className="main-header-search-form" onSubmit={handleSearchSubmit} role="search">
+        <form className="main-header-search-form" onSubmit={handleFormSubmit} role="search">
           <input
             type="search"
             className="main-header-search-input"
             placeholder="Search for products, brands and more..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            value={currentSearch}
+            onChange={handleInputChange}
             aria-label="Search products"
           />
           <button type="submit" className="main-header-search-btn" aria-label="Submit Search">

@@ -6,6 +6,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 // Authentication Pages
 import { HomePage } from './components/pages/HomePage';
+import { CategoryPage } from './components/pages/CategoryPage';
 import { LoginPage } from './components/pages/LoginPage';
 import { RegisterPage } from './components/pages/RegisterPage';
 import { VerifyEmailPage } from './components/pages/VerifyEmailPage';
@@ -24,6 +25,7 @@ import './styles/auth-hero.css';
 import './styles/dashboard.css';
 import './styles/security.css';
 import './styles/home.css';
+import './styles/category.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,6 +45,14 @@ export const App = () => {
             <div className="app-main-viewport">
               <Router className="router-outlet-container">
                 <HomePage path="/" />
+                <CategoryPage path="/category/audio" categoryKey="audio" />
+                <CategoryPage path="/category/chargers" categoryKey="chargers" />
+                <CategoryPage path="/category/charging" categoryKey="chargers" />
+                <CategoryPage path="/category/cables" categoryKey="cables" />
+                <CategoryPage path="/category/power-banks" categoryKey="power-banks" />
+                <CategoryPage path="/category/storage" categoryKey="storage" />
+                <CategoryPage path="/category/gaming" categoryKey="gaming" />
+                <CategoryPage path="/category/:categorySlug" />
                 <LoginPage path="/login" />
                 <RegisterPage path="/signup" />
                 <RegisterPage path="/register" />
