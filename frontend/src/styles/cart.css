@@ -1,0 +1,746 @@
+/* ==========================================================================
+   C-MOPOL CART PAGE STYLES
+   - STRICT RESPONSIVE UNITS: ZERO PX USED ANYWHERE.
+   - clamp(), rem, em, %, vw, vh, min(), max() exclusively.
+   - Media queries ONLY for layout-changing device breakpoints.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Root Container & Structural Shell
+   -------------------------------------------------------------------------- */
+.cart-page-root {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #F0F4F8;
+  color: #0B1B33;
+  overflow-x: hidden;
+}
+
+.cart-page-main {
+  flex: 1 0 auto;
+  width: 100%;
+  padding: clamp(0.75rem, 1.5vw, 1.25rem) 0 clamp(2rem, 3.5vw, 3.5rem) 0;
+}
+
+.cart-page-container {
+  width: min(94%, 82rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 1.8vw, 1.75rem);
+}
+
+/* --------------------------------------------------------------------------
+   Header Row: "Your Cart (3 items)" & "Continue Shopping"
+   -------------------------------------------------------------------------- */
+.cart-header-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: clamp(0.5rem, 1vw, 1rem);
+  margin-bottom: 0.25rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cart-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.cart-main-heading {
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  color: #0B1B33;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.cart-items-count-text {
+  font-size: clamp(0.8125rem, 1vw, 0.9375rem);
+  color: #64748B;
+  font-weight: 500;
+}
+
+.cart-continue-shopping-link {
+  color: #0284C7;
+  font-size: clamp(0.75rem, 0.85vw, 0.875rem);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.cart-continue-shopping-link:hover {
+  color: #F57C00;
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Main 2-Column Cart Layout
+   -------------------------------------------------------------------------- */
+.cart-layout-grid {
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: clamp(1.25rem, 2vw, 2rem);
+  align-items: start;
+}
+
+.cart-items-column {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 1.5vw, 1.25rem);
+  width: 100%;
+}
+
+.cart-summary-column {
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Left Column: Cart Items Table Card
+   -------------------------------------------------------------------------- */
+.cart-items-card {
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.625rem;
+  padding: clamp(1rem, 1.8vw, 1.5rem);
+  box-shadow: 0 0.125rem 0.5rem rgba(11, 27, 51, 0.02);
+}
+
+.cart-table-head {
+  display: grid;
+  grid-template-columns: 2.2fr 0.9fr 1.2fr 1fr;
+  padding-bottom: 0.75rem;
+  border-bottom: 0.0625rem solid #F1F5F9;
+  font-size: clamp(0.75rem, 0.8vw, 0.8125rem);
+  color: #64748B;
+  font-weight: 600;
+}
+
+.th-product {
+  text-align: left;
+}
+
+.th-price {
+  text-align: center;
+}
+
+.th-quantity {
+  text-align: center;
+}
+
+.th-total {
+  text-align: right;
+  padding-right: 2rem;
+}
+
+/* Cart Item Row */
+.cart-item-row {
+  display: grid;
+  grid-template-columns: 2.2fr 0.9fr 1.2fr 1fr;
+  align-items: center;
+  padding: clamp(1rem, 1.5vw, 1.375rem) 0;
+  border-bottom: 0.0625rem solid #F1F5F9;
+}
+
+.cart-item-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0.25rem;
+}
+
+/* Product Info Cell */
+.cart-product-cell {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.2vw, 1rem);
+}
+
+.cart-product-thumb-wrap {
+  width: clamp(3.75rem, 5vw, 4.5rem);
+  height: clamp(3.75rem, 5vw, 4.5rem);
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.5rem;
+  background-color: #FAFAFA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.375rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.cart-product-thumb-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.cart-product-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.cart-product-name {
+  font-size: clamp(0.8125rem, 0.95vw, 0.9375rem);
+  font-weight: 700;
+  color: #0B1B33;
+  margin: 0 0 0.1875rem 0;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.cart-product-name:hover {
+  color: #F57C00;
+}
+
+.cart-product-variant {
+  font-size: 0.75rem;
+  color: #64748B;
+  margin: 0 0 0.375rem 0;
+}
+
+/* Pre-order & In-Stock Status Badges */
+.cart-status-badge {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 0.25rem;
+  display: inline-block;
+  line-height: 1.2;
+}
+
+.cart-status-badge.pre-order {
+  background-color: #FEF2F2;
+  color: #DC2626;
+  border: 0.0625rem solid #FEE2E2;
+}
+
+.cart-status-badge.in-stock {
+  background-color: #ECFDF5;
+  color: #059669;
+  border: 0.0625rem solid #D1FAE5;
+}
+
+/* Price Cell */
+.cart-price-cell {
+  text-align: center;
+  font-size: clamp(0.8125rem, 0.9vw, 0.875rem);
+  font-weight: 800;
+  color: #0B1B33;
+}
+
+/* Quantity Cell with Controls */
+.cart-quantity-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.cart-quantity-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.375rem;
+  background-color: #FFFFFF;
+  overflow: hidden;
+}
+
+.stepper-btn {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: none;
+  background-color: transparent;
+  color: #64748B;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.stepper-btn:hover:not(:disabled) {
+  background-color: #F1F5F9;
+  color: #0B1B33;
+}
+
+.stepper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper-val {
+  min-width: 1.75rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #0B1B33;
+  user-select: none;
+}
+
+/* Line Total Cell with Trash Icon */
+.cart-total-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.cart-line-total-amount {
+  font-size: clamp(0.8125rem, 0.9vw, 0.875rem);
+  font-weight: 800;
+  color: #0B1B33;
+}
+
+.cart-item-remove-btn {
+  background: transparent;
+  border: none;
+  color: #94A3B8;
+  cursor: pointer;
+  padding: 0.3125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.cart-item-remove-btn:hover {
+  color: #EF4444;
+  background-color: #FEE2E2;
+}
+
+/* Empty Cart State */
+.cart-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 4vw, 3.5rem) 1rem;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.empty-cart-icon-wrap {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background-color: #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94A3B8;
+  margin-bottom: 0.5rem;
+}
+
+.empty-cart-title {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: #0B1B33;
+  margin: 0;
+}
+
+.empty-cart-desc {
+  font-size: 0.8125rem;
+  color: #64748B;
+  max-width: 22rem;
+  margin: 0;
+}
+
+.empty-cart-shop-btn {
+  margin-top: 0.75rem;
+  background-color: #F57C00;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: 0.375rem;
+  transition: background-color 0.15s ease;
+}
+
+.empty-cart-shop-btn:hover {
+  background-color: #EA580C;
+}
+
+/* --------------------------------------------------------------------------
+   Coupon Code Section
+   -------------------------------------------------------------------------- */
+.cart-coupon-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.cart-coupon-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 22rem;
+}
+
+.cart-coupon-input {
+  flex: 1;
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #CBD5E1;
+  border-radius: 0.375rem;
+  padding: 0.5625rem 0.875rem;
+  font-size: 0.8125rem;
+  color: #0B1B33;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.cart-coupon-input:focus {
+  border-color: #0B1B33;
+}
+
+.cart-coupon-apply-btn {
+  background-color: #E2E8F0;
+  color: #334155;
+  border: none;
+  border-radius: 0.375rem;
+  padding: 0.5625rem 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cart-coupon-apply-btn:hover {
+  background-color: #CBD5E1;
+  color: #0B1B33;
+}
+
+.coupon-feedback-message {
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.coupon-feedback-message.success {
+  color: #059669;
+}
+
+.coupon-feedback-message.error {
+  color: #DC2626;
+}
+
+.coupon-applied-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: #ECFDF5;
+  color: #059669;
+  border: 0.0625rem solid #A7F3D0;
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.coupon-remove-btn {
+  background: transparent;
+  border: none;
+  color: #059669;
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1;
+  padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Right Column: Order Summary Card
+   -------------------------------------------------------------------------- */
+.order-summary-card {
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.625rem;
+  padding: clamp(1.25rem, 1.8vw, 1.75rem);
+  box-shadow: 0 0.125rem 0.5rem rgba(11, 27, 51, 0.02);
+}
+
+.summary-heading {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: #0B1B33;
+  margin: 0 0 1.125rem 0;
+}
+
+.summary-rows-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.summary-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: 0.875rem;
+}
+
+.summary-row-label {
+  color: #64748B;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-subtext {
+  font-size: 0.75rem;
+  color: #94A3B8;
+  margin-top: 0.125rem;
+}
+
+.summary-row-val {
+  color: #0B1B33;
+  font-weight: 700;
+  text-align: right;
+}
+
+.summary-divider {
+  border: none;
+  border-top: 0.0625rem solid #F1F5F9;
+  margin: 1.125rem 0;
+}
+
+/* Total Row */
+.summary-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.summary-total-label {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: #0B1B33;
+}
+
+.summary-total-val {
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 800;
+  color: #F57C00;
+}
+
+/* Delivery or Pickup Toggle */
+.delivery-pickup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.delivery-section-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0B1B33;
+  margin: 0;
+}
+
+.delivery-toggle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+
+.delivery-method-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.375rem;
+  border: 0.0625rem solid #E2E8F0;
+  background-color: #F8FAFC;
+  color: #64748B;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.delivery-method-btn.active {
+  background-color: #FFF7ED;
+  border-color: #F57C00;
+  color: #0B1B33;
+  font-weight: 700;
+}
+
+/* Delivery Address Section */
+.delivery-address-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-bottom: 1.5rem;
+}
+
+.address-header-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.address-section-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0B1B33;
+  margin: 0;
+}
+
+.address-add-link {
+  color: #F57C00;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.address-add-link:hover {
+  text-decoration: underline;
+}
+
+.address-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.address-select-input {
+  width: 100%;
+  appearance: none;
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #CBD5E1;
+  border-radius: 0.375rem;
+  padding: 0.5625rem 2rem 0.5625rem 0.75rem;
+  font-size: 0.8125rem;
+  color: #334155;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.address-select-input:focus {
+  border-color: #0B1B33;
+}
+
+.address-select-arrow {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #64748B;
+  display: flex;
+  align-items: center;
+}
+
+.delivery-time-note {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: #64748B;
+  margin-top: 0.25rem;
+}
+
+/* Proceed to Checkout Button */
+.btn-proceed-checkout {
+  width: 100%;
+  background-color: #F57C00;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 0.375rem;
+  padding: clamp(0.75rem, 1.2vw, 0.9375rem) 1rem;
+  font-size: clamp(0.875rem, 1vw, 0.9375rem);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 0.25rem 0.75rem rgba(245, 124, 0, 0.25);
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-proceed-checkout:hover:not(:disabled) {
+  background-color: #EA580C;
+  transform: translateY(-0.0625rem);
+  box-shadow: 0 0.375rem 1rem rgba(245, 124, 0, 0.3);
+}
+
+.btn-proceed-checkout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Trust Features Bar on Cart Page (Positioned Exactly as on Homepage)
+   -------------------------------------------------------------------------- */
+.cart-trust-section {
+  width: 100%;
+  margin-top: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+/* --------------------------------------------------------------------------
+   Device Breakpoints (Media Queries ONLY change layout)
+   -------------------------------------------------------------------------- */
+
+/* Tablet Breakpoint */
+@media (max-width: 60rem) {
+  .cart-layout-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+/* Mobile Phone Breakpoint */
+@media (max-width: 40rem) {
+  .cart-table-head {
+    display: none;
+  }
+
+  .cart-item-row {
+    grid-template-columns: 1fr;
+    gap: 0.875rem;
+    position: relative;
+    padding-bottom: 1.25rem;
+  }
+
+  .cart-product-cell {
+    width: 100%;
+  }
+
+  .cart-price-cell {
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cart-price-cell::before {
+    content: "Price: ";
+    color: #64748B;
+    font-weight: 500;
+  }
+
+  .cart-quantity-cell {
+    justify-content: flex-start;
+  }
+
+  .cart-total-cell {
+    justify-content: space-between;
+    width: 100%;
+    padding-top: 0.5rem;
+    border-top: 0.0625rem dashed #F1F5F9;
+  }
+
+  .cart-coupon-form {
+    max-width: 100%;
+  }
+}

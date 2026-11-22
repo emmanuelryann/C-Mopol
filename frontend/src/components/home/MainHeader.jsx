@@ -1,16 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from '@reach/router';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
 import { LogoBrand, Icons } from './HomeSVGs';
 
 export const MainHeader = ({
   onToggleMobileNav,
-  cartCount = 2,
+  cartCount,
   searchValue = '',
   onSearchChange,
   onSearchSubmit,
 }) => {
   const { user } = useAuth();
+  const { cartCount: contextCartCount } = useCart();
+  const effectiveCartCount = cartCount !== undefined ? cartCount : contextCartCount;
   const [internalSearch, setInternalSearch] = useState(searchValue);
 
   useEffect(() => {
@@ -80,11 +83,11 @@ export const MainHeader = ({
           </Link>
 
           {/* Cart Icon with badge counter */}
-          <Link to="/cart" className="header-action-btn cart-action-btn" aria-label={`Shopping Cart with ${cartCount} items`}>
+          <Link to="/cart" className="header-action-btn cart-action-btn" aria-label={`Shopping Cart with ${effectiveCartCount} items`}>
             <div className="header-action-icon-wrap cart-icon-wrap">
               <Icons.Cart size="1.375rem" color="#0B1B33" />
-              {cartCount > 0 && (
-                <span className="cart-badge-count">{cartCount}</span>
+              {effectiveCartCount > 0 && (
+                <span className="cart-badge-count">{effectiveCartCount}</span>
               )}
             </div>
             <span className="header-action-label">Cart</span>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCart } from '../../context/CartContext';
 import { TopUtilityBar } from '../home/TopUtilityBar';
 import { MainHeader } from '../home/MainHeader';
 import { CategoriesNav } from '../home/CategoriesNav';
@@ -12,11 +13,11 @@ import { HomeFooter } from '../home/HomeFooter';
 import { MobileNavDrawer } from '../home/MobileNavDrawer';
 
 export const HomePage = () => {
-  const [cartCount, setCartCount] = useState(2);
+  const { addToCart, cartCount } = useCart();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
-  const handleAddToCart = () => {
-    setCartCount((prev) => prev + 1);
+  const handleAddToCart = (product) => {
+    addToCart(product, 1);
   };
 
   return (

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { navigate } from '@reach/router';
+import { useCart } from '../../context/CartContext';
 import { TopUtilityBar } from '../home/TopUtilityBar';
 import { MainHeader } from '../home/MainHeader';
 import { CategoriesNav } from '../home/CategoriesNav';
@@ -17,18 +19,17 @@ import { getProductDetails } from '../../data/productDetailsData';
 export const ProductDetailsPage = ({ productId = 'oraimo-freepods-4' }) => {
   const product = getProductDetails(productId);
 
-  const [cartCount, setCartCount] = useState(2);
+  const { addToCart, cartCount } = useCart();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleAddToCart = (item, qty, color) => {
-    setCartCount((prev) => prev + (qty || 1));
+    addToCart(item, qty || 1, color);
   };
 
   const handleBuyNow = (item, qty, color) => {
-    setCartCount((prev) => prev + (qty || 1));
-    // Direct checkout route can be connected here
-    console.log('Buy Now:', item.name, 'Qty:', qty, 'Color:', color.name);
+    addToCart(item, qty || 1, color);
+    navigate('/cart');
   };
 
   return (

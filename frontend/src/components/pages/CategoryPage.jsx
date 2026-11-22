@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useCart } from '../../context/CartContext';
 import { TopUtilityBar } from '../home/TopUtilityBar';
 import { MainHeader } from '../home/MainHeader';
 import { CategoriesNav } from '../home/CategoriesNav';
@@ -35,7 +36,7 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
   }, [activeSlug]);
 
   // Cart & mobile drawer states
-  const [cartCount, setCartCount] = useState(2);
+  const { addToCart, cartCount } = useCart();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Search & Filter & Sort states
@@ -81,8 +82,8 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
     setCurrentPage(1);
   };
 
-  const handleAddToCart = () => {
-    setCartCount((prev) => prev + 1);
+  const handleAddToCart = (product) => {
+    addToCart(product, 1);
   };
 
   // Filter & Sort Logic
