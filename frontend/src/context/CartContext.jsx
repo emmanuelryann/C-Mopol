@@ -193,6 +193,29 @@ export const CartProvider = ({ children }) => {
     [isAuthenticated]
   );
 
+  // Remove Item from Cart
+  const removeFromCart = useCallback(
+    async (itemId) => {
+      let targetProductId = itemId;
+      setItems((prevItems) => {
+        const found = prevItems.find((item) => item.id === itemId || item.productId === itemId);
+        if (found && found.productId) {
+          targetProductId = found.productId;
+        }
+        return prevItems.filter((item) => item.id !== itemId && item.productId !== itemId);
+      });
+
+      if (isAuthenticated && targetProductId) {
+        try {
+          await cartService.removeItem(targetProductId);
+        } catch (err) {
+          console.warn('Backend removeItem fallback:', err.message);
+        }
+      }
+    },
+    [isAuthenticated]
+  );
+
   // Update Item Quantity
   const updateQuantity = useCallback(
     async (itemId, newQuantity) => {
@@ -221,29 +244,6 @@ export const CartProvider = ({ children }) => {
       }
     },
     [isAuthenticated, removeFromCart]
-  );
-
-  // Remove Item from Cart
-  const removeFromCart = useCallback(
-    async (itemId) => {
-      let targetProductId = itemId;
-      setItems((prevItems) => {
-        const found = prevItems.find((item) => item.id === itemId || item.productId === itemId);
-        if (found && found.productId) {
-          targetProductId = found.productId;
-        }
-        return prevItems.filter((item) => item.id !== itemId && item.productId !== itemId);
-      });
-
-      if (isAuthenticated && targetProductId) {
-        try {
-          await cartService.removeItem(targetProductId);
-        } catch (err) {
-          console.warn('Backend removeItem fallback:', err.message);
-        }
-      }
-    },
-    [isAuthenticated]
   );
 
   // Clear Entire Cart
