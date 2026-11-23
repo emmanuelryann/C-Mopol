@@ -46,6 +46,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 body {
@@ -55,7 +56,7 @@ body {
   line-height: 1.5;
   min-height: 100vh;
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 #root {
@@ -111,4 +112,18 @@ input:focus-visible,
 a:focus-visible {
   outline: 0.125rem solid var(--color-brand-orange);
   outline-offset: 0.125rem;
+}
+
+/* ==========================================================================
+   Global Sticky Header Container
+   Pins Nav Bar & Category Bar together at top during scroll on all pages
+   ========================================================================== */
+.sticky-header-container {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background-color: #FFFFFF;
+  box-shadow: 0 0.25rem 1rem rgba(11, 27, 51, 0.08);
 }
