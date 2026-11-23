@@ -4,63 +4,26 @@ import cartService from '../services/cartService';
 
 const CartContext = createContext(null);
 
-// Default initial items matching the user's screenshot
-const DEFAULT_CART_ITEMS = [
-  {
-    id: 'item-anker-30w',
-    productId: 'anker-30w-charger',
-    name: 'Anker 30W Charger',
-    variant: 'White',
-    status: 'Pre-order',
-    price: 150,
-    quantity: 1,
-    image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=400&q=80',
-    slug: 'anker-30w-charger',
-  },
-  {
-    id: 'item-freepods-4',
-    productId: 'oraimo-freepods-4',
-    name: 'Oraimo FreePods 4',
-    variant: 'Black',
-    status: 'In Stock',
-    price: 320,
-    quantity: 1,
-    image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=400&q=80',
-    slug: 'oraimo-freepods-4',
-  },
-  {
-    id: 'item-usbc-cable',
-    productId: 'usb-c-cable-1m',
-    name: 'USB-C Cable (1m)',
-    variant: 'White',
-    status: 'In Stock',
-    price: 45,
-    quantity: 1,
-    image: 'https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=400&q=80',
-    slug: 'usb-c-cable-1m-fast-charging',
-  },
-];
-
 export const CartProvider = ({ children }) => {
   const { isAuthenticated } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
-  // Load cart from localStorage or fallback to initial screenshot items
+  // Load cart from localStorage or start empty (no default mock items)
   const [items, setItems] = useState(() => {
     try {
       if (typeof window !== 'undefined') {
         const saved = localStorage.getItem('c_mopol_cart');
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             return parsed;
           }
         }
       }
     } catch {
-      // Fallback to default
+      // Fallback to empty cart
     }
-    return DEFAULT_CART_ITEMS;
+    return [];
   });
 
   const [deliveryMethod, setDeliveryMethod] = useState('delivery'); // 'delivery' | 'pickup'
@@ -96,7 +59,7 @@ export const CartProvider = ({ children }) => {
               productId: p._id || p.id,
               name: p.name || 'Product',
               variant: i.variant || 'Standard',
-              status: p.stock > 0 ? 'In Stock' : 'Pre-order',
+              status: p.isPreOrder ? 'Pre-order' : (p.stock > 0 ? 'In Stock' : 'Pre-order'),
               price: Number(p.price || 0),
               quantity: Number(i.quantity || 1),
               image: (p.images && p.images[0]) || 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=400&q=80',
@@ -168,19 +131,22 @@ export const CartProvider = ({ children }) => {
           return updated;
         }
 
+        const isPreOrder = Boolean(product.isPreOrder);
+        const itemStatus = isPreOrder ? 'Pre-order' : (product.stock > 0 || product.stockStatus === 'In stock' ? 'In Stock' : 'Pre-order');
+
         // Add new item
         const newItem = {
           id: `item-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
           productId: pId,
           name: product.name || 'Product',
           variant: variantName,
-          status: product.stockStatus || 'In Stock',
+          status: itemStatus,
           price: Number(product.price) || 0,
           quantity: quantity,
           image:
             product.image ||
-            (product.gallery && product.gallery[0] && product.gallery[0].url) ||
             (product.images && product.images[0]) ||
+            (product.gallery && product.gallery[0] && product.gallery[0].url) ||
             'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=400&q=80',
           slug: product.slug || pId,
         };

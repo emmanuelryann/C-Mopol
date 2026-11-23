@@ -26,7 +26,7 @@ const buildCartResponse = async (cart) => {
 
   await cart.populate({
     path: 'items.product',
-    select: 'name slug price compareAtPrice images stock isActive category',
+    select: 'name slug price compareAtPrice images stock isPreOrder isActive category',
     populate: {
       path: 'category',
       select: 'name slug isActive',
@@ -66,6 +66,7 @@ const buildCartResponse = async (cart) => {
         compareAtPrice: product.compareAtPrice,
         images: product.images,
         stock: product.stock,
+        isPreOrder: Boolean(product.isPreOrder),
         category: product.category,
       },
       quantity: item.quantity,
@@ -157,8 +158,8 @@ router.post('/items', validate(addToCart), async (req, res, next) => {
       ? existingItem.quantity + quantity
       : quantity;
 
-    // Validate stock
-    if (product.stock < newQuantity) {
+    // Validate stock for regular items (pre-order items can be added regardless of stock)
+    if (!product.isPreOrder && product.stock < newQuantity) {
       const error = new Error(
         `Insufficient stock. Only ${product.stock} unit(s) available.`,
       );
@@ -248,7 +249,7 @@ router.patch('/items/:productId', validate(updateCartItem), async (req, res, nex
       return next(error);
     }
 
-    if (product.stock < quantity) {
+    if (!product.isPreOrder && product.stock < quantity) {
       const error = new Error(
         `Insufficient stock. Only ${product.stock} unit(s) available.`,
       );

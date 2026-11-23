@@ -65,11 +65,14 @@ export const CartPage = () => {
       {/* 1. Top Utility Header Bar */}
       <TopUtilityBar />
 
-      {/* 2. Main Brand Header with Search & Cart Badge */}
-      <MainHeader onToggleMobileNav={() => setIsMobileNavOpen(true)} />
+      {/* Sticky Header Group: Nav Bar & Category Bar stick together at top */}
+      <div className="sticky-header-container">
+        {/* 2. Main Brand Header with Search & Cart Badge */}
+        <MainHeader onToggleMobileNav={() => setIsMobileNavOpen(true)} />
 
-      {/* 3. Category Navigation Bar */}
-      <CategoriesNav />
+        {/* 3. Category Navigation Bar */}
+        <CategoriesNav />
+      </div>
 
       {/* 4. Main Body Content Shell */}
       <main className="cart-page-main">
@@ -264,16 +267,16 @@ export const CartPage = () => {
                     <span className="summary-row-val">GH₵ {subtotal}</span>
                   </div>
 
-                  {/* Delivery Fee */}
-                  <div className="summary-row">
-                    <div className="summary-row-label">
-                      <span>Delivery Fee</span>
-                      <span className="summary-subtext">(Nationwide Delivery)</span>
+                  {/* Delivery Fee: totally disappears when user switches to pickup */}
+                  {deliveryMethod === 'delivery' && (
+                    <div className="summary-row">
+                      <div className="summary-row-label">
+                        <span>Delivery Fee</span>
+                        <span className="summary-subtext">(Nationwide Delivery)</span>
+                      </div>
+                      <span className="summary-row-val">GH₵ {deliveryFee}</span>
                     </div>
-                    <span className="summary-row-val">
-                      {deliveryMethod === 'pickup' ? 'Free' : `GH₵ ${deliveryFee}`}
-                    </span>
-                  </div>
+                  )}
 
                   {/* Discount if applied */}
                   {discountAmount > 0 && (

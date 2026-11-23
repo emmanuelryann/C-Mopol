@@ -151,9 +151,15 @@ router.get('/', async (req, res, next) => {
     // Public route only displays active products
     const filter = { isActive: true };
 
-    // Filter by category: ensure only products belonging to active categories are shown
-    if (typeof category === 'string' && mongoose.isValidObjectId(category)) {
-      const cat = await Category.findOne({ _id: category, isActive: true });
+    // Filter by category: ensure only products belonging to active categories are shown (supports ID or slug)
+    if (typeof category === 'string' && category.trim()) {
+      let catFilter = { isActive: true };
+      if (mongoose.isValidObjectId(category)) {
+        catFilter._id = category;
+      } else {
+        catFilter.slug = category.toLowerCase().trim();
+      }
+      const cat = await Category.findOne(catFilter);
       if (!cat) {
         return res.status(200).json({
           success: true,
@@ -171,7 +177,7 @@ router.get('/', async (req, res, next) => {
           },
         });
       }
-      filter.category = category;
+      filter.category = cat._id;
     } else {
       const activeCategories = await Category.find({ isActive: true }).distinct('_id');
       filter.category = { $in: activeCategories };
@@ -245,13 +251,14 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// Get a single active product by ID (only if both product and category are active)
+// Get a single active product by ID or slug (only if both product and category are active)
 router.get('/:id', async (req, res, next) => {
   try {
-    const product = await Product.findOne({
-      _id: req.params.id,
-      isActive: true,
-    }).populate({
+    const query = mongoose.isValidObjectId(req.params.id)
+      ? { _id: req.params.id, isActive: true }
+      : { slug: req.params.id.toLowerCase(), isActive: true };
+
+    const product = await Product.findOne(query).populate({
       path: 'category',
       match: { isActive: true },
       select: 'name slug',

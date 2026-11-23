@@ -58,6 +58,7 @@ export const App = () => {
                   <CategoryPage path="/category/power-banks" categoryKey="power-banks" />
                   <CategoryPage path="/category/storage" categoryKey="storage" />
                   <CategoryPage path="/category/gaming" categoryKey="gaming" />
+                  <CategoryPage path="/category/best-sellers" categoryKey="best-sellers" />
                   <CategoryPage path="/category/:categorySlug" />
                   <ProductDetailsPage path="/product" />
                   <ProductDetailsPage path="/product/:productId" />

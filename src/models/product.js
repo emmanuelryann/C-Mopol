@@ -41,6 +41,10 @@ const productSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    isPreOrder: {
+      type: Boolean,
+      default: false,
+    },
     sku: {
       type: String,
       unique: true,

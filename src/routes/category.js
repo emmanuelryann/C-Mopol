@@ -98,13 +98,14 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// Get a single active category by ID
+// Get a single active category by ID or slug
 router.get('/:id', async (req, res, next) => {
   try {
-    const category = await Category.findOne({
-      _id: req.params.id,
-      isActive: true,
-    }).populate('parent', 'name slug');
+    const query = mongoose.isValidObjectId(req.params.id)
+      ? { _id: req.params.id, isActive: true }
+      : { slug: req.params.id.toLowerCase(), isActive: true };
+
+    const category = await Category.findOne(query).populate('parent', 'name slug');
 
     if (!category) {
       const error = new Error('Category not found.');

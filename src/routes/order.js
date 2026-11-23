@@ -305,7 +305,7 @@ router.post('/checkout', validate(checkout), async (req, res, next) => {
         continue;
       }
 
-      if (product.stock < cartItem.quantity) {
+      if (!product.isPreOrder && product.stock < cartItem.quantity) {
         stockErrors.push(
           `"${product.name}" has only ${product.stock} unit(s) in stock (requested ${cartItem.quantity}).`,
         );
@@ -339,17 +339,26 @@ router.post('/checkout', validate(checkout), async (req, res, next) => {
 
     // ── 5. Atomic stock decrement ────────────────────────────
     for (const item of orderItems) {
-      const result = await Product.updateOne(
-        { _id: item.product, stock: { $gte: item.quantity } },
-        { $inc: { stock: -item.quantity } },
-      ).session(session);
+      const prod = productMap.get(item.product.toString());
+      if (prod && prod.isPreOrder) {
+        // Pre-orders decrement stock or track pre-order quantity
+        await Product.updateOne(
+          { _id: item.product },
+          { $inc: { stock: -item.quantity } },
+        ).session(session);
+      } else {
+        const result = await Product.updateOne(
+          { _id: item.product, stock: { $gte: item.quantity } },
+          { $inc: { stock: -item.quantity } },
+        ).session(session);
 
-      if (result.matchedCount === 0) {
-        const error = new Error(
-          `Insufficient stock for "${item.name}". Please try again.`,
-        );
-        error.statusCode = 409;
-        throw error;
+        if (result.matchedCount === 0) {
+          const error = new Error(
+            `Insufficient stock for "${item.name}". Please try again.`,
+          );
+          error.statusCode = 409;
+          throw error;
+        }
       }
     }
 

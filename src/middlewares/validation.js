@@ -117,6 +117,7 @@ const createProduct = Joi.object({
   category: objectId.required(),
   images: Joi.array().items(Joi.string()),
   stock: Joi.number().integer().min(0),
+  isPreOrder: Joi.boolean(),
   sku: Joi.string(),
   isActive: Joi.boolean(),
 });
@@ -130,7 +131,9 @@ const updateProduct = Joi.object({
   category: objectId,
   images: Joi.array().items(Joi.string()),
   stock: Joi.number().integer().min(0),
+  isPreOrder: Joi.boolean(),
   sku: Joi.string(),
+  isActive: Joi.boolean(),
 }).min(1);
 
 // ─────────────────────────────────────────────────────────────────

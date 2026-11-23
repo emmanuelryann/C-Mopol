@@ -25,14 +25,17 @@ export const HomePage = () => {
       {/* 1. Top Utility Header Bar */}
       <TopUtilityBar />
 
-      {/* 2. Main Brand Header with Search, Account & Cart */}
-      <MainHeader
-        cartCount={cartCount}
-        onToggleMobileNav={() => setIsMobileNavOpen(true)}
-      />
+      {/* Sticky Header Group: Nav Bar & Category Bar stick together at top */}
+      <div className="sticky-header-container">
+        {/* 2. Main Brand Header with Search, Account & Cart */}
+        <MainHeader
+          cartCount={cartCount}
+          onToggleMobileNav={() => setIsMobileNavOpen(true)}
+        />
 
-      {/* 3. Category Navigation Bar */}
-      <CategoriesNav />
+        {/* 3. Category Navigation Bar */}
+        <CategoriesNav />
+      </div>
 
       {/* 4. Main Body Content Shell */}
       <main className="homepage-content-shell">

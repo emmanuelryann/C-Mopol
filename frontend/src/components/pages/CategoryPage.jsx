@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useCart } from '../../context/CartContext';
+import productService from '../../services/productService';
 import { TopUtilityBar } from '../home/TopUtilityBar';
 import { MainHeader } from '../home/MainHeader';
 import { CategoriesNav } from '../home/CategoriesNav';
@@ -19,8 +20,8 @@ import { CATEGORIES_CONFIG } from '../../data/categoriesData';
 export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
   // Determine active category key
   const activeSlug = (categorySlug || categoryKey || 'chargers').toLowerCase();
-  
-  // Find config by id or alias
+
+  // Find config for metadata (title, subtitle, filters metadata)
   const categoryConfig = useMemo(() => {
     if (CATEGORIES_CONFIG[activeSlug]) {
       return CATEGORIES_CONFIG[activeSlug];
@@ -32,8 +33,26 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
         return cfg;
       }
     }
-    return CATEGORIES_CONFIG.chargers;
+    // Dynamic config for any category created in backend (e.g. best-sellers)
+    const displayName = activeSlug
+      .split('-')
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ');
+
+    return {
+      name: displayName,
+      slug: activeSlug,
+      subtitle: `Fast, reliable and verified ${displayName} for all your devices.`,
+      helpText: `Need help finding the right ${displayName.toLowerCase()}? Our expert team is ready to assist.`,
+      brands: ['Oraimo', 'Anker', 'Samsung', 'Apple', 'Infinix', 'Other'],
+      types: [],
+      specs: [],
+    };
   }, [activeSlug]);
+
+  // Backend Products State (No default mock products)
+  const [backendProducts, setBackendProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Cart & mobile drawer states
   const { addToCart, cartCount } = useCart();
@@ -47,6 +66,35 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [selectedSpecs, setSelectedSpecs] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Fetch real products from backend for this category
+  useEffect(() => {
+    let isMounted = true;
+    setIsLoading(true);
+
+    productService
+      .getProducts({ category: activeSlug, limit: 50 })
+      .then((res) => {
+        if (!isMounted) return;
+        if (res && res.data && Array.isArray(res.data.products)) {
+          setBackendProducts(res.data.products);
+        } else {
+          setBackendProducts([]);
+        }
+      })
+      .catch((err) => {
+        if (!isMounted) return;
+        console.warn('Backend products fetch note:', err.message);
+        setBackendProducts([]);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [activeSlug]);
 
   // Reset pagination when filters change or category changes
   useEffect(() => {
@@ -86,65 +134,54 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
     addToCart(product, 1);
   };
 
-  // Filter & Sort Logic
+  // Filter & Sort Logic on real backend products
   const filteredAndSortedProducts = useMemo(() => {
-    const products = categoryConfig.products || [];
+    let result = [...backendProducts];
 
-    // 1. Search Filter (matches name, brand, type, spec)
-    let result = products.filter((p) => {
-      if (!searchQuery.trim()) return true;
+    // 1. Search Filter
+    if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
-      return (
-        p.name.toLowerCase().includes(q) ||
-        (p.brand && p.brand.toLowerCase().includes(q)) ||
-        (p.type && p.type.toLowerCase().includes(q)) ||
-        (p.spec && p.spec.toLowerCase().includes(q))
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.description && p.description.toLowerCase().includes(q))
       );
-    });
+    }
 
     // 2. Price Range Filter
-    result = result.filter((p) => {
-      if (priceRange === 'all') return true;
-      if (priceRange === 'under-50') return p.price < 50;
-      if (priceRange === '50-100') return p.price >= 50 && p.price <= 100;
-      if (priceRange === '100-200') return p.price > 100 && p.price <= 200;
-      if (priceRange === '200-plus') return p.price > 200;
-      return true;
-    });
+    if (priceRange === 'under-50') {
+      result = result.filter((p) => p.price < 50);
+    } else if (priceRange === '50-100') {
+      result = result.filter((p) => p.price >= 50 && p.price <= 100);
+    } else if (priceRange === '100-200') {
+      result = result.filter((p) => p.price >= 100 && p.price <= 200);
+    } else if (priceRange === '200-plus') {
+      result = result.filter((p) => p.price > 200);
+    }
 
-    // 3. Brands Filter (multi-select)
+    // 3. Brand Filter
     if (selectedBrands.length > 0) {
-      result = result.filter((p) => selectedBrands.includes(p.brand));
+      result = result.filter((p) => {
+        const brandMatch = selectedBrands.some(
+          (b) => p.name.toLowerCase().includes(b.toLowerCase()) || (p.brand && p.brand.toLowerCase() === b.toLowerCase())
+        );
+        return brandMatch;
+      });
     }
 
-    // 4. Types Filter (multi-select)
-    if (selectedTypes.length > 0) {
-      result = result.filter((p) => selectedTypes.includes(p.type));
-    }
-
-    // 5. Specs Filter (multi-select)
-    if (selectedSpecs.length > 0) {
-      result = result.filter((p) => selectedSpecs.includes(p.spec));
-    }
-
-    // 6. Sorting Logic
-    const sorted = [...result];
-    if (sortBy === 'price-asc') {
-      sorted.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'price-desc') {
-      sorted.sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'rating') {
-      sorted.sort((a, b) => b.rating - a.rating);
+    // 4. Sorting
+    if (sortBy === 'price-low') {
+      result.sort((a, b) => a.price - b.price);
+    } else if (sortBy === 'price-high') {
+      result.sort((a, b) => b.price - a.price);
     } else if (sortBy === 'newest') {
-      sorted.sort((a, b) => b.id.localeCompare(a.id));
-    } else if (sortBy === 'popular') {
-      sorted.sort((a, b) => (b.rating * b.reviewsCount) - (a.rating * a.reviewsCount));
+      result.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     }
 
-    return sorted;
-  }, [categoryConfig, searchQuery, priceRange, selectedBrands, selectedTypes, selectedSpecs, sortBy]);
+    return result;
+  }, [backendProducts, searchQuery, priceRange, selectedBrands, sortBy]);
 
-  // Pagination slice (9 products per page matching screenshot 3x3 grid)
+  // Pagination calculation
   const itemsPerPage = 9;
   const totalPages = Math.max(1, Math.ceil(filteredAndSortedProducts.length / itemsPerPage));
   const paginatedProducts = useMemo(() => {
@@ -157,17 +194,20 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
       {/* 1. Top Utility Header Bar */}
       <TopUtilityBar />
 
-      {/* 2. Main Brand Header with Real-time Search */}
-      <MainHeader
-        cartCount={cartCount}
-        onToggleMobileNav={() => setIsMobileNavOpen(true)}
-        searchValue={searchQuery}
-        onSearchChange={setSearchQuery}
-        onSearchSubmit={setSearchQuery}
-      />
+      {/* Sticky Header Group: Nav Bar & Category Bar stick together at top */}
+      <div className="sticky-header-container">
+        {/* 2. Main Brand Header with Real-time Search */}
+        <MainHeader
+          cartCount={cartCount}
+          onToggleMobileNav={() => setIsMobileNavOpen(true)}
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
+          onSearchSubmit={setSearchQuery}
+        />
 
-      {/* 3. Category Navigation Bar with Active Tab */}
-      <CategoriesNav activeCategory={categoryConfig.slug} />
+        {/* 3. Category Navigation Bar with Active Tab */}
+        <CategoriesNav activeCategory={categoryConfig.slug} />
+      </div>
 
       {/* 4. Main Category Content Shell */}
       <main className="category-main-content">
@@ -208,22 +248,30 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
 
             {/* Right Column: Products Display (Always Grid) */}
             <section className="category-products-column" aria-label="Products Collection">
-              {filteredAndSortedProducts.length === 0 ? (
+              {isLoading ? (
                 <div className="category-empty-state">
-                  <div className="empty-state-icon">🔍</div>
-                  <h3 className="empty-state-title">No products match your criteria</h3>
+                  <div className="empty-state-icon">⏳</div>
+                  <h3 className="empty-state-title">Loading products...</h3>
+                  <p className="empty-state-desc">Fetching live products from backend.</p>
+                </div>
+              ) : filteredAndSortedProducts.length === 0 ? (
+                <div className="category-empty-state">
+                  <div className="empty-state-icon">📦</div>
+                  <h3 className="empty-state-title">No products found in this category yet</h3>
                   <p className="empty-state-desc">
-                    Try adjusting your filters, price range, or search keywords to view available accessories.
+                    Products added to this category via the database or API will automatically appear here.
                   </p>
-                  <button type="button" className="empty-state-clear-btn" onClick={handleClearAll}>
-                    Reset All Filters
-                  </button>
+                  {(searchQuery || priceRange !== 'all' || selectedBrands.length > 0) && (
+                    <button type="button" className="empty-state-clear-btn" onClick={handleClearAll}>
+                      Reset All Filters
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="category-products-grid">
                   {paginatedProducts.map((product) => (
                     <CategoryProductCard
-                      key={product.id}
+                      key={product._id || product.id}
                       product={product}
                       onAddToCart={handleAddToCart}
                     />
@@ -235,11 +283,13 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
               <CategoryHelpBanner helpText={categoryConfig.helpText} />
 
               {/* Pagination Controls */}
-              <CategoryPagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
-              />
+              {filteredAndSortedProducts.length > 0 && (
+                <CategoryPagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                />
+              )}
             </section>
           </div>
 
