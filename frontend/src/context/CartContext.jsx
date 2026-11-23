@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import cartService from '../services/cartService';
 
@@ -7,6 +7,7 @@ const CartContext = createContext(null);
 export const CartProvider = ({ children }) => {
   const { isAuthenticated } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const hasMigratedRef = useRef(false);
 
   // Load cart from localStorage or start empty (no default mock items)
   const [items, setItems] = useState(() => {
@@ -43,31 +44,56 @@ export const CartProvider = ({ children }) => {
     }
   }, [items]);
 
-  // Sync with backend if user is authenticated
+  // Sync with backend if user is authenticated (with seamless guest cart migration)
   const syncWithBackend = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
       setIsLoading(true);
+
+      // 1. If migrating from a guest session, upload local guest items to the backend cart
+      if (!hasMigratedRef.current) {
+        hasMigratedRef.current = true;
+        const saved = typeof window !== 'undefined' ? localStorage.getItem('c_mopol_cart') : null;
+        if (saved) {
+          try {
+            const guestItems = JSON.parse(saved);
+            if (Array.isArray(guestItems) && guestItems.length > 0) {
+              for (const it of guestItems) {
+                const pId = it.productId || it.id;
+                if (pId && typeof pId === 'string' && pId.length === 24) {
+                  try {
+                    await cartService.addItem(pId, Number(it.quantity) || 1);
+                  } catch (e) {
+                    // Ignore item already in cart or stock warning
+                  }
+                }
+              }
+            }
+          } catch (parseErr) {
+            console.warn('Local cart migration parsing error:', parseErr.message);
+          }
+        }
+      }
+
+      // 2. Retrieve the authoritative cart from the backend
       const res = await cartService.getCart();
       if (res && res.data && res.data.cart && Array.isArray(res.data.cart.items)) {
-        if (res.data.cart.items.length > 0) {
-          // Map backend items to frontend format
-          const backendItems = res.data.cart.items.map((i) => {
-            const p = i.product || {};
-            return {
-              id: p._id || p.id || String(Math.random()),
-              productId: p._id || p.id,
-              name: p.name || 'Product',
-              variant: i.variant || 'Standard',
-              status: p.isPreOrder ? 'Pre-order' : (p.stock > 0 ? 'In Stock' : 'Pre-order'),
-              price: Number(p.price || 0),
-              quantity: Number(i.quantity || 1),
-              image: (p.images && p.images[0]) || 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=400&q=80',
-              slug: p.slug || p._id || '',
-            };
-          });
-          setItems(backendItems);
-        }
+        // Map backend items to frontend format
+        const backendItems = res.data.cart.items.map((i) => {
+          const p = i.product || {};
+          return {
+            id: p._id || p.id || String(Math.random()),
+            productId: p._id || p.id,
+            name: p.name || 'Product',
+            variant: i.variant || 'Standard',
+            status: p.isPreOrder ? 'Pre-order' : (p.stock > 0 ? 'In Stock' : 'Pre-order'),
+            price: Number(p.price || 0),
+            quantity: Number(i.quantity || 1),
+            image: (p.images && p.images[0]) || 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=400&q=80',
+            slug: p.slug || p._id || '',
+          };
+        });
+        setItems(backendItems);
       }
     } catch (err) {
       // Backend error - local cart remains functional
@@ -80,6 +106,8 @@ export const CartProvider = ({ children }) => {
   useEffect(() => {
     if (isAuthenticated) {
       syncWithBackend();
+    } else {
+      hasMigratedRef.current = false;
     }
   }, [isAuthenticated, syncWithBackend]);
 
@@ -173,29 +201,43 @@ export const CartProvider = ({ children }) => {
         return;
       }
 
-      setItems((prevItems) =>
-        prevItems.map((item) => (item.id === itemId || item.productId === itemId ? { ...item, quantity: newQuantity } : item))
-      );
+      let targetProductId = itemId;
+      setItems((prevItems) => {
+        const found = prevItems.find((item) => item.id === itemId || item.productId === itemId);
+        if (found && found.productId) {
+          targetProductId = found.productId;
+        }
+        return prevItems.map((item) =>
+          item.id === itemId || item.productId === itemId ? { ...item, quantity: newQuantity } : item
+        );
+      });
 
-      if (isAuthenticated) {
+      if (isAuthenticated && targetProductId) {
         try {
-          await cartService.updateItem(itemId, newQuantity);
+          await cartService.updateItem(targetProductId, newQuantity);
         } catch (err) {
           console.warn('Backend updateItem fallback:', err.message);
         }
       }
     },
-    [isAuthenticated]
+    [isAuthenticated, removeFromCart]
   );
 
   // Remove Item from Cart
   const removeFromCart = useCallback(
     async (itemId) => {
-      setItems((prevItems) => prevItems.filter((item) => item.id !== itemId && item.productId !== itemId));
+      let targetProductId = itemId;
+      setItems((prevItems) => {
+        const found = prevItems.find((item) => item.id === itemId || item.productId === itemId);
+        if (found && found.productId) {
+          targetProductId = found.productId;
+        }
+        return prevItems.filter((item) => item.id !== itemId && item.productId !== itemId);
+      });
 
-      if (isAuthenticated) {
+      if (isAuthenticated && targetProductId) {
         try {
-          await cartService.removeItem(itemId);
+          await cartService.removeItem(targetProductId);
         } catch (err) {
           console.warn('Backend removeItem fallback:', err.message);
         }
