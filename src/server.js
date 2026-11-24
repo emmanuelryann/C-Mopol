@@ -16,6 +16,7 @@ import addressRoutes from './routes/address.js';
 import orderRoutes from './routes/order.js';
 import adminRoutes from './routes/admin.js';
 import paymentRoutes from './routes/payment.js';
+import uploadRoutes from './routes/upload.js';
 import paymentService from './services/paymentService.js';
 
 // Load environment variables
@@ -74,6 +75,7 @@ app.use('/api/v1/addresses', addressRoutes);
 app.use('/api/v1/orders', orderRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/upload', uploadRoutes);
 
 // Error handling middleware
 app.use(notFound);

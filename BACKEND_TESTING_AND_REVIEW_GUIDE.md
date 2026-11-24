@@ -15,8 +15,9 @@ This guide is a comprehensive, step-by-step testing manual and architectural rev
 8. [Phase 6: Checkout & Order Lifecycle](#phase-6-checkout--order-lifecycle)
 9. [Phase 7: Administration & Back-Office](#phase-7-administration--back-office)
 10. [Phase 8: Payment Gateway & Webhook Engine](#phase-8-payment-gateway--webhook-engine)
-11. [Webhook Signature Generator Helper](#11-webhook-signature-generator-helper)
-12. [Pre-Frontend Launch Checklist](#12-pre-frontend-launch-checklist)
+11. [Phase 9: Image Upload & Cloud Storage (Multer & Cloudinary)](#phase-9-image-upload--cloud-storage-multer--cloudinary)
+12. [Webhook Signature Generator Helper](#12-webhook-signature-generator-helper)
+13. [Pre-Frontend Launch Checklist](#13-pre-frontend-launch-checklist)
 
 ---
 
@@ -760,7 +761,87 @@ The payment module runs with mock provider simulation in development, complete w
 
 ---
 
-## 11. Webhook Signature Generator Helper
+## Phase 9: Image Upload & Cloud Storage (Multer & Cloudinary)
+
+The Image Upload engine enables admins to upload product photos to Cloudinary CDN via `multer`, automatically generating responsive, optimized URLs (max 800×800 limit, auto quality, WebP/AVIF auto-format) and attaching them to products in MongoDB.
+
+### Prerequisites: Cloudinary Environment Variables
+Add your Cloudinary credentials to `.env`:
+```env
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+```
+
+### 1. Upload Multiple Product Images
+- **Endpoint:** `POST /api/v1/upload/images`
+- **Auth:** Admin
+- **Request Type:** `multipart/form-data`
+- **Form Field:** `images` (File, up to 6 files)
+- **Expected Status:** `200 OK`
+- **Response Format:**
+  ```json
+  {
+    "success": true,
+    "message": "2 image(s) uploaded successfully.",
+    "data": {
+      "images": [
+        "https://res.cloudinary.com/<cloud>/image/upload/v1234567890/cmopol/products/photo1.jpg",
+        "https://res.cloudinary.com/<cloud>/image/upload/v1234567890/cmopol/products/photo2.jpg"
+      ],
+      "count": 2
+    }
+  }
+  ```
+- **Edge Cases:**
+  - Non-admin token -> `403 Forbidden`.
+  - Non-image file (e.g. `.pdf` or `.exe`) -> `400 Bad Request` (*"Unsupported file type: ... Allowed: JPEG, PNG, WebP, AVIF."*).
+  - File larger than 5MB -> `400 Bad Request` (*"File too large. Maximum size is 5MB per image."*).
+  - Sending more than 6 files -> `400 Bad Request` (*"Too many files. Maximum 6 images allowed per upload."*).
+
+### 2. Upload Single Image
+- **Endpoint:** `POST /api/v1/upload/image`
+- **Auth:** Admin
+- **Request Type:** `multipart/form-data`
+- **Form Field:** `image` (File, 1 file)
+- **Expected Status:** `200 OK`
+- **Response Format:**
+  ```json
+  {
+    "success": true,
+    "message": "Image uploaded successfully.",
+    "data": {
+      "url": "https://res.cloudinary.com/<cloud>/image/upload/v1234567890/cmopol/products/photo.jpg"
+    }
+  }
+  ```
+
+### 3. Upload & Directly Attach to Existing Product
+- **Endpoint:** `POST /api/v1/upload/product/:productId/images`
+- **Auth:** Admin
+- **Request Type:** `multipart/form-data`
+- **Form Field:** `images` (File, up to 6 files)
+- **Expected Status:** `200 OK`
+- **Behavior:** Uploads to Cloudinary and pushes URLs into `product.images` in MongoDB in a single step.
+
+### 4. Remove Images from Product and Delete from Cloudinary
+- **Endpoint:** `DELETE /api/v1/upload/product/:productId/images`
+- **Auth:** Admin
+- **Headers:** `Content-Type: application/json`
+- **Body:**
+  ```json
+  {
+    "urls": [
+      "https://res.cloudinary.com/<cloud>/image/upload/v1234567890/cmopol/products/photo1.jpg"
+    ]
+  }
+  ```
+- **Expected Status:** `200 OK`
+- **Behavior:** Removes URLs from `product.images` array in MongoDB and calls `cloudinary.uploader.destroy()` to delete the asset from cloud storage.
+
+---
+
+## 12. Webhook Signature Generator Helper
 
 When testing real HMAC-SHA512 webhook signatures locally against your development secret, run this one-line Node script to generate the exact signature:
 
