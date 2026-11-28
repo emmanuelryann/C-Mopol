@@ -375,8 +375,8 @@ async function seedProducts() {
   }
 
   console.log('Connecting to MongoDB...');
-  await mongoose.connect(uri);
-  console.log('Connected to MongoDB!');
+  await mongoose.connect(uri, { dbName: process.env.DB_NAME || 'c-mopol' });
+  console.log(`Connected to MongoDB! (DB: ${mongoose.connection.name})`);
 
   // Load all categories
   const categories = await Category.find();

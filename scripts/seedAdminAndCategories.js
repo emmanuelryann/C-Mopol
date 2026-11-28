@@ -22,8 +22,8 @@ async function seed() {
   }
 
   console.log('Connecting to MongoDB...');
-  await mongoose.connect(uri);
-  console.log('Connected!');
+  await mongoose.connect(uri, { dbName: process.env.DB_NAME || 'c-mopol' });
+  console.log(`Connected to DB: ${mongoose.connection.name}!`);
 
   // 1. Ensure Admin User
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@cmopol.com';

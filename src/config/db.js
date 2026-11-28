@@ -5,8 +5,11 @@ const connectDB = async () => {
   try {
     const conn = await mongoose.connect(
       process.env.MONGODB_URI || 'mongodb://localhost:27017/c-mopol',
+      {
+        dbName: process.env.DB_NAME || 'c-mopol',
+      },
     );
-    console.log(`✅ MongoDB connected: ${conn.connection.host}`);
+    console.log(`✅ MongoDB connected: ${conn.connection.host} (DB: ${conn.connection.name})`);
 
     // Ensure TTL index and purge any expired unverified registrations
     PendingRegistration.createIndexes().catch((err) =>

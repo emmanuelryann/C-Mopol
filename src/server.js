@@ -5,7 +5,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
-
 import connectDB from './config/db.js';
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
 import authRoutes from './routes/auth.js';

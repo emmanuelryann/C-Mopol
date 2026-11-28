@@ -860,7 +860,7 @@ router.post(
         await user.save();
 
         // Dispatch password reset email via Resend
-        await emailService.sendPasswordResetEmail({
+        const emailResult = await emailService.sendPasswordResetEmail({
           to: user.email,
           firstName: user.firstName,
           resetToken,
@@ -868,8 +868,20 @@ router.post(
 
         // Log in development for testing
         if (process.env.NODE_ENV === 'development') {
+          const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/reset-password/${resetToken}`;
           console.log(
-            `\n🔑 [DEV ONLY] Password reset key for ${normalizedEmail}: ${resetToken}\n`,
+            `\n🔑 [DEV ONLY] Password reset link for ${normalizedEmail}:\n   ${resetUrl}\n`,
+          );
+          if (!emailResult || !emailResult.success) {
+            console.warn(
+              `⚠️  [DEV ONLY] Resend delivery note for ${normalizedEmail}: ${emailResult?.error?.message || 'Email delivery failed'}\n`,
+            );
+          }
+        }
+      } else {
+        if (process.env.NODE_ENV === 'development') {
+          console.warn(
+            `\n⚠️  [DEV ONLY] Password reset requested for "${normalizedEmail}", but no user with this email exists in database "${mongoose.connection.name}".\n`,
           );
         }
       }
