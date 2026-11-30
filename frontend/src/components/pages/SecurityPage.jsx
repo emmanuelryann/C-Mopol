@@ -112,15 +112,15 @@ export const SecurityPage = () => {
 
   return (
     <div className="security-page-container">
-      {/* Back button to Dashboard */}
+      {/* Back button to Profile */}
       <button
         type="button"
-        onClick={() => navigate('/dashboard')}
+        onClick={() => navigate('/profile')}
         className="page-back-nav-btn"
-        aria-label="Back to Dashboard"
+        aria-label="Back to Profile"
       >
         <ArrowLeftIcon size="1rem" />
-        <span>Back to Dashboard</span>
+        <span>Back to Profile</span>
       </button>
 
       <div className="security-header-section">

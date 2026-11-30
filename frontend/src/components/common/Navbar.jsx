@@ -70,7 +70,7 @@ export const Navbar = () => {
 
             {isAuthenticated ? (
               <div className="navbar-user-actions">
-                <Link to="/dashboard" className="navbar-user-chip">
+                <Link to="/profile" className="navbar-user-chip">
                   <span className="user-initial">
                     {user?.firstName ? user.firstName.charAt(0).toUpperCase() : 'U'}
                   </span>

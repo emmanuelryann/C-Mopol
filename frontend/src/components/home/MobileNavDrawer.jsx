@@ -1,15 +1,33 @@
-import React from 'react';
-import { Link } from '@reach/router';
+import React, { useState } from 'react';
+import { Link, navigate } from '@reach/router';
 import { useAuth } from '../../context/AuthContext';
+import { ConfirmLogoutModal } from '../common/ConfirmLogoutModal';
 import { LogoBrand, Icons } from './HomeSVGs';
 
 export const MobileNavDrawer = ({ isOpen, onClose }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  if (!isOpen) return null;
+  if (!isOpen && !isLogoutModalOpen) return null;
 
-  const accountDestination = user ? '/dashboard' : '/login';
+  const accountDestination = user ? '/profile' : '/login';
   const accountLabel = user ? 'Profile' : 'Sign In';
+
+  const handleConfirmLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      const path = typeof window !== 'undefined' ? window.location.pathname : '';
+      if (path.startsWith('/profile') || path.startsWith('/security') || path.startsWith('/settings')) {
+        navigate('/login');
+      }
+    } finally {
+      setIsLoggingOut(false);
+      setIsLogoutModalOpen(false);
+      onClose();
+    }
+  };
 
   const navLinks = [
     { label: 'Home', path: '/' },
@@ -19,59 +37,94 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
     { label: 'Power Banks', path: '/category/power-banks' },
     { label: 'Storage & Memory', path: '/category/storage' },
     { label: 'Gaming Gear', path: '/category/gaming' },
-    { label: 'Wearable Tech', path: '/category/wearables' },
-    { label: 'Flash Deals', path: '/deals' },
-    { label: 'Best Sellers', path: '/products?filter=best-sellers' },
+    { label: 'Best Sellers', path: '/category/best-sellers' },
   ];
 
   return (
-    <div className="mobile-drawer-overlay" onClick={onClose}>
-      <aside className="mobile-drawer-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="mobile-drawer-header">
-          <LogoBrand size="2rem" />
-          <button type="button" className="mobile-drawer-close-btn" onClick={onClose} aria-label="Close menu">
-            <Icons.Close size="1.25rem" color="#0B1B33" />
-          </button>
-        </div>
+    <>
+      {isOpen && (
+        <div className="mobile-drawer-overlay" onClick={onClose}>
+          <aside className="mobile-drawer-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="mobile-drawer-header">
+              <LogoBrand size="2rem" />
+              <button type="button" className="mobile-drawer-close-btn" onClick={onClose} aria-label="Close menu">
+                <Icons.Close size="1.25rem" color="#0B1B33" />
+              </button>
+            </div>
 
-        {/* User Auth Card */}
-        <div className="mobile-drawer-auth-card">
-          <Link to={accountDestination} className="mobile-drawer-auth-btn" onClick={onClose}>
-            {user ? (
-              <Icons.Account size="1.25rem" color="#FFFFFF" />
-            ) : (
-              <Icons.UserPlus size="1.25rem" color="#FFFFFF" />
-            )}
-            <span>{accountLabel}</span>
-          </Link>
-          {!user && (
-            <Link to="/signup" className="mobile-drawer-login-link" onClick={onClose}>
-              Don't have an account? Sign Up
-            </Link>
-          )}
-        </div>
-
-        {/* Navigation Links */}
-        <nav className="mobile-drawer-nav">
-          <span className="mobile-drawer-nav-title">Categories & Explore</span>
-          <div className="mobile-drawer-links-list">
-            {navLinks.map((item, idx) => (
-              <Link key={idx} to={item.path} className="mobile-drawer-link" onClick={onClose}>
-                <span>{item.label}</span>
-                <span className="mobile-link-arrow">→</span>
+            {/* User Auth Card */}
+            <div className="mobile-drawer-auth-card">
+              <Link to={accountDestination} className="mobile-drawer-auth-btn" onClick={onClose}>
+                {user ? (
+                  <Icons.Account size="1.25rem" color="#FFFFFF" />
+                ) : (
+                  <Icons.UserPlus size="1.25rem" color="#FFFFFF" />
+                )}
+                <span>{accountLabel}</span>
               </Link>
-            ))}
-          </div>
-        </nav>
+              {user ? (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.625rem', gap: '0.5rem' }}>
+                  <Link
+                    to="/settings"
+                    className="mobile-drawer-login-link"
+                    style={{ margin: 0 }}
+                    onClick={onClose}
+                  >
+                    Settings
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setIsLogoutModalOpen(true)}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#DC2626',
+                      fontSize: '0.8125rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                <Link to="/signup" className="mobile-drawer-login-link" onClick={onClose}>
+                  Don't have an account? Sign Up
+                </Link>
+              )}
+            </div>
 
-        {/* Help Contact */}
-        <div className="mobile-drawer-footer">
-          <a href="tel:+233501234567" className="mobile-drawer-help-btn">
-            <Icons.Phone size="1.125rem" color="#F57C00" />
-            <span>Need Help? +233 50 123 4567</span>
-          </a>
+            {/* Navigation Links */}
+            <nav className="mobile-drawer-nav">
+              <span className="mobile-drawer-nav-title">Categories & Explore</span>
+              <div className="mobile-drawer-links-list">
+                {navLinks.map((item, idx) => (
+                  <Link key={idx} to={item.path} className="mobile-drawer-link" onClick={onClose}>
+                    <span>{item.label}</span>
+                    <span className="mobile-link-arrow">→</span>
+                  </Link>
+                ))}
+              </div>
+            </nav>
+
+            {/* Help Contact */}
+            <div className="mobile-drawer-footer">
+              <a href="tel:+233501234567" className="mobile-drawer-help-btn">
+                <Icons.Phone size="1.125rem" color="#F57C00" />
+                <span>Need Help? +233 50 123 4567</span>
+              </a>
+            </div>
+          </aside>
         </div>
-      </aside>
-    </div>
+      )}
+
+      <ConfirmLogoutModal
+        isOpen={isLogoutModalOpen}
+        onClose={() => setIsLogoutModalOpen(false)}
+        onConfirm={handleConfirmLogout}
+        isLoading={isLoggingOut}
+      />
+    </>
   );
 };

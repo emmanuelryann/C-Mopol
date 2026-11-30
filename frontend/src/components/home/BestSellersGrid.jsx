@@ -132,18 +132,11 @@ export const BestSellersGrid = ({ onAddToCart }) => {
                     <h3 className="product-title-text">{product.name}</h3>
                   </Link>
 
-                  {/* Rating Row */}
-                  <div className="product-rating-row">
-                    <div className="stars-row">
-                      <Icons.Star size="0.8125rem" color="#F59E0B" />
-                      <Icons.Star size="0.8125rem" color="#F59E0B" />
-                    </div>
-                    <span className="rating-score-num">{product.rating || '4.8'}</span>
-                    <span className="rating-count-num">({product.reviewsCount || 120})</span>
-                    {product.isPreOrder && (
+                  {/* Pre-order Badge (if applicable) */}
+                  {product.isPreOrder && (
+                    <div className="product-rating-row">
                       <span
                         style={{
-                          marginLeft: 'auto',
                           fontSize: '0.625rem',
                           fontWeight: 700,
                           color: '#DC2626',
@@ -154,8 +147,8 @@ export const BestSellersGrid = ({ onAddToCart }) => {
                       >
                         Pre-order
                       </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {/* Price Display */}
                   <div className="product-price-row">

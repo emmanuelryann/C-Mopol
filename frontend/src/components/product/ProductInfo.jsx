@@ -50,20 +50,7 @@ export const ProductInfo = ({ product, onAddToCart, onBuyNow }) => {
 
       <p className="product-model-subtitle">{product.subtitle}</p>
 
-      {/* 2. Rating & Reviews Count */}
-      <div className="product-rating-reviews-row">
-        <div className="stars-cluster">
-          <Icons.Star size="0.9375rem" color="#F59E0B" />
-          <Icons.Star size="0.9375rem" color="#F59E0B" />
-          <Icons.Star size="0.9375rem" color="#F59E0B" />
-          <Icons.Star size="0.9375rem" color="#F59E0B" />
-          <Icons.Star size="0.9375rem" color="#CBD5E1" />
-        </div>
-        <span className="rating-score-text">{product.rating}</span>
-        <a href="#reviews" className="reviews-count-link">({product.reviewsCount} reviews)</a>
-      </div>
-
-      {/* 3. Price & Discount Badges */}
+      {/* 2. Price & Discount Badges */}
       <div className="product-pricing-cluster">
         <div className="price-main-wrap">
           <span className="price-currency">GH₵</span>

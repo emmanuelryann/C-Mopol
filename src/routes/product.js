@@ -151,8 +151,8 @@ router.get('/', async (req, res, next) => {
     // Public route only displays active products
     const filter = { isActive: true };
 
-    // Filter by category: ensure only products belonging to active categories are shown (supports ID or slug)
-    if (typeof category === 'string' && category.trim()) {
+    // Filter by category: ensure only products belonging to active categories are shown (supports ID or slug; 'all' searches all active categories)
+    if (typeof category === 'string' && category.trim() && category.trim().toLowerCase() !== 'all') {
       let catFilter = { isActive: true };
       if (mongoose.isValidObjectId(category)) {
         catFilter._id = category;
@@ -183,9 +183,11 @@ router.get('/', async (req, res, next) => {
       filter.category = { $in: activeCategories };
     }
 
-    // Text search (safe string check)
+    // Live partial-match search (case-insensitive substring match on name and description)
     if (typeof search === 'string' && search.trim()) {
-      filter.$text = { $search: search.trim() };
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const searchRegex = new RegExp(escaped, 'i');
+      filter.$or = [{ name: searchRegex }, { description: searchRegex }];
     }
 
     // Filter by price range (safe numeric conversion)

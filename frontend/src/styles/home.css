@@ -138,9 +138,14 @@
   text-decoration: none;
 }
 
-.main-header-search-form {
+.main-header-search-wrap {
+  position: relative;
   flex: 1 1 auto;
   max-width: 44rem;
+}
+
+.main-header-search-form {
+  width: 100%;
   display: flex;
   align-items: center;
   background-color: #FFFFFF;
@@ -148,6 +153,110 @@
   border-radius: 0.375rem;
   overflow: hidden;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.live-search-dropdown {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  right: 0;
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.75rem 1.75rem rgba(11, 27, 51, 0.14);
+  z-index: 250;
+  overflow: hidden;
+}
+
+.live-search-status {
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+  color: #64748B;
+  text-align: center;
+}
+
+.live-search-list {
+  max-height: 22rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.live-search-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 0.0625rem solid #F1F5F9;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.live-search-item:hover {
+  background-color: #F8FAFC;
+}
+
+.live-search-thumb {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+  border-radius: 0.25rem;
+  border: 0.0625rem solid #E2E8F0;
+  background-color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.live-search-item-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.live-search-item-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0B1B33;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-search-item-cat {
+  font-size: 0.75rem;
+  color: #64748B;
+}
+
+.live-search-item-price {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #F57C00;
+  flex-shrink: 0;
+}
+
+.live-search-view-all {
+  display: block;
+  width: 100%;
+  padding: 0.6875rem 1rem;
+  background-color: #F8FAFC;
+  border: none;
+  border-top: 0.0625rem solid #E2E8F0;
+  color: #0B1B33;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.live-search-view-all:hover {
+  background-color: #FFF7ED;
+  color: #F57C00;
 }
 
 .main-header-search-form:focus-within {
@@ -208,6 +317,117 @@
 
 .header-action-btn:hover {
   color: #F57C00;
+}
+
+/* Account Hover Dropdown */
+.account-dropdown-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Invisible hover bridge so moving mouse down to menu doesn't close it */
+.account-dropdown-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: -0.5rem;
+  right: -0.5rem;
+  height: 0.75rem;
+  background: transparent;
+}
+
+.account-hover-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 13.5rem;
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.625rem;
+  box-shadow: 0 0.75rem 1.75rem rgba(11, 27, 51, 0.14);
+  z-index: 300;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.25rem);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  overflow: hidden;
+}
+
+.account-dropdown-wrapper:hover .account-hover-dropdown,
+.account-dropdown-wrapper.is-open .account-hover-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.account-dropdown-header {
+  padding: 0.75rem 1rem;
+  background-color: #F8FAFC;
+  border-bottom: 0.0625rem solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.account-dropdown-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0B1B33;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-dropdown-email {
+  font-size: 0.75rem;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-dropdown-links {
+  padding: 0.375rem 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.account-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1E293B;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.account-dropdown-item:hover {
+  background-color: #FFF7ED;
+  color: #F57C00;
+}
+
+.account-dropdown-divider {
+  height: 0.0625rem;
+  background-color: #E2E8F0;
+}
+
+.account-dropdown-logout {
+  color: #DC2626;
+  padding: 0.6875rem 1rem;
+}
+
+.account-dropdown-logout:hover {
+  background-color: #FEF2F2;
+  color: #B91C1C;
 }
 
 .header-action-icon-wrap {
@@ -1519,7 +1739,7 @@
     justify-content: center;
   }
 
-  .main-header-search-form {
+  .main-header-search-wrap {
     order: 3;
     width: 100%;
     max-width: 100%;

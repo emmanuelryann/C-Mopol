@@ -63,8 +63,6 @@ export const ProductDetailsPage = ({ productId = 'oraimo-freepods-4' }) => {
             discount: raw.compareAtPrice && raw.compareAtPrice > raw.price
               ? `Save ${Math.round(((raw.compareAtPrice - raw.price) / raw.compareAtPrice) * 100)}%`
               : null,
-            rating: 4.8,
-            reviewsCount: 120,
             stockStatus: raw.isPreOrder ? 'Pre-order' : (raw.stock > 0 ? 'In stock' : 'Pre-order'),
             shippingText: raw.isPreOrder ? 'Ships on release date' : 'Ships in 1-2 days',
             isPreOrder: Boolean(raw.isPreOrder),
@@ -102,19 +100,6 @@ export const ProductDetailsPage = ({ productId = 'oraimo-freepods-4' }) => {
               { label: 'SKU', value: raw.sku || 'N/A' },
               { label: 'Stock Status', value: raw.isPreOrder ? 'Available for Pre-order' : `${raw.stock} unit(s) in stock` },
             ],
-            reviews: [
-              {
-                id: 'rev-1',
-                author: 'Kofi Mensah',
-                location: 'Accra, Ghana',
-                rating: 5,
-                date: '2 days ago',
-                title: 'Excellent quality!',
-                comment: 'Very reliable and fast delivery by C-Mopol.',
-                verified: true,
-              },
-            ],
-            reviewsCount: 1,
           };
 
           setProduct(formattedProduct);
@@ -226,12 +211,10 @@ export const ProductDetailsPage = ({ productId = 'oraimo-freepods-4' }) => {
                 </div>
               </div>
 
-              {/* Bottom Tabs: Description, Specifications & Reviews */}
+              {/* Bottom Tabs: Description & Specifications */}
               <ProductTabs
                 description={product.description}
                 specifications={product.specifications}
-                reviews={product.reviews}
-                reviewsCount={product.reviewsCount}
               />
             </>
           )}

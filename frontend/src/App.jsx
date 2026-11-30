@@ -17,7 +17,8 @@ import { ProfileVerifyEmailPage } from './components/pages/ProfileVerifyEmailPag
 import { ForgotPasswordPage } from './components/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './components/pages/ResetPasswordPage';
 import { SecurityPage } from './components/pages/SecurityPage';
-import { DashboardPage } from './components/pages/DashboardPage';
+import { ProfilePage } from './components/pages/ProfilePage';
+import { SettingsPage } from './components/pages/SettingsPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 
 // Import CSS Styles from separate styles directory
@@ -73,7 +74,8 @@ export const App = () => {
                 <ResetPasswordPage path="/reset-password/:token" />
                 <SecurityPage path="/security" />
                 <SecurityPage path="/sessions" />
-                <DashboardPage path="/dashboard" />
+                <ProfilePage path="/profile" />
+                <SettingsPage path="/settings" />
                 <NotFoundPage default />
               </Router>
             </div>

@@ -17,12 +17,23 @@ import { CategoryPagination } from '../category/CategoryPagination';
 
 import { CATEGORIES_CONFIG } from '../../data/categoriesData';
 
-export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
+export const CategoryPage = ({ categoryKey = 'chargers', categorySlug, location }) => {
   // Determine active category key
   const activeSlug = (categorySlug || categoryKey || 'chargers').toLowerCase();
 
   // Find config for metadata (title, subtitle, filters metadata)
   const categoryConfig = useMemo(() => {
+    if (activeSlug === 'all') {
+      return {
+        name: 'All Products',
+        slug: 'all',
+        subtitle: 'Explore our complete catalog of authentic mobile accessories and gadgets.',
+        helpText: 'Need help finding the right accessory? Our expert team is ready to assist.',
+        brands: ['Oraimo', 'Anker', 'Samsung', 'Apple', 'Infinix', 'Other'],
+        types: [],
+        specs: [],
+      };
+    }
     if (CATEGORIES_CONFIG[activeSlug]) {
       return CATEGORIES_CONFIG[activeSlug];
     }
@@ -59,13 +70,28 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Search & Filter & Sort states
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('search') || '';
+    }
+    return '';
+  });
   const [sortBy, setSortBy] = useState('popular');
   const [priceRange, setPriceRange] = useState('all');
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [selectedSpecs, setSelectedSpecs] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Sync URL ?search= parameter if navigated via header search
+  useEffect(() => {
+    if (location?.search !== undefined) {
+      const urlSearch = new URLSearchParams(location.search).get('search') || '';
+      if (urlSearch) {
+        setSearchQuery(urlSearch);
+      }
+    }
+  }, [location?.search]);
 
   // Fetch real products from backend for this category
   useEffect(() => {
@@ -170,10 +196,10 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
     }
 
     // 4. Sorting
-    if (sortBy === 'price-low') {
-      result.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'price-high') {
-      result.sort((a, b) => b.price - a.price);
+    if (sortBy === 'price-asc' || sortBy === 'price-low') {
+      result.sort((a, b) => Number(a.price) - Number(b.price));
+    } else if (sortBy === 'price-desc' || sortBy === 'price-high') {
+      result.sort((a, b) => Number(b.price) - Number(a.price));
     } else if (sortBy === 'newest') {
       result.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     }
@@ -252,15 +278,11 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug }) => {
                 <div className="category-empty-state">
                   <div className="empty-state-icon">⏳</div>
                   <h3 className="empty-state-title">Loading products...</h3>
-                  <p className="empty-state-desc">Fetching live products from backend.</p>
                 </div>
               ) : filteredAndSortedProducts.length === 0 ? (
                 <div className="category-empty-state">
                   <div className="empty-state-icon">📦</div>
-                  <h3 className="empty-state-title">No products found in this category yet</h3>
-                  <p className="empty-state-desc">
-                    Products added to this category via the database or API will automatically appear here.
-                  </p>
+                  <h3 className="empty-state-title">No products found in this category</h3>
                   {(searchQuery || priceRange !== 'all' || selectedBrands.length > 0) && (
                     <button type="button" className="empty-state-clear-btn" onClick={handleClearAll}>
                       Reset All Filters

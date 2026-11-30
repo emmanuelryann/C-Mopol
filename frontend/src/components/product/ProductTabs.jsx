@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Icons } from '../home/HomeSVGs';
 
-export const ProductTabs = ({ description, specifications = [], reviews = [], reviewsCount = 124 }) => {
+export const ProductTabs = ({ description, specifications = [] }) => {
   const [activeTab, setActiveTab] = useState('description');
 
   return (
@@ -25,16 +24,6 @@ export const ProductTabs = ({ description, specifications = [], reviews = [], re
           aria-selected={activeTab === 'specifications'}
         >
           Specifications
-        </button>
-        <button
-          type="button"
-          className={`tab-nav-btn ${activeTab === 'reviews' ? 'active' : ''}`}
-          onClick={() => setActiveTab('reviews')}
-          role="tab"
-          aria-selected={activeTab === 'reviews'}
-          id="reviews"
-        >
-          Reviews ({reviewsCount})
         </button>
       </div>
 
@@ -91,49 +80,6 @@ export const ProductTabs = ({ description, specifications = [], reviews = [], re
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-
-        {/* Panel 3: Reviews */}
-        {activeTab === 'reviews' && (
-          <div className="tab-pane-reviews">
-            <div className="reviews-summary-card">
-              <div className="summary-score-box">
-                <span className="summary-big-num">4.7</span>
-                <div className="summary-stars">
-                  <Icons.Star size="1rem" color="#F59E0B" />
-                  <Icons.Star size="1rem" color="#F59E0B" />
-                  <Icons.Star size="1rem" color="#F59E0B" />
-                  <Icons.Star size="1rem" color="#F59E0B" />
-                  <Icons.Star size="1rem" color="#CBD5E1" />
-                </div>
-                <span className="summary-count-text">Based on {reviewsCount} verified reviews</span>
-              </div>
-            </div>
-
-            <div className="reviews-list-container">
-              {reviews.map((rev) => (
-                <div key={rev.id} className="review-card-item">
-                  <div className="review-header-row">
-                    <div className="reviewer-info">
-                      <strong className="reviewer-name">{rev.author}</strong>
-                      <span className="reviewer-location">• {rev.location}</span>
-                    </div>
-                    <span className="review-date">{rev.date}</span>
-                  </div>
-                  <div className="review-rating-stars">
-                    {[...Array(rev.rating)].map((_, i) => (
-                      <Icons.Star key={i} size="0.8125rem" color="#F59E0B" />
-                    ))}
-                    {rev.verified && (
-                      <span className="verified-badge">✓ Verified Buyer</span>
-                    )}
-                  </div>
-                  <h5 className="review-title">{rev.title}</h5>
-                  <p className="review-body">{rev.comment}</p>
-                </div>
-              ))}
-            </div>
           </div>
         )}
       </div>

@@ -85,12 +85,12 @@ export const SideNav = ({ isOpen, onClose }) => {
 
         {isAuthenticated && (
           <Link
-            to="/dashboard"
-            className={`side-nav-link ${currentPath === '/dashboard' ? 'is-active' : ''}`}
+            to="/profile"
+            className={`side-nav-link ${currentPath === '/profile' ? 'is-active' : ''}`}
             onClick={handleLinkClick}
           >
             <span className="side-nav-icon"><UserIcon size="1.125rem" /></span>
-            <span className="side-nav-text">Account Dashboard</span>
+            <span className="side-nav-text">Profile</span>
           </Link>
         )}
       </nav>

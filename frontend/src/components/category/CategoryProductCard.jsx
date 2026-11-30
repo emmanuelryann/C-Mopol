@@ -64,18 +64,11 @@ export const CategoryProductCard = ({ product, onAddToCart }) => {
           <h3 className="category-card-title">{product.name}</h3>
         </Link>
 
-        {/* Rating Score or Status Badge */}
-        <div className="category-card-rating-row">
-          <div className="rating-stars-cluster">
-            <Icons.Star size="0.75rem" color="#F59E0B" />
-            <Icons.Star size="0.75rem" color="#F59E0B" />
-          </div>
-          <span className="rating-score-val">{product.rating || '4.8'}</span>
-          <span className="rating-count-val">({product.reviewsCount || 120})</span>
-          {product.isPreOrder && (
+        {/* Pre-order Status Badge */}
+        {product.isPreOrder && (
+          <div className="category-card-rating-row">
             <span
               style={{
-                marginLeft: 'auto',
                 fontSize: '0.625rem',
                 fontWeight: 700,
                 color: '#DC2626',
@@ -86,8 +79,8 @@ export const CategoryProductCard = ({ product, onAddToCart }) => {
             >
               Pre-order
             </span>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Price Row */}
         <div className="category-card-price-row">

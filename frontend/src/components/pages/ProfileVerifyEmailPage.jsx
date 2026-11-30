@@ -20,11 +20,11 @@ export const ProfileVerifyEmailPage = () => {
         </>
       }
       heroSlideIndex={1}
-      backTo="/dashboard"
+      backTo="/profile"
     >
       <VerifyEmailForm
         showUseAnotherAccount={false}
-        onVerified={() => navigate('/dashboard')}
+        onVerified={() => navigate('/profile')}
       />
     </AuthLayout>
   );

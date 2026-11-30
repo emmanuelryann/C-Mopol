@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, navigate } from '@reach/router';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import addressService from '../../services/addressService';
 import { TopUtilityBar } from '../home/TopUtilityBar';
 import { MainHeader } from '../home/MainHeader';
 import { CategoriesNav } from '../home/CategoriesNav';
@@ -9,6 +10,14 @@ import { TrustFeaturesBar } from '../home/TrustFeaturesBar';
 import { HomeFooter } from '../home/HomeFooter';
 import { MobileNavDrawer } from '../home/MobileNavDrawer';
 import { Icons } from '../home/HomeSVGs';
+
+const DEFAULT_ADDRESS_OPTIONS = [
+  { id: 'default-accra', label: 'Accra, Greater Accra', value: 'Accra, Greater Accra' },
+  { id: 'default-kumasi', label: 'Kumasi, Ashanti Region', value: 'Kumasi, Ashanti Region' },
+  { id: 'default-tema', label: 'Tema, Greater Accra', value: 'Tema, Greater Accra' },
+  { id: 'default-takoradi', label: 'Takoradi, Western Region', value: 'Takoradi, Western Region' },
+  { id: 'default-tamale', label: 'Tamale, Northern Region', value: 'Tamale, Northern Region' },
+];
 
 export const CartPage = () => {
   const {
@@ -32,11 +41,71 @@ export const CartPage = () => {
     removeFromCart,
   } = useCart();
 
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [checkoutNotice, setCheckoutNotice] = useState('');
   const [showAddressModal, setShowAddressModal] = useState(false);
-  const [newAddressInput, setNewAddressInput] = useState('');
+
+  const [addressOptions, setAddressOptions] = useState(DEFAULT_ADDRESS_OPTIONS);
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
+  const [addressError, setAddressError] = useState('');
+  const [newAddressForm, setNewAddressForm] = useState({
+    label: 'home',
+    fullName: '',
+    phone: '',
+    addressLine1: '',
+    city: '',
+    state: 'Greater Accra',
+    postalCode: '00233',
+  });
+
+  // Pre-fill name and phone from logged-in user profile
+  useEffect(() => {
+    if (user) {
+      setNewAddressForm((prev) => ({
+        ...prev,
+        fullName: prev.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+        phone: prev.phone || user.phone || '',
+      }));
+    }
+  }, [user]);
+
+  // Load saved addresses from MongoDB when logged in
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setAddressOptions(DEFAULT_ADDRESS_OPTIONS);
+      return;
+    }
+
+    let isMounted = true;
+    addressService
+      .getAddresses()
+      .then((res) => {
+        if (!isMounted) return;
+        const saved = res?.data?.addresses || [];
+        if (saved.length > 0) {
+          const formatted = saved.map((addr) => ({
+            id: addr._id,
+            label: `${addr.label ? `[${addr.label.toUpperCase()}] ` : ''}${addr.addressLine1}, ${addr.city} (${addr.state})`,
+            value: addr._id,
+          }));
+          setAddressOptions(formatted);
+          const defaultAddr = saved.find((a) => a.isDefault) || saved[0];
+          if (defaultAddr) {
+            setDeliveryAddress(defaultAddr._id);
+          }
+        } else {
+          setAddressOptions(DEFAULT_ADDRESS_OPTIONS);
+        }
+      })
+      .catch(() => {
+        // Keep default fallback options on error
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isAuthenticated, setDeliveryAddress]);
 
   const handleApplyCoupon = (e) => {
     e.preventDefault();
@@ -52,12 +121,60 @@ export const CartPage = () => {
     }, 800);
   };
 
-  const handleAddNewAddress = (e) => {
+  const handleAddNewAddress = async (e) => {
     e.preventDefault();
-    if (!newAddressInput.trim()) return;
-    setDeliveryAddress(newAddressInput.trim());
-    setNewAddressInput('');
-    setShowAddressModal(false);
+    setAddressError('');
+
+    const { label, fullName, phone, addressLine1, city, state, postalCode } = newAddressForm;
+    if (!addressLine1.trim() || !city.trim() || !state.trim()) {
+      setAddressError('Please fill in street/area, city, and region.');
+      return;
+    }
+
+    if (isAuthenticated) {
+      if (!fullName.trim() || !phone.trim()) {
+        setAddressError('Full name and phone number are required.');
+        return;
+      }
+      setIsSavingAddress(true);
+      try {
+        const res = await addressService.createAddress({
+          label,
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          addressLine1: addressLine1.trim(),
+          city: city.trim(),
+          state: state.trim(),
+          postalCode: postalCode.trim() || '00233',
+          country: 'Ghana',
+          isDefault: true,
+        });
+
+        const created = res?.data?.address;
+        if (created) {
+          const optionLabel = `${created.label ? `[${created.label.toUpperCase()}] ` : ''}${created.addressLine1}, ${created.city} (${created.state})`;
+          const newOpt = { id: created._id, label: optionLabel, value: created._id };
+          setAddressOptions((prev) => {
+            const withoutDefaults = prev.filter((opt) => !String(opt.id).startsWith('default-'));
+            return [newOpt, ...withoutDefaults];
+          });
+          setDeliveryAddress(created._id);
+        }
+        setNewAddressForm((prev) => ({ ...prev, addressLine1: '', city: '' }));
+        setShowAddressModal(false);
+      } catch (err) {
+        setAddressError(err.message || 'Could not save address. Please check your details.');
+      } finally {
+        setIsSavingAddress(false);
+      }
+    } else {
+      const displayLabel = `${addressLine1.trim()}, ${city.trim()}, ${state.trim()}`;
+      const guestOpt = { id: `guest-${Date.now()}`, label: displayLabel, value: displayLabel };
+      setAddressOptions((prev) => [guestOpt, ...prev]);
+      setDeliveryAddress(displayLabel);
+      setNewAddressForm((prev) => ({ ...prev, addressLine1: '', city: '' }));
+      setShowAddressModal(false);
+    }
   };
 
   return (
@@ -328,44 +445,47 @@ export const CartPage = () => {
                   </div>
                 </div>
 
-                {/* Delivery Address Dropdown & Add Link */}
-                <div className="delivery-address-section">
-                  <div className="address-header-row">
-                    <h3 className="address-section-title">Delivery Address</h3>
-                    <button
-                      type="button"
-                      className="address-add-link"
-                      onClick={() => setShowAddressModal(true)}
-                    >
-                      Add a new address
-                    </button>
-                  </div>
+                {/* Delivery Address Dropdown & Add Link (hidden when Pickup is selected) */}
+                {deliveryMethod === 'delivery' && (
+                  <div className="delivery-address-section">
+                    <div className="address-header-row">
+                      <h3 className="address-section-title">Delivery Address</h3>
+                      <button
+                        type="button"
+                        className="address-add-link"
+                        onClick={() => {
+                          setAddressError('');
+                          setShowAddressModal(true);
+                        }}
+                      >
+                        Add a new address
+                      </button>
+                    </div>
 
-                  <span style={{ fontSize: '0.75rem', color: '#64748B' }}>Add a new address</span>
+                    <div className="address-select-wrap">
+                      <select
+                        className="address-select-input"
+                        value={deliveryAddress}
+                        onChange={(e) => setDeliveryAddress(e.target.value)}
+                        aria-label="Select delivery address"
+                      >
+                        {addressOptions.map((opt) => (
+                          <option key={opt.id} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="address-select-arrow">
+                        <Icons.ChevronDown size="0.875rem" />
+                      </div>
+                    </div>
 
-                  <div className="address-select-wrap">
-                    <select
-                      className="address-select-input"
-                      value={deliveryAddress}
-                      onChange={(e) => setDeliveryAddress(e.target.value)}
-                      aria-label="Select delivery address"
-                    >
-                      <option value="Accra, Greater Accra">Accra, Greater Accra</option>
-                      <option value="Kumasi, Ashanti Region">Kumasi, Ashanti Region</option>
-                      <option value="Tema, Greater Accra">Tema, Greater Accra</option>
-                      <option value="Takoradi, Western Region">Takoradi, Western Region</option>
-                      <option value="Tamale, Northern Region">Tamale, Northern Region</option>
-                    </select>
-                    <div className="address-select-arrow">
-                      <Icons.ChevronDown size="0.875rem" />
+                    <div className="delivery-time-note">
+                      <Icons.Clock size="0.875rem" color="#64748B" />
+                      <span>Delivery time: 1-3 business days</span>
                     </div>
                   </div>
-
-                  <div className="delivery-time-note">
-                    <Icons.Clock size="0.875rem" color="#64748B" />
-                    <span>Delivery time: 1-3 business days</span>
-                  </div>
-                </div>
+                )}
 
                 {/* Proceed to Checkout CTA Button */}
                 <button
@@ -417,32 +537,153 @@ export const CartPage = () => {
               backgroundColor: '#FFFFFF',
               borderRadius: '0.5rem',
               padding: '1.5rem',
-              width: 'min(94%, 28rem)',
+              width: 'min(94%, 30rem)',
               boxShadow: '0 0.5rem 1.5rem rgba(0, 0, 0, 0.15)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0B1B33', marginBottom: '1rem' }}>
+            <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0B1B33', marginBottom: '0.75rem' }}>
               Add Delivery Address
             </h3>
-            <form onSubmit={handleAddNewAddress}>
+
+            {addressError && (
+              <div
+                style={{
+                  backgroundColor: '#FEF2F2',
+                  color: '#B91C1C',
+                  border: '0.0625rem solid #FECACA',
+                  borderRadius: '0.375rem',
+                  padding: '0.5rem 0.75rem',
+                  fontSize: '0.8125rem',
+                  marginBottom: '0.75rem',
+                }}
+              >
+                {addressError}
+              </div>
+            )}
+
+            <form onSubmit={handleAddNewAddress} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {isAuthenticated && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem' }}>
+                  <input
+                    type="text"
+                    placeholder="Recipient Full Name"
+                    value={newAddressForm.fullName}
+                    onChange={(e) => setNewAddressForm((prev) => ({ ...prev, fullName: e.target.value }))}
+                    style={{
+                      width: '100%',
+                      border: '0.0625rem solid #CBD5E1',
+                      borderRadius: '0.375rem',
+                      padding: '0.5625rem 0.75rem',
+                      fontSize: '0.875rem',
+                      outline: 'none',
+                    }}
+                    required
+                  />
+                  <input
+                    type="tel"
+                    placeholder="Phone (e.g. +233...)"
+                    value={newAddressForm.phone}
+                    onChange={(e) => setNewAddressForm((prev) => ({ ...prev, phone: e.target.value }))}
+                    style={{
+                      width: '100%',
+                      border: '0.0625rem solid #CBD5E1',
+                      borderRadius: '0.375rem',
+                      padding: '0.5625rem 0.75rem',
+                      fontSize: '0.875rem',
+                      outline: 'none',
+                    }}
+                    required
+                  />
+                </div>
+              )}
+
               <input
                 type="text"
-                placeholder="e.g. East Legon, Accra"
-                value={newAddressInput}
-                onChange={(e) => setNewAddressInput(e.target.value)}
+                placeholder="Street / Landmark / Area (e.g. 14 Lagos Ave, East Legon)"
+                value={newAddressForm.addressLine1}
+                onChange={(e) => setNewAddressForm((prev) => ({ ...prev, addressLine1: e.target.value }))}
                 style={{
                   width: '100%',
                   border: '0.0625rem solid #CBD5E1',
                   borderRadius: '0.375rem',
-                  padding: '0.625rem 0.75rem',
+                  padding: '0.5625rem 0.75rem',
                   fontSize: '0.875rem',
-                  marginBottom: '1rem',
                   outline: 'none',
                 }}
                 autoFocus
+                required
               />
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem' }}>
+                <input
+                  type="text"
+                  placeholder="City / Town (e.g. Accra)"
+                  value={newAddressForm.city}
+                  onChange={(e) => setNewAddressForm((prev) => ({ ...prev, city: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    border: '0.0625rem solid #CBD5E1',
+                    borderRadius: '0.375rem',
+                    padding: '0.5625rem 0.75rem',
+                    fontSize: '0.875rem',
+                    outline: 'none',
+                  }}
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Region (e.g. Greater Accra)"
+                  value={newAddressForm.state}
+                  onChange={(e) => setNewAddressForm((prev) => ({ ...prev, state: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    border: '0.0625rem solid #CBD5E1',
+                    borderRadius: '0.375rem',
+                    padding: '0.5625rem 0.75rem',
+                    fontSize: '0.875rem',
+                    outline: 'none',
+                  }}
+                  required
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.625rem' }}>
+                <select
+                  value={newAddressForm.label}
+                  onChange={(e) => setNewAddressForm((prev) => ({ ...prev, label: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    border: '0.0625rem solid #CBD5E1',
+                    borderRadius: '0.375rem',
+                    padding: '0.5625rem 0.75rem',
+                    fontSize: '0.875rem',
+                    outline: 'none',
+                    backgroundColor: '#FFFFFF',
+                  }}
+                  aria-label="Address label"
+                >
+                  <option value="home">Home</option>
+                  <option value="work">Work</option>
+                  <option value="other">Other</option>
+                </select>
+                <input
+                  type="text"
+                  placeholder="GhanaPost GPS / Postal Code"
+                  value={newAddressForm.postalCode}
+                  onChange={(e) => setNewAddressForm((prev) => ({ ...prev, postalCode: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    border: '0.0625rem solid #CBD5E1',
+                    borderRadius: '0.375rem',
+                    padding: '0.5625rem 0.75rem',
+                    fontSize: '0.875rem',
+                    outline: 'none',
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.25rem' }}>
                 <button
                   type="button"
                   onClick={() => setShowAddressModal(false)}
@@ -460,6 +701,7 @@ export const CartPage = () => {
                 </button>
                 <button
                   type="submit"
+                  disabled={isSavingAddress}
                   style={{
                     backgroundColor: '#F57C00',
                     color: '#FFFFFF',
@@ -468,10 +710,11 @@ export const CartPage = () => {
                     padding: '0.5rem 1rem',
                     fontSize: '0.8125rem',
                     fontWeight: 700,
-                    cursor: 'pointer',
+                    cursor: isSavingAddress ? 'not-allowed' : 'pointer',
+                    opacity: isSavingAddress ? 0.7 : 1,
                   }}
                 >
-                  Save Address
+                  {isSavingAddress ? 'Saving...' : 'Save Address'}
                 </button>
               </div>
             </form>
