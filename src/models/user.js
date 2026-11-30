@@ -74,8 +74,20 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  },
 );
+
+// Virtual connection to user's favorites document
+userSchema.virtual('favorites', {
+  ref: 'Favorite',
+  localField: '_id',
+  foreignField: 'user',
+  justOne: true,
+});
 
 // Hash password before saving to the database
 userSchema.pre('save', async function () {

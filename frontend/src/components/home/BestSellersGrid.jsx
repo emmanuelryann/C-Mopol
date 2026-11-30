@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from '@reach/router';
 import productService from '../../services/productService';
+import { useFavorites } from '../../context/FavoriteContext';
+import { useCart } from '../../context/CartContext';
+import { formatPrice } from '../../utils/formatPrice';
 import { Icons } from './HomeSVGs';
 
 export const BestSellersGrid = ({ onAddToCart }) => {
-  const [wishlist, setWishlist] = useState({});
-  const [addedItems, setAddedItems] = useState({});
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isInCart, addToCart } = useCart();
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -37,23 +40,21 @@ export const BestSellersGrid = ({ onAddToCart }) => {
     };
   }, []);
 
-  const toggleWishlist = (id, e) => {
+  const handleFavoriteClick = (product, e) => {
     e.preventDefault();
     e.stopPropagation();
-    setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
+    toggleFavorite(product);
   };
 
   const handleAddToCart = (product, e) => {
     e.preventDefault();
     e.stopPropagation();
-    const pId = product._id || product.id;
-    setAddedItems((prev) => ({ ...prev, [pId]: true }));
+    if (isInCart(product)) return;
     if (onAddToCart) {
       onAddToCart(product);
+    } else {
+      addToCart(product, 1);
     }
-    setTimeout(() => {
-      setAddedItems((prev) => ({ ...prev, [pId]: false }));
-    }, 1500);
   };
 
   const fallbackImage = 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=400&q=80';
@@ -97,21 +98,21 @@ export const BestSellersGrid = ({ onAddToCart }) => {
         <div className="products-card-grid">
           {products.map((product) => {
             const pId = product._id || product.id;
-            const isWishlisted = !!wishlist[pId];
-            const isAdded = !!addedItems[pId];
+            const isFav = isFavorite(product);
+            const alreadyInCart = isInCart(product);
             const productImg = (product.images && product.images[0]) || product.image || fallbackImage;
             const productSlug = product.slug || pId;
 
             return (
               <div key={pId} className="product-item-card">
-                {/* Wishlist Heart Button */}
+                {/* Wishlist / Favorite Heart Button */}
                 <button
                   type="button"
-                  className={`product-wishlist-btn ${isWishlisted ? 'active' : ''}`}
-                  onClick={(e) => toggleWishlist(pId, e)}
-                  aria-label={`Add ${product.name} to wishlist`}
+                  className={`product-wishlist-btn ${isFav ? 'active' : ''}`}
+                  onClick={(e) => handleFavoriteClick(product, e)}
+                  aria-label={isFav ? `Remove ${product.name} from favorites` : `Add ${product.name} to favorites`}
                 >
-                  <Icons.Heart filled={isWishlisted} color="#94A3B8" />
+                  <Icons.Heart filled={isFav} color="#94A3B8" />
                 </button>
 
                 {/* Product Visual Container */}
@@ -153,17 +154,17 @@ export const BestSellersGrid = ({ onAddToCart }) => {
                   {/* Price Display */}
                   <div className="product-price-row">
                     <span className="product-currency">GH₵</span>
-                    <span className="product-price-amount">{product.price}</span>
+                    <span className="product-price-amount">{formatPrice(product.price)}</span>
                   </div>
 
                   {/* Add to Cart CTA */}
                   <button
                     type="button"
-                    className={`product-add-cart-btn ${isAdded ? 'added' : ''}`}
+                    className={`product-add-cart-btn ${alreadyInCart ? 'in-cart' : ''}`}
                     onClick={(e) => handleAddToCart(product, e)}
-                    disabled={isAdded}
+                    disabled={alreadyInCart}
                   >
-                    {isAdded ? 'Added ✓' : 'Add to Cart'}
+                    {alreadyInCart ? 'Already in Cart' : 'Add to Cart'}
                   </button>
                 </div>
               </div>

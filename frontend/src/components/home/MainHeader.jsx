@@ -2,7 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, navigate } from '@reach/router';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import { useFavorites } from '../../context/FavoriteContext';
 import productService from '../../services/productService';
+import { formatPrice } from '../../utils/formatPrice';
 import { ConfirmLogoutModal } from '../common/ConfirmLogoutModal';
 import { LogoBrand, Icons } from './HomeSVGs';
 
@@ -15,6 +17,7 @@ export const MainHeader = ({
 }) => {
   const { user, logout } = useAuth();
   const { cartCount: contextCartCount } = useCart();
+  const { favoritesCount } = useFavorites();
   const effectiveCartCount = cartCount !== undefined ? cartCount : contextCartCount;
 
   // Search state
@@ -207,7 +210,7 @@ export const MainHeader = ({
                                 <span className="live-search-item-cat">{prod.category.name}</span>
                               )}
                             </div>
-                            <span className="live-search-item-price">GH₵ {prod.price}</span>
+                            <span className="live-search-item-price">GH₵ {formatPrice(prod.price)}</span>
                           </button>
                         );
                       })}
@@ -267,6 +270,18 @@ export const MainHeader = ({
                     >
                       <Icons.Account size="1rem" color="#475569" />
                       <span>Profile</span>
+                    </Link>
+
+                    <Link
+                      to="/favorites"
+                      className="account-dropdown-item"
+                      role="menuitem"
+                      onClick={() => setIsAccountOpen(false)}
+                    >
+                      <Icons.Heart size="1rem" color="#475569" filled={false} />
+                      <span>
+                        Favorites{favoritesCount > 0 ? ` (${favoritesCount})` : ''}
+                      </span>
                     </Link>
 
                     <Link

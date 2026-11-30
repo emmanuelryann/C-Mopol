@@ -63,7 +63,15 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
                 <span>{accountLabel}</span>
               </Link>
               {user ? (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.625rem', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.625rem', gap: '0.75rem' }}>
+                  <Link
+                    to="/favorites"
+                    className="mobile-drawer-login-link"
+                    style={{ margin: 0 }}
+                    onClick={onClose}
+                  >
+                    Favorites
+                  </Link>
                   <Link
                     to="/settings"
                     className="mobile-drawer-login-link"

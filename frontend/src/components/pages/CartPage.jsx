@@ -3,6 +3,7 @@ import { Link, navigate } from '@reach/router';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import addressService from '../../services/addressService';
+import { formatPrice } from '../../utils/formatPrice';
 import { TopUtilityBar } from '../home/TopUtilityBar';
 import { MainHeader } from '../home/MainHeader';
 import { CategoriesNav } from '../home/CategoriesNav';
@@ -286,7 +287,7 @@ export const CartPage = () => {
 
                         {/* Price Cell */}
                         <div className="cart-price-cell">
-                          <span>GH₵ {item.price}</span>
+                          <span>GH₵ {formatPrice(item.price)}</span>
                         </div>
 
                         {/* Quantity Stepper Cell */}
@@ -315,7 +316,7 @@ export const CartPage = () => {
 
                         {/* Total Cell with Remove Button */}
                         <div className="cart-total-cell">
-                          <span className="cart-line-total-amount">GH₵ {lineTotal}</span>
+                          <span className="cart-line-total-amount">GH₵ {formatPrice(lineTotal)}</span>
                           <button
                             type="button"
                             className="cart-item-remove-btn"
@@ -351,7 +352,7 @@ export const CartPage = () => {
                 {appliedCoupon && (
                   <div className="coupon-feedback-message success">
                     <span className="coupon-applied-pill">
-                      Coupon "{appliedCoupon.code}" applied (-GH₵ {discountAmount})
+                      Coupon "{appliedCoupon.code}" applied (-GH₵ {formatPrice(discountAmount)})
                       <button
                         type="button"
                         className="coupon-remove-btn"
@@ -381,7 +382,7 @@ export const CartPage = () => {
                     <span className="summary-row-label">
                       Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
                     </span>
-                    <span className="summary-row-val">GH₵ {subtotal}</span>
+                    <span className="summary-row-val">GH₵ {formatPrice(subtotal)}</span>
                   </div>
 
                   {/* Delivery Fee: totally disappears when user switches to pickup */}
@@ -391,7 +392,7 @@ export const CartPage = () => {
                         <span>Delivery Fee</span>
                         <span className="summary-subtext">(Nationwide Delivery)</span>
                       </div>
-                      <span className="summary-row-val">GH₵ {deliveryFee}</span>
+                      <span className="summary-row-val">GH₵ {formatPrice(deliveryFee)}</span>
                     </div>
                   )}
 
@@ -402,7 +403,7 @@ export const CartPage = () => {
                         Discount ({appliedCoupon?.code})
                       </span>
                       <span className="summary-row-val" style={{ color: '#059669' }}>
-                        -GH₵ {discountAmount}
+                        -GH₵ {formatPrice(discountAmount)}
                       </span>
                     </div>
                   )}
@@ -413,7 +414,7 @@ export const CartPage = () => {
                 {/* Total */}
                 <div className="summary-total-row">
                   <span className="summary-total-label">Total</span>
-                  <span className="summary-total-val">GH₵ {total}</span>
+                  <span className="summary-total-val">GH₵ {formatPrice(total)}</span>
                 </div>
 
                 {/* Delivery or Pickup Toggle */}

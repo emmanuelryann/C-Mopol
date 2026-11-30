@@ -1,12 +1,20 @@
 import React, { useState } from 'react';
+import { useFavorites } from '../../context/FavoriteContext';
+import { useCart } from '../../context/CartContext';
+import { formatPrice } from '../../utils/formatPrice';
 import { Icons } from '../home/HomeSVGs';
 
 export const ProductInfo = ({ product, onAddToCart, onBuyNow }) => {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isInCart } = useCart();
+
   const [selectedColor, setSelectedColor] = useState(
     product.colors && product.colors.length > 0 ? product.colors[0] : { name: 'Black', hex: '#111827' }
   );
   const [quantity, setQuantity] = useState(1);
-  const [isAdded, setIsAdded] = useState(false);
+
+  const isFav = isFavorite(product);
+  const alreadyInCart = isInCart(product);
 
   const handleDecreaseQty = () => {
     if (quantity > 1) {
@@ -19,13 +27,10 @@ export const ProductInfo = ({ product, onAddToCart, onBuyNow }) => {
   };
 
   const handleAddToCartClick = () => {
-    setIsAdded(true);
+    if (alreadyInCart) return;
     if (onAddToCart) {
       onAddToCart(product, quantity, selectedColor);
     }
-    setTimeout(() => {
-      setIsAdded(false);
-    }, 1500);
   };
 
   const handleBuyNowClick = () => {
@@ -36,9 +41,30 @@ export const ProductInfo = ({ product, onAddToCart, onBuyNow }) => {
 
   return (
     <div className="product-info-panel">
-      {/* 1. Header Row: Brand, Title & Best Seller Badge */}
-      <div className="product-brand-line">
+      {/* 1. Header Row: Brand, Title & Favorite Heart */}
+      <div className="product-brand-line" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <span className="brand-logo-text">{product.brand || 'oraimo'}</span>
+        <button
+          type="button"
+          onClick={() => toggleFavorite(product)}
+          aria-label={isFav ? `Remove ${product.name} from favorites` : `Save ${product.name} to favorites`}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.375rem',
+            background: isFav ? '#FEF2F2' : '#F8FAFC',
+            border: `0.0625rem solid ${isFav ? '#FECACA' : '#E2E8F0'}`,
+            borderRadius: '2rem',
+            padding: '0.3125rem 0.75rem',
+            fontSize: '0.75rem',
+            fontWeight: 600,
+            color: isFav ? '#DC2626' : '#475569',
+            cursor: 'pointer',
+          }}
+        >
+          <Icons.Heart filled={isFav} color="#64748B" size="0.9375rem" />
+          <span>{isFav ? 'Saved' : 'Save'}</span>
+        </button>
       </div>
 
       <div className="product-title-badge-row">
@@ -54,10 +80,10 @@ export const ProductInfo = ({ product, onAddToCart, onBuyNow }) => {
       <div className="product-pricing-cluster">
         <div className="price-main-wrap">
           <span className="price-currency">GH₵</span>
-          <span className="price-bold">{product.price}</span>
+          <span className="price-bold">{formatPrice(product.price)}</span>
         </div>
         {product.originalPrice && (
-          <span className="price-strikethrough">GH₵ {product.originalPrice}</span>
+          <span className="price-strikethrough">GH₵ {formatPrice(product.originalPrice)}</span>
         )}
         {product.discount && (
           <span className="discount-pill-tag">{product.discount}</span>
@@ -146,11 +172,11 @@ export const ProductInfo = ({ product, onAddToCart, onBuyNow }) => {
       <div className="product-actions-group">
         <button
           type="button"
-          className={`btn-add-cart ${isAdded ? 'added' : ''}`}
+          className={`btn-add-cart ${alreadyInCart ? 'in-cart' : ''}`}
           onClick={handleAddToCartClick}
-          disabled={isAdded}
+          disabled={alreadyInCart}
         >
-          {isAdded ? 'Added to Cart ✓' : 'Add to Cart'}
+          {alreadyInCart ? 'Already in Cart' : 'Add to Cart'}
         </button>
 
         <button

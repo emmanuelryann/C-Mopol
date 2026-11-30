@@ -624,6 +624,17 @@
   background-color: #10B981;
 }
 
+.btn-add-cart:disabled,
+.btn-add-cart.in-cart {
+  background-color: #E2E8F0;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.btn-add-cart.in-cart:hover {
+  background-color: #E2E8F0;
+}
+
 .btn-buy-now {
   background-color: #FFFFFF;
   border: 0.0625rem solid #CBD5E1;

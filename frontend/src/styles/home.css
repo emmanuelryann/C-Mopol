@@ -1127,6 +1127,17 @@
   background-color: #10B981;
 }
 
+.product-add-cart-btn:disabled,
+.product-add-cart-btn.in-cart {
+  background-color: #E2E8F0;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.product-add-cart-btn.in-cart:hover {
+  background-color: #E2E8F0;
+}
+
 /* --------------------------------------------------------------------------
    8. Promotional Banners (3 Cards)
    -------------------------------------------------------------------------- */

@@ -497,6 +497,17 @@
   background-color: #10B981;
 }
 
+.category-add-cart-btn:disabled,
+.category-add-cart-btn.in-cart {
+  background-color: #E2E8F0;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.category-add-cart-btn.in-cart:hover {
+  background-color: #E2E8F0;
+}
+
 /* --------------------------------------------------------------------------
    Empty Filter Search State
    -------------------------------------------------------------------------- */

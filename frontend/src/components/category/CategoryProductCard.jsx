@@ -1,28 +1,33 @@
 import React, { useState } from 'react';
 import { Link } from '@reach/router';
+import { useFavorites } from '../../context/FavoriteContext';
+import { useCart } from '../../context/CartContext';
+import { formatPrice } from '../../utils/formatPrice';
 import { Icons } from '../home/HomeSVGs';
 
 export const CategoryProductCard = ({ product, onAddToCart }) => {
-  const [isWishlisted, setIsWishlisted] = useState(false);
-  const [isAdded, setIsAdded] = useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const { isInCart, addToCart } = useCart();
   const [imgError, setImgError] = useState(false);
 
-  const handleWishlistClick = (e) => {
+  const isFav = isFavorite(product);
+  const alreadyInCart = isInCart(product);
+
+  const handleFavoriteClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsWishlisted(!isWishlisted);
+    toggleFavorite(product);
   };
 
   const handleAddToCartClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsAdded(true);
+    if (alreadyInCart) return;
     if (onAddToCart) {
       onAddToCart(product);
+    } else {
+      addToCart(product, 1);
     }
-    setTimeout(() => {
-      setIsAdded(false);
-    }, 1500);
   };
 
   // Graceful fallback image if external network CDN fails
@@ -35,14 +40,14 @@ export const CategoryProductCard = ({ product, onAddToCart }) => {
 
   return (
     <div className="category-product-card">
-      {/* Wishlist Heart Button */}
+      {/* Favorite Heart Button */}
       <button
         type="button"
-        className={`category-card-wishlist-btn ${isWishlisted ? 'active' : ''}`}
-        onClick={handleWishlistClick}
-        aria-label={`Save ${product.name} to wishlist`}
+        className={`category-card-wishlist-btn ${isFav ? 'active' : ''}`}
+        onClick={handleFavoriteClick}
+        aria-label={isFav ? `Remove ${product.name} from favorites` : `Save ${product.name} to favorites`}
       >
-        <Icons.Heart filled={isWishlisted} color="#94A3B8" size="1.0625rem" />
+        <Icons.Heart filled={isFav} color="#94A3B8" size="1.0625rem" />
       </button>
 
       {/* Product Image Media Container */}
@@ -85,17 +90,17 @@ export const CategoryProductCard = ({ product, onAddToCart }) => {
         {/* Price Row */}
         <div className="category-card-price-row">
           <span className="currency-symbol">GH₵</span>
-          <span className="price-amount">{product.price}</span>
+          <span className="price-amount">{formatPrice(product.price)}</span>
         </div>
 
         {/* Add to Cart Button */}
         <button
           type="button"
-          className={`category-add-cart-btn ${isAdded ? 'added' : ''}`}
+          className={`category-add-cart-btn ${alreadyInCart ? 'in-cart' : ''}`}
           onClick={handleAddToCartClick}
-          disabled={isAdded}
+          disabled={alreadyInCart}
         >
-          {isAdded ? 'Added ✓' : 'Add to Cart'}
+          {alreadyInCart ? 'Already in Cart' : 'Add to Cart'}
         </button>
       </div>
     </div>
