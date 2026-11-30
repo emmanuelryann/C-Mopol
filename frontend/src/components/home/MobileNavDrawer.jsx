@@ -8,8 +8,8 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  const accountDestination = user ? '/dashboard' : '/signup';
-  const accountLabel = user ? (user.name || 'My Dashboard') : 'Sign Up / Create Account';
+  const accountDestination = user ? '/dashboard' : '/login';
+  const accountLabel = user ? 'Profile' : 'Sign In';
 
   const navLinks = [
     { label: 'Home', path: '/' },
@@ -37,12 +37,16 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
         {/* User Auth Card */}
         <div className="mobile-drawer-auth-card">
           <Link to={accountDestination} className="mobile-drawer-auth-btn" onClick={onClose}>
-            <Icons.Account size="1.25rem" color="#FFFFFF" />
+            {user ? (
+              <Icons.Account size="1.25rem" color="#FFFFFF" />
+            ) : (
+              <Icons.UserPlus size="1.25rem" color="#FFFFFF" />
+            )}
             <span>{accountLabel}</span>
           </Link>
           {!user && (
-            <Link to="/login" className="mobile-drawer-login-link" onClick={onClose}>
-              Already have an account? Log In
+            <Link to="/signup" className="mobile-drawer-login-link" onClick={onClose}>
+              Don't have an account? Sign Up
             </Link>
           )}
         </div>

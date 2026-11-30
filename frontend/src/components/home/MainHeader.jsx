@@ -38,9 +38,9 @@ export const MainHeader = ({
     }
   };
 
-  // User instruction: "Connect the sign up page to that person icon at the top right corner of the screenshot"
-  const accountDestination = user ? '/dashboard' : '/signup';
-  const accountLabel = user ? (user.name ? user.name.split(' ')[0] : 'Account') : 'Account';
+  // Navigation Destination & Label: "Sign In" with UserPlus icon when logged out, "Profile" with Account icon when logged in
+  const authDestination = user ? '/dashboard' : '/login';
+  const authLabel = user ? 'Profile' : 'Sign In';
 
   return (
     <header className="main-header-root">
@@ -69,17 +69,21 @@ export const MainHeader = ({
 
         {/* Right: Actions (Account, Cart, Mobile Toggle) */}
         <div className="main-header-actions">
-          {/* Person / Account Icon connected to Sign Up page */}
+          {/* User Auth Link: "Sign In" with UserPlus icon when logged out, "Profile" with Account icon when logged in */}
           <Link
-            to={accountDestination}
+            to={authDestination}
             className="header-action-btn account-action-btn"
-            aria-label="Account and Sign Up"
-            title={user ? `Signed in as ${user.email} (View Dashboard)` : 'Sign Up / Create Account'}
+            aria-label={user ? 'Profile and Dashboard' : 'Sign In'}
+            title={user ? `Signed in as ${user.email} (View Dashboard)` : 'Sign In to your account'}
           >
             <div className="header-action-icon-wrap">
-              <Icons.Account size="1.375rem" color="#0B1B33" />
+              {user ? (
+                <Icons.Account size="1.375rem" color="#0B1B33" />
+              ) : (
+                <Icons.UserPlus size="1.375rem" color="#0B1B33" />
+              )}
             </div>
-            <span className="header-action-label">{accountLabel}</span>
+            <span className="header-action-label">{authLabel}</span>
           </Link>
 
           {/* Cart Icon with badge counter */}

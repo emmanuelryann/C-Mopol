@@ -4,9 +4,9 @@ import PendingRegistration from '../models/pendingRegistration.js';
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(
-      process.env.MONGODB_URI || 'mongodb://localhost:27017/c-mopol',
+      process.env.MONGODB_URI,
       {
-        dbName: process.env.DB_NAME || 'c-mopol',
+        dbName: process.env.DB_NAME,
       },
     );
     console.log(`✅ MongoDB connected: ${conn.connection.host} (DB: ${conn.connection.name})`);

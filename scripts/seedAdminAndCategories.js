@@ -31,13 +31,11 @@ async function seed() {
 
   let admin = await User.findOne({ email: adminEmail.toLowerCase() });
   if (!admin) {
-    const salt = await bcrypt.genSalt(12);
-    const hashedPassword = await bcrypt.hash(adminPassword, salt);
     admin = await User.create({
       firstName: 'Admin',
       lastName: 'User',
       email: adminEmail.toLowerCase(),
-      password: hashedPassword,
+      password: adminPassword, // User model pre('save') hook hashes it with 12 rounds
       role: 'admin',
       isEmailVerified: true,
       status: 'active',
@@ -48,8 +46,9 @@ async function seed() {
     admin.role = 'admin';
     admin.status = 'active';
     admin.isEmailVerified = true;
+    admin.password = adminPassword; // User model pre('save') hook hashes it with 12 rounds
     await admin.save();
-    console.log(`Updated existing user ${adminEmail} to admin role.`);
+    console.log(`Updated existing user ${adminEmail} to admin role with password: ${adminPassword}.`);
   }
 
   // 2. Ensure Categories

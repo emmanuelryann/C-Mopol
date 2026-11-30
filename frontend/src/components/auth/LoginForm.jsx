@@ -56,7 +56,7 @@ export const LoginForm = () => {
       if (data?.user) {
         login(data.user);
       }
-      navigate('/dashboard');
+      navigate('/', { replace: true });
     },
   });
 
