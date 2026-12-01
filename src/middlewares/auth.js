@@ -84,7 +84,12 @@ const authorize = (...roles) => (req, res, next) => {
     return next(error);
   }
 
-  if (!roles.includes(req.user.role)) {
+  // Grant all admin permissions uniformly to both 'admin' and 'super_admin'
+  const effectiveRoles = roles.includes('admin')
+    ? [...new Set([...roles, 'super_admin'])]
+    : roles;
+
+  if (!effectiveRoles.includes(req.user.role)) {
     const error = new Error(
       'You do not have permission to perform this action.',
     );

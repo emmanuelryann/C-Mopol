@@ -22,7 +22,7 @@ export const HeroBanner = () => {
           </p>
 
           <div className="hero-cta-wrapper">
-            <Link to="/products" className="hero-shop-btn">
+            <Link to="/category/all" className="hero-shop-btn">
               <span>Shop Now</span>
               <span className="btn-arrow-icon">→</span>
             </Link>

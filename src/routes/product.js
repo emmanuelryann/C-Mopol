@@ -39,7 +39,9 @@ router.get('/admin', authenticate, authorize('admin'), async (req, res, next) =>
     if (active === 'false') filter.isActive = false;
 
     if (typeof search === 'string' && search.trim()) {
-      filter.$text = { $search: search.trim() };
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const searchRegex = new RegExp(escaped, 'i');
+      filter.$or = [{ name: searchRegex }, { description: searchRegex }, { sku: searchRegex }];
     }
 
     if (typeof category === 'string' && mongoose.isValidObjectId(category)) {
@@ -287,6 +289,13 @@ router.get('/:id', async (req, res, next) => {
 // Create a product
 router.post('/', authenticate, authorize('admin'), validate(createProduct), async (req, res, next) => {
   try {
+    if (req.body.compareAtPrice === '' || req.body.compareAtPrice === null) {
+      delete req.body.compareAtPrice;
+    }
+    if (!req.body.sku || !String(req.body.sku).trim()) {
+      delete req.body.sku;
+    }
+
     // Verify slug is unique
     const existingSlug = await Product.findOne({ slug: req.body.slug });
     if (existingSlug) {
@@ -344,6 +353,12 @@ router.patch('/:id', authenticate, authorize('admin'), validate(updateProduct), 
   try {
     // Prevent modifying active status via general update (use /restore or DELETE)
     delete req.body.isActive;
+    if (req.body.compareAtPrice === '') {
+      req.body.compareAtPrice = null;
+    }
+    if (req.body.sku === '' || req.body.sku === null) {
+      delete req.body.sku;
+    }
 
     // Verify slug is unique if being changed
     if (req.body.slug) {

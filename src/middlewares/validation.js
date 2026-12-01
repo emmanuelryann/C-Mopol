@@ -113,12 +113,12 @@ const createProduct = Joi.object({
   slug: Joi.string().lowercase().required(),
   description: Joi.string().required(),
   price: Joi.number().min(0).required(),
-  compareAtPrice: Joi.number().min(0),
+  compareAtPrice: Joi.number().min(0).allow(null, ''),
   category: objectId.required(),
   images: Joi.array().items(Joi.string()),
   stock: Joi.number().integer().min(0),
   isPreOrder: Joi.boolean(),
-  sku: Joi.string(),
+  sku: Joi.string().allow('', null),
   isActive: Joi.boolean(),
 });
 
@@ -127,12 +127,12 @@ const updateProduct = Joi.object({
   slug: Joi.string().lowercase(),
   description: Joi.string(),
   price: Joi.number().min(0),
-  compareAtPrice: Joi.number().min(0).allow(null),
+  compareAtPrice: Joi.number().min(0).allow(null, ''),
   category: objectId,
   images: Joi.array().items(Joi.string()),
   stock: Joi.number().integer().min(0),
   isPreOrder: Joi.boolean(),
-  sku: Joi.string(),
+  sku: Joi.string().allow('', null),
   isActive: Joi.boolean(),
 }).min(1);
 
@@ -238,7 +238,7 @@ const initializePayment = Joi.object({
 // ─────────────────────────────────────────────────────────────────
 
 const adminUpdateUser = Joi.object({
-  role: Joi.string().valid('customer', 'admin'),
+  role: Joi.string().valid('customer', 'admin', 'super_admin'),
   status: Joi.string().valid('active', 'suspended', 'deleted'),
 }).min(1);
 

@@ -18,6 +18,7 @@ import { ProfilePage } from './components/pages/ProfilePage';
 import { OrdersPage } from './components/pages/OrdersPage';
 import { PreferencesPage } from './components/pages/PreferencesPage';
 import { FavoritesPage } from './components/pages/FavoritesPage';
+import { AdminPortalPage } from './components/pages/AdminPortalPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 
 // Import CSS Styles from separate styles directory
@@ -27,6 +28,7 @@ import './styles/auth-forms.css';
 import './styles/dashboard.css';
 import './styles/security.css';
 import './styles/account.css';
+import './styles/admin.css';
 import './styles/home.css';
 import './styles/category.css';
 import './styles/product.css';
@@ -71,6 +73,7 @@ export const App = () => {
                     <OrdersPage path="/orders" />
                     <PreferencesPage path="/preferences" />
                     <FavoritesPage path="/favorites" />
+                    <AdminPortalPage path="/admin-portal" />
                     <NotFoundPage default />
                   </Router>
                 </div>

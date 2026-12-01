@@ -135,7 +135,7 @@ router.get('/users', async (req, res, next) => {
 
     const filter = {};
 
-    if (typeof role === 'string' && ['customer', 'admin'].includes(role)) {
+    if (typeof role === 'string' && ['customer', 'admin', 'super_admin'].includes(role)) {
       filter.role = role;
     }
 

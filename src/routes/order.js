@@ -54,6 +54,7 @@ router.get('/admin', authorize('admin'), async (req, res, next) => {
       limit = 20,
       status,
       paymentStatus,
+      search,
       sort = '-createdAt',
     } = req.query;
 
@@ -69,6 +70,11 @@ router.get('/admin', authorize('admin'), async (req, res, next) => {
 
     if (typeof paymentStatus === 'string' && paymentStatus) {
       filter.paymentStatus = paymentStatus;
+    }
+
+    if (typeof search === 'string' && search.trim()) {
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.orderNumber = new RegExp(escaped, 'i');
     }
 
     // Safe sorting with whitelist
