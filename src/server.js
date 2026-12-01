@@ -9,6 +9,8 @@ import connectDB from './config/db.js';
 import validateEnvironment from './config/envValidator.js';
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
 import { sanitizeRequest } from './middlewares/sanitize.js';
+import { csrfOriginGuard } from './middlewares/csrfGuard.js';
+import { adminAuditMiddleware } from './middlewares/auditMiddleware.js';
 import { apiGlobalLimiter } from './middlewares/rateLimiters.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/category.js';
@@ -71,9 +73,11 @@ app.use(
 app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 app.use(cookieParser());
 app.use(sanitizeRequest);
+app.use(csrfOriginGuard);
 
 // Global API rate limiter (protects against scraping and burst abuse)
 app.use('/api', apiGlobalLimiter);
+app.use('/api', adminAuditMiddleware);
 
 // Logging (development only)
 if (NODE_ENV === 'development') {

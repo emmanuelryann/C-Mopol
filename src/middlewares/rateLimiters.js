@@ -55,3 +55,17 @@ export const authResetPasswordLimiter = buildLimiter({
   max: isProd() ? 10 : 50,
   message: 'Too many password reset attempts. Please wait 15 minutes before trying again.',
 });
+
+// Checkout order-creation limiter (prevents cart/inventory exhaustion attacks)
+export const checkoutLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: isProd() ? 15 : 100,
+  message: 'Too many checkout attempts. Please wait a few minutes before placing another order.',
+});
+
+// Payment session initialization limiter
+export const paymentInitLimiter = buildLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: isProd() ? 20 : 100,
+  message: 'Too many payment requests. Please wait a moment before trying again.',
+});

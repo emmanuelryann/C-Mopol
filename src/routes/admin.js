@@ -5,6 +5,7 @@ import Product from '../models/product.js';
 import Category from '../models/category.js';
 import Order from '../models/order.js';
 import Session from '../models/session.js';
+import AuditLog from '../models/auditLog.js';
 import { authenticate, authorize } from '../middlewares/auth.js';
 import {
   validate,
@@ -708,6 +709,52 @@ router.patch('/orders/:id/payment', validate(adminUpdatePaymentStatus), async (r
       success: true,
       message: `Payment status updated to "${paymentStatus}".`,
       data: { order: updatedOrder },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────
+//  SECURITY & AUDIT LOGS
+// ─────────────────────────────────────────────────────────────────
+
+router.get('/audit-logs', async (req, res, next) => {
+  try {
+    const { page = 1, limit = 25, category, status } = req.query;
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 25));
+    const skip = (pageNum - 1) * limitNum;
+
+    const filter = {};
+    if (typeof category === 'string' && ['auth', 'admin', 'payment', 'security', 'system'].includes(category)) {
+      filter.category = category;
+    }
+    if (typeof status === 'string' && ['success', 'failure', 'warning'].includes(status)) {
+      filter.status = status;
+    }
+
+    const [logs, total] = await Promise.all([
+      AuditLog.find(filter)
+        .populate('actor', 'firstName lastName email role')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limitNum),
+      AuditLog.countDocuments(filter),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      message: 'Audit logs retrieved.',
+      data: {
+        logs,
+        pagination: {
+          total,
+          page: pageNum,
+          limit: limitNum,
+          totalPages: Math.ceil(total / limitNum),
+        },
+      },
     });
   } catch (err) {
     next(err);

@@ -7,30 +7,35 @@ import React from 'react';
  */
 
 // C-Mopol GH Logo
-export const LogoBrand = ({ className = '', size = '2.5rem' }) => (
-  <div className={`c-mopol-logo-container ${className}`} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', textDecoration: 'none' }}>
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
-      {/* Outer Circle Ring */}
-      <circle cx="32" cy="32" r="30" fill="#07172E" stroke="#E2E8F0" strokeWidth="1.5" />
-      {/* Top golden crescent glow */}
-      <path d="M12 28C14 16 23 8 36 9C44 9.5 50 15 52 23" stroke="#F57C00" strokeWidth="3.5" strokeLinecap="round" />
-      {/* Stylized Interlocking C and M with golden and cyan accents */}
-      <path d="M22 44V22C22 19 25 17 28 19L36 32L44 19C47 17 50 19 50 22V44" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-      {/* Dynamic cyan swoosh */}
-      <path d="M16 38C20 46 29 50 38 48C46 46 51 40 52 34" stroke="#00C2CB" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="36" cy="32" r="3" fill="#F57C00" />
-    </svg>
-    <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.25rem' }}>
-        <span style={{ fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)', fontWeight: 800, color: '#0B1B33', letterSpacing: '-0.02rem' }}>C.mopol</span>
-        <span style={{ fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)', fontWeight: 900, color: '#F57C00', letterSpacing: '-0.01rem' }}>GH</span>
+export const LogoBrand = ({ className = '', size = '2.5rem', variant = 'dark' }) => {
+  const titleColor = variant === 'light' ? '#FFFFFF' : '#0B1B33';
+  const subColor = variant === 'light' ? '#CBD5E1' : '#64748B';
+
+  return (
+    <div className={`c-mopol-logo-container ${className}`} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', textDecoration: 'none' }}>
+      <img
+        src="/logo.png"
+        alt="C.mopol GH Official Logo"
+        style={{
+          width: size,
+          height: size,
+          objectFit: 'contain',
+          flexShrink: 0,
+          display: 'block',
+        }}
+      />
+      <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.25rem' }}>
+          <span style={{ fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)', fontWeight: 800, color: titleColor, letterSpacing: '-0.02rem' }}>C.mopol</span>
+          <span style={{ fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)', fontWeight: 900, color: '#F57C00', letterSpacing: '-0.01rem' }}>GH</span>
+        </div>
+        <span style={{ fontSize: 'clamp(0.4375rem, 0.6vw, 0.5rem)', fontWeight: 700, color: subColor, letterSpacing: '0.08rem', textTransform: 'uppercase', marginTop: '0.125rem' }}>
+          — THE MOBILE ACCESSORY HUB —
+        </span>
       </div>
-      <span style={{ fontSize: 'clamp(0.4375rem, 0.6vw, 0.5rem)', fontWeight: 700, color: '#64748B', letterSpacing: '0.08rem', textTransform: 'uppercase', marginTop: '0.125rem' }}>
-        — THE MOBILE ACCESSORY HUB —
-      </span>
     </div>
-  </div>
-);
+  );
+};
 
 // Hero Gadget Cluster Artwork
 export const HeroGadgetArtwork = () => (

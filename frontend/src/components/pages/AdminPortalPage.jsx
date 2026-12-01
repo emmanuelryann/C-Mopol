@@ -181,7 +181,7 @@ export const AdminPortalPage = () => {
             <button
               type="button"
               className="admin-btn-ghost"
-              onClick={handleAdminLogout}
+              onClick={handleConfirmAdminLogout}
               style={{ padding: '0.6875rem 1rem' }}
             >
               Sign Out &amp; Switch to Admin Account
@@ -207,11 +207,14 @@ export const AdminPortalPage = () => {
       {/* Left Sidebar Navigation */}
       <aside className={`admin-sidebar ${isMobileSidebarOpen ? 'is-open' : ''}`} aria-label="Admin Navigation">
         <div className="admin-sidebar-brand">
-          <div className="admin-brand-title-wrap">
-            <span className="admin-brand-name">
-              C.mopol <span className="admin-brand-accent">ADMIN</span>
-            </span>
-            <span className="admin-brand-sub">Operations Console</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+            <SunLogo size="2.25rem" />
+            <div className="admin-brand-title-wrap">
+              <span className="admin-brand-name">
+                C.mopol <span className="admin-brand-accent">ADMIN</span>
+              </span>
+              <span className="admin-brand-sub">Operations Console</span>
+            </div>
           </div>
           <button
             type="button"

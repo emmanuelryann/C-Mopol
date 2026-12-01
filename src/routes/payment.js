@@ -5,7 +5,9 @@ import Payment, { PAYMENT_STATUSES } from '../models/payment.js';
 import Order from '../models/order.js';
 import paymentService from '../services/paymentService.js';
 import emailService from '../services/emailService.js';
-import { authenticate, authorize } from '../middlewares/auth.js';
+import { logAuditEvent } from '../services/auditLogger.js';
+import { authenticate, authorize, isAdminRole } from '../middlewares/auth.js';
+import { paymentInitLimiter } from '../middlewares/rateLimiters.js';
 import { validate, initializePayment } from '../middlewares/validation.js';
 
 const router = Router();
@@ -136,6 +138,21 @@ router.post('/webhook', async (req, res, next) => {
           },
         );
         console.error(`Payment mismatch for ${reference}`);
+        logAuditEvent({
+          category: 'payment',
+          action: 'PAYMENT_WEBHOOK_MISMATCH',
+          status: 'failure',
+          req,
+          actor: payment.user,
+          targetId: payment.order,
+          metadata: {
+            reference,
+            expectedAmountKobo: Math.round(payment.amount * 100),
+            receivedAmountKobo: data.amount,
+            expectedCurrency: payment.currency,
+            receivedCurrency: data.currency,
+          },
+        });
         return res.status(200).json({
           success: true,
           message: 'Mismatch recorded.',
@@ -218,6 +235,19 @@ router.post('/webhook', async (req, res, next) => {
         { paymentStatus: 'failed' },
       );
 
+      logAuditEvent({
+        category: 'payment',
+        action: 'PAYMENT_WEBHOOK_FAILED',
+        status: 'failure',
+        req,
+        actor: payment.user,
+        targetId: payment.order,
+        metadata: {
+          reference,
+          reason: data.gateway_response || 'Payment failed via webhook.',
+        },
+      });
+
       return res.status(200).json({
         success: true,
         message: 'Charge failure handled.',
@@ -245,7 +275,7 @@ router.use(authenticate);
  * Strictly calculates amount on the server from the order.
  * Protects against double payments.
  */
-router.post('/initialize', validate(initializePayment), async (req, res, next) => {
+router.post('/initialize', paymentInitLimiter, validate(initializePayment), async (req, res, next) => {
   try {
     const orderId = req.body.orderId.toLowerCase();
     const { callbackUrl, forceNew = false } = req.body;
@@ -258,7 +288,7 @@ router.post('/initialize', validate(initializePayment), async (req, res, next) =
     }
 
     // Customers can only pay for their own orders
-    if (req.user.role !== 'admin' && order.user._id.toString() !== req.user._id.toString()) {
+    if (!isAdminRole(req.user) && order.user._id.toString() !== req.user._id.toString()) {
       const error = new Error('Not authorized to access this order.');
       error.statusCode = 403;
       return next(error);
@@ -442,7 +472,7 @@ router.get('/verify/:reference', verifyRateLimiter, async (req, res, next) => {
     }
 
     // Customers can only verify their own payments
-    if (req.user.role !== 'admin' && payment.user.toString() !== req.user._id.toString()) {
+    if (!isAdminRole(req.user) && payment.user.toString() !== req.user._id.toString()) {
       const error = new Error('Not authorized to access this payment.');
       error.statusCode = 403;
       return next(error);
@@ -647,7 +677,7 @@ router.get('/order/:orderId', async (req, res, next) => {
       return next(error);
     }
 
-    if (req.user.role !== 'admin' && order.user.toString() !== req.user._id.toString()) {
+    if (!isAdminRole(req.user) && order.user.toString() !== req.user._id.toString()) {
       const error = new Error('Not authorized to access payments for this order.');
       error.statusCode = 403;
       return next(error);
@@ -944,7 +974,7 @@ router.get('/:id', async (req, res, next) => {
       return next(error);
     }
 
-    if (req.user.role !== 'admin' && payment.user._id.toString() !== req.user._id.toString()) {
+    if (!isAdminRole(req.user) && payment.user._id.toString() !== req.user._id.toString()) {
       const error = new Error('Not authorized to access this payment.');
       error.statusCode = 403;
       return next(error);

@@ -6,7 +6,8 @@ import Cart from '../models/cart.js';
 import Product from '../models/product.js';
 import Address from '../models/address.js';
 import emailService from '../services/emailService.js';
-import { authenticate, authorize } from '../middlewares/auth.js';
+import { authenticate, authorize, isAdminRole } from '../middlewares/auth.js';
+import { checkoutLimiter } from '../middlewares/rateLimiters.js';
 import {
   validate,
   checkout,
@@ -231,7 +232,7 @@ router.patch('/admin/:id/status', authorize('admin'), validate(updateOrderStatus
 // ── Customer Routes ─────────────────────────────────────────────
 
 // POST /checkout — Create an order from the cart
-router.post('/checkout', validate(checkout), async (req, res, next) => {
+router.post('/checkout', checkoutLimiter, validate(checkout), async (req, res, next) => {
   const session = await mongoose.startSession();
 
   try {
@@ -496,7 +497,7 @@ router.get('/:id', async (req, res, next) => {
     const filter = { _id: req.params.id };
 
     // Non-admin users can only view their own orders
-    if (req.user.role !== 'admin') {
+    if (!isAdminRole(req.user)) {
       filter.user = req.user._id;
     }
 

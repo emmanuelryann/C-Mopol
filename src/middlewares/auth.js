@@ -100,4 +100,6 @@ const authorize = (...roles) => (req, res, next) => {
   next();
 };
 
-export { authenticate, authorize };
+const isAdminRole = (user) => Boolean(user && ['admin', 'super_admin'].includes(user.role));
+
+export { authenticate, authorize, isAdminRole };

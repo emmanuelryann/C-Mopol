@@ -20,6 +20,7 @@ import {
   authResetPasswordLimiter,
 } from '../middlewares/rateLimiters.js';
 import emailService from '../services/emailService.js';
+import { logAuditEvent } from '../services/auditLogger.js';
 import {
   validate,
   createUser,
@@ -257,13 +258,15 @@ router.post('/register', authEmailActionLimiter, validate(createUser), async (re
   }
 });
 
-// Login
+// Login (with per-account progressive lockout & failed-attempt audit logging)
 router.post('/login', authLoginLimiter, validate(loginUser), async (req, res, next) => {
   try {
     const { email, password } = req.body;
     const normalizedEmail = email.trim().toLowerCase();
 
-    const user = await User.findOne({ email: normalizedEmail }).select('+password');
+    const user = await User.findOne({ email: normalizedEmail }).select(
+      '+password +failedLoginAttempts +lockUntil',
+    );
     if (!user) {
       // Check if user has an unverified pending registration
       const pending = await PendingRegistration.findOne({ email: normalizedEmail });
@@ -275,20 +278,101 @@ router.post('/login', authLoginLimiter, validate(loginUser), async (req, res, ne
         return next(error);
       }
 
+      logAuditEvent({
+        category: 'auth',
+        action: 'LOGIN_FAILED',
+        status: 'failure',
+        req,
+        actorEmail: normalizedEmail,
+        metadata: { reason: 'unknown_account' },
+      });
+
       const error = new Error('Invalid email or password.');
       error.statusCode = 401;
+      return next(error);
+    }
+
+    // Check active temporary account lockout before password check
+    if (user.lockUntil && user.lockUntil > new Date()) {
+      const remainingMinutes = Math.max(
+        1,
+        Math.ceil((user.lockUntil.getTime() - Date.now()) / (60 * 1000)),
+      );
+      logAuditEvent({
+        category: 'security',
+        action: 'LOGIN_BLOCKED_LOCKED_ACCOUNT',
+        status: 'failure',
+        req,
+        actor: user._id,
+        actorEmail: user.email,
+        metadata: { remainingMinutes },
+      });
+
+      const error = new Error(
+        `Too many failed login attempts. This account is temporarily locked. Please try again in ${remainingMinutes} minute${remainingMinutes === 1 ? '' : 's'}.`,
+      );
+      error.statusCode = 429;
       return next(error);
     }
 
     // Verify password before checking status to prevent account enumeration
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
+      const nextAttempts = (user.failedLoginAttempts || 0) + 1;
+      const updateFields = { failedLoginAttempts: nextAttempts };
+      let lockedNow = false;
+      let lockDurationMinutes = 0;
+
+      if (nextAttempts >= 10) {
+        lockDurationMinutes = 60;
+        updateFields.lockUntil = new Date(Date.now() + 60 * 60 * 1000);
+        lockedNow = true;
+      } else if (nextAttempts >= 5) {
+        lockDurationMinutes = 15;
+        updateFields.lockUntil = new Date(Date.now() + 15 * 60 * 1000);
+        lockedNow = true;
+      }
+
+      await User.updateOne({ _id: user._id }, { $set: updateFields });
+
+      logAuditEvent({
+        category: lockedNow ? 'security' : 'auth',
+        action: lockedNow ? 'ACCOUNT_LOCKED' : 'LOGIN_FAILED',
+        status: 'failure',
+        req,
+        actor: user._id,
+        actorEmail: user.email,
+        metadata: {
+          reason: 'invalid_password',
+          failedAttempts: nextAttempts,
+          ...(lockedNow && { lockDurationMinutes }),
+        },
+      });
+
+      if (lockedNow) {
+        const error = new Error(
+          `Too many failed login attempts. Your account has been locked for ${lockDurationMinutes} minutes.`,
+        );
+        error.statusCode = 429;
+        return next(error);
+      }
+
       const error = new Error('Invalid email or password.');
       error.statusCode = 401;
       return next(error);
     }
 
     if (user.status !== 'active') {
+      logAuditEvent({
+        category: 'security',
+        action: 'LOGIN_BLOCKED_INACTIVE',
+        status: 'failure',
+        req,
+        actor: user._id,
+        actorEmail: user.email,
+        metadata: { userStatus: user.status },
+      });
+
       const error = new Error('Your account has been suspended or deleted.');
       error.statusCode = 403;
       return next(error);
@@ -303,9 +387,22 @@ router.post('/login', authLoginLimiter, validate(loginUser), async (req, res, ne
     const accessToken = generateAccessToken(user._id, session._id);
 
     user.lastLogin = new Date();
+    user.failedLoginAttempts = 0;
+    user.lockUntil = null;
     await user.save();
 
     setCookies(res, accessToken, refreshToken);
+
+    if (['admin', 'super_admin'].includes(user.role)) {
+      logAuditEvent({
+        category: 'admin',
+        action: 'ADMIN_LOGIN',
+        status: 'success',
+        req,
+        actor: user._id,
+        actorEmail: user.email,
+      });
+    }
 
     res.status(200).json({
       success: true,
@@ -511,6 +608,15 @@ router.delete('/account', authenticate, async (req, res, next) => {
     await User.findByIdAndDelete(userId);
 
     clearAuthCookies(res);
+
+    logAuditEvent({
+      category: 'auth',
+      action: 'ACCOUNT_DELETED',
+      status: 'warning',
+      req,
+      actor: userId,
+      actorEmail: req.user.email,
+    });
 
     res.status(200).json({
       success: true,
@@ -993,8 +1099,16 @@ router.post(
       // Clear ALL sessions across all devices (forces re-login everywhere)
       await Session.deleteMany({ user: user._id });
 
-      res.clearCookie('accessToken');
-      res.clearCookie('refreshToken');
+      clearAuthCookies(res);
+
+      logAuditEvent({
+        category: 'auth',
+        action: 'PASSWORD_CHANGED',
+        status: 'success',
+        req,
+        actor: user._id,
+        actorEmail: user.email,
+      });
 
       // Dispatch security notification email asynchronously
       emailService
@@ -1119,13 +1233,23 @@ router.post(
       user.password = password;
       user.passwordResetToken = undefined;
       user.passwordResetExpires = undefined;
+      user.failedLoginAttempts = 0;
+      user.lockUntil = null;
       await user.save();
 
       // Clear ALL sessions across all devices (forces re-login everywhere)
       await Session.deleteMany({ user: user._id });
 
-      res.clearCookie('accessToken');
-      res.clearCookie('refreshToken');
+      clearAuthCookies(res);
+
+      logAuditEvent({
+        category: 'auth',
+        action: 'PASSWORD_RESET',
+        status: 'success',
+        req,
+        actor: user._id,
+        actorEmail: user.email,
+      });
 
       // Dispatch security notification email asynchronously
       emailService

@@ -234,10 +234,7 @@ class EmailService {
   <div class="wrapper">
     <div class="container">
       <div class="header">
-        <svg class="logo-badge" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M17 32C17 28.134 20.134 25 24 25C27.866 25 31 28.134 31 32" stroke="#E26D24" stroke-width="3" stroke-linecap="round"/>
-          <path d="M24 6V13M32.5 8.5L28.8 14.5M39.5 15.5L33.5 19.2M42 24H35M39.5 32.5L33.5 28.8M33.5 39.5L29 34M15.5 8.5L19.2 14.5M8.5 15.5L14.5 19.2M6 24H13M8.5 32.5L14.5 28.8M14.5 39.5L19 34" stroke="#E26D24" stroke-width="2.75" stroke-linecap="round"/>
-        </svg>
+        <img class="logo-badge" src="${FRONTEND_URL}/logo.png" alt="C.mopol GH Logo" style="object-fit: contain;" />
         <h2 class="brand-title">C-Mopol</h2>
       </div>
       <div class="body-content">

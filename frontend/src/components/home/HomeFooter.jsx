@@ -23,7 +23,7 @@ export const HomeFooter = () => {
         {/* Col 1: Brand Info & Contact */}
         <div className="footer-col brand-col">
           <Link to="/" className="footer-brand-link" aria-label="C-Mopol GH Home">
-            <LogoBrand />
+            <LogoBrand variant="light" />
           </Link>
           <p className="footer-about-text">
             Ghana's trusted hub for 100% authentic mobile accessories, high-speed chargers, durable cables, high-capacity power banks, and audio gadgets.

@@ -1,3 +1,5 @@
+import { logAuditEvent } from '../services/auditLogger.js';
+
 /**
  * 404 Not Found Middleware
  */
@@ -63,7 +65,18 @@ const errorHandler = (err, req, res, next) => {
 
   // Log errors on server console for debugging, never leak stack trace in HTTP response
   if (statusCode >= 500) {
-    console.error(`❌ [SERVER ERROR 500] ${req.method} ${req.originalUrl}:`, err);
+    console.error(`❌ [SERVER ERROR ${statusCode}] ${req.method} ${req.originalUrl}:`, err);
+    logAuditEvent({
+      category: 'system',
+      action: 'SERVER_ERROR',
+      status: 'failure',
+      req,
+      metadata: {
+        statusCode,
+        errorName: err.name || 'Error',
+        message,
+      },
+    });
   } else {
     console.warn(`⚠️ [${statusCode}] ${req.method} ${req.originalUrl} - ${message}`);
   }
