@@ -13,7 +13,7 @@ import { CategoryProductCard } from '../category/CategoryProductCard';
 import { Icons } from '../home/HomeSVGs';
 
 export const FavoritesPage = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, openAuthModal } = useAuth();
   const { favorites, isLoading } = useFavorites();
   const { addToCart } = useCart();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
@@ -64,9 +64,14 @@ export const FavoritesPage = () => {
             <p className="summary-card-desc" style={{ maxWidth: '28rem', margin: '0 auto 1.5rem auto' }}>
               You can add products to your favorites after signing in to your account.
             </p>
-            <Link to="/login" className="dashboard-action-btn-link">
+            <button
+              type="button"
+              onClick={() => openAuthModal('login')}
+              className="dashboard-action-btn-link"
+              style={{ border: 'none', cursor: 'pointer' }}
+            >
               Sign In
-            </Link>
+            </button>
           </section>
         ) : isLoading ? (
           <section

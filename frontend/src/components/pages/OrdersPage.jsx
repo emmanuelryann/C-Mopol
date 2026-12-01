@@ -16,7 +16,7 @@ const STATUS_TABS = [
 ];
 
 export const OrdersPage = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, openAuthModal } = useAuth();
   const [activeStatus, setActiveStatus] = useState('all');
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -96,9 +96,13 @@ export const OrdersPage = () => {
           <p className="account-card-desc" style={{ maxWidth: '28rem', margin: '0 auto 1.5rem auto' }}>
             Sign in to check delivery status, order receipts, and past transactions.
           </p>
-          <Link to="/login" className="account-btn-primary">
+          <button
+            type="button"
+            onClick={() => openAuthModal('login')}
+            className="account-btn-primary"
+          >
             Sign In
-          </Link>
+          </button>
         </div>
       ) : isLoading ? (
         <div className="account-section-card" style={{ textAlign: 'center', padding: '3rem 1.5rem', color: '#64748B' }}>

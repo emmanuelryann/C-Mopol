@@ -19,7 +19,6 @@ export const ProfileVerifyEmailPage = () => {
           . Please enter the code below to continue
         </>
       }
-      heroSlideIndex={1}
       backTo="/profile"
     >
       <VerifyEmailForm

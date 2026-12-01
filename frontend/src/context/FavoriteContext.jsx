@@ -1,12 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { navigate } from '@reach/router';
 import { useAuth } from './AuthContext';
 import favoriteService from '../services/favoriteService';
 
 const FavoriteContext = createContext(null);
 
 export const FavoriteProvider = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, openAuthModal } = useAuth();
   const [favorites, setFavorites] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -48,15 +47,7 @@ export const FavoriteProvider = ({ children }) => {
   const toggleFavorite = useCallback(
     async (product) => {
       if (!isAuthenticated) {
-        try {
-          sessionStorage.setItem(
-            'auth_notice',
-            'Please sign in to add products to your favorites.',
-          );
-        } catch {
-          // Ignore storage error
-        }
-        navigate('/login');
+        openAuthModal('login', 'Please sign in to add products to your favorites.');
         return;
       }
 
@@ -87,7 +78,7 @@ export const FavoriteProvider = ({ children }) => {
         setFavorites(previous);
       }
     },
-    [isAuthenticated, favorites],
+    [isAuthenticated, favorites, openAuthModal],
   );
 
   const value = {

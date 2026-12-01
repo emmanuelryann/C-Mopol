@@ -1,9 +1,7 @@
 /* ==========================================================================
-   AUTH SPLIT-CARD LAYOUT STYLES
-   - Split-view container matching screenshots (Left form, Right hero card).
-   - Fluid auto-responsive layout using flexbox (flex, flex-shrink, flex-basis).
-   - Only layout changing code in media queries.
-   - Absolutely ZERO px units.
+   AUTH FORM CARD & MODAL LAYOUT STYLES
+   - Form-only centered design (no right-side hero panel).
+   - Fluid responsive units; strictly ZERO px units.
    ========================================================================== */
 
 .auth-page-wrapper {
@@ -17,25 +15,24 @@
 }
 
 .auth-split-card {
-  width: min(95vw, 66rem);
-  min-height: min(90vh, 46rem);
+  width: min(94vw, 31rem);
   background: var(--color-card-bg);
-  border-radius: 1.5rem;
+  border-radius: 1.25rem;
   box-shadow: var(--shadow-card);
   border: 0.0625rem solid var(--color-border-subtle);
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   overflow: hidden;
   position: relative;
 }
 
-/* Left Column: Interactive Auth Form */
+/* Interactive Auth Form Column */
 .auth-form-column {
-  flex: 1 1 50%;
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
   background: #FFFFFF;
 }
 
@@ -77,21 +74,21 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: clamp(1rem, 2.2vh, 1.5rem);
+  margin-bottom: clamp(1rem, 2.2vh, 1.375rem);
 }
 
 /* Header (Title & Subtitle) */
 .auth-header-box {
   text-align: center;
-  margin-bottom: clamp(1.25rem, 2.5vh, 1.75rem);
+  margin-bottom: clamp(1.25rem, 2.2vh, 1.5rem);
 }
 
 .auth-primary-title {
-  font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
   font-weight: 700;
   color: var(--color-text-main);
   letter-spacing: -0.025rem;
-  margin-bottom: clamp(0.25rem, 0.8vh, 0.4rem);
+  margin-bottom: clamp(0.25rem, 0.8vh, 0.375rem);
 }
 
 .auth-subtitle-text {
@@ -104,28 +101,66 @@
   width: 100%;
 }
 
-/* Right Column: Visual Card */
-.auth-hero-column {
-  flex: 1 1 50%;
-  padding: clamp(0.625rem, 1vw, 0.75rem);
-  display: flex;
-  background: #FFFFFF;
+/* --------------------------------------------------------------------------
+   AUTH MODAL OVERLAY (BLURRED BACKDROP + SLIDE IN FROM TOP)
+   -------------------------------------------------------------------------- */
+@keyframes authSlideInFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* ==========================================================================
-   LAYOUT CHANGING CODE IN MEDIA QUERIES ONLY
-   ========================================================================== */
-@media (max-width: 54rem) {
-  .auth-split-card {
-    flex-direction: column; /* Layout change: stacked layout */
-    min-height: auto;
-  }
+.auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background-color: rgba(11, 27, 51, 0.45);
+  backdrop-filter: blur(0.4375rem);
+  -webkit-backdrop-filter: blur(0.4375rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vh, 2rem) 1rem;
+  overflow-y: auto;
+}
 
-  .auth-hero-column {
-    display: none; /* Layout change: hide visual card on small screens */
-  }
+.auth-modal-dialog {
+  position: relative;
+  width: min(94vw, 29.5rem);
+  max-height: 92vh;
+  overflow-y: auto;
+  background-color: #FFFFFF;
+  border-radius: 1.125rem;
+  border: 0.0625rem solid #E2E8F0;
+  box-shadow: 0 1.5rem 3.5rem rgba(11, 27, 51, 0.25);
+  padding: clamp(1.75rem, 3.5vw, 2.5rem) clamp(1.25rem, 3vw, 2.25rem);
+  animation: authSlideInFromTop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  margin: auto;
+}
 
-  .auth-form-column {
-    flex: 1 1 100%; /* Layout change: form takes full width */
-  }
+.auth-modal-close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 50%;
+  background-color: #F1F5F9;
+  color: #475569;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.auth-modal-close-btn:hover {
+  background-color: #E2E8F0;
+  color: #0B1B33;
 }

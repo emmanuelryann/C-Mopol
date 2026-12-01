@@ -5,28 +5,17 @@ import { ConfirmLogoutModal } from '../common/ConfirmLogoutModal';
 import { LogoBrand, Icons } from './HomeSVGs';
 
 export const MobileNavDrawer = ({ isOpen, onClose }) => {
-  const { user, logout } = useAuth();
+  const { user, logout, openAuthModal } = useAuth();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   if (!isOpen && !isLogoutModalOpen) return null;
 
-  const accountDestination = user ? '/profile' : '/login';
-  const accountLabel = user ? 'Profile' : 'Sign In';
-
   const handleConfirmLogout = async () => {
     setIsLoggingOut(true);
     try {
       await logout();
-      const path = typeof window !== 'undefined' ? window.location.pathname : '';
-      if (
-        path.startsWith('/profile') ||
-        path.startsWith('/orders') ||
-        path.startsWith('/preferences') ||
-        path.startsWith('/security')
-      ) {
-        navigate('/login');
-      }
+      navigate('/', { replace: true });
     } finally {
       setIsLoggingOut(false);
       setIsLogoutModalOpen(false);
@@ -59,14 +48,24 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
 
             {/* User Auth Card */}
             <div className="mobile-drawer-auth-card">
-              <Link to={accountDestination} className="mobile-drawer-auth-btn" onClick={onClose}>
-                {user ? (
+              {user ? (
+                <Link to="/profile" className="mobile-drawer-auth-btn" onClick={onClose}>
                   <Icons.Account size="1.25rem" color="#FFFFFF" />
-                ) : (
+                  <span>Profile</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="mobile-drawer-auth-btn"
+                  onClick={() => {
+                    onClose();
+                    openAuthModal('login');
+                  }}
+                >
                   <Icons.UserPlus size="1.25rem" color="#FFFFFF" />
-                )}
-                <span>{accountLabel}</span>
-              </Link>
+                  <span>Sign In</span>
+                </button>
+              )}
               {user ? (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.625rem', gap: '0.75rem', flexWrap: 'wrap' }}>
                   <Link
@@ -102,9 +101,17 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
                   </button>
                 </div>
               ) : (
-                <Link to="/signup" className="mobile-drawer-login-link" onClick={onClose}>
+                <button
+                  type="button"
+                  className="mobile-drawer-login-link"
+                  style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
+                  onClick={() => {
+                    onClose();
+                    openAuthModal('signup');
+                  }}
+                >
                   Don't have an account? Sign Up
-                </Link>
+                </button>
               )}
             </div>
 

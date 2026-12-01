@@ -11,7 +11,7 @@ import { Icons } from '../home/HomeSVGs';
 import { ShieldCheckIcon, MonitorIcon, UserIcon, MailIcon } from '../common/Icons';
 
 export const ProfilePage = () => {
-  const { user, setUser, isAuthenticated, logout } = useAuth();
+  const { user, setUser, isAuthenticated, logout, openAuthModal } = useAuth();
   const queryClient = useQueryClient();
 
   // ── 1. Editable Profile Info State (Backend endpoint pending) ─────────
@@ -190,16 +190,12 @@ export const ProfilePage = () => {
   const changePasswordMutation = useMutation({
     mutationFn: (data) => authService.changePassword(data),
     onSuccess: async () => {
-      try {
-        sessionStorage.setItem(
-          'auth_notice',
-          'Password changed successfully! You have been logged out. Please log in with your new password.',
-        );
-      } catch {
-        // Ignore storage errors
-      }
       await logout();
-      navigate('/login');
+      navigate('/', { replace: true });
+      openAuthModal(
+        'login',
+        'Password changed successfully! You have been logged out. Please sign in with your new password.',
+      );
     },
     onError: (err) => {
       setPasswordStatus({
@@ -772,7 +768,23 @@ export const ProfilePage = () => {
               <div className="security-sessions-loading">Loading active sessions...</div>
             ) : sessionsError ? (
               <div className="security-sessions-empty">
-                Please <Link to="/login">sign in</Link> to view active sessions.
+                Please{' '}
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('login')}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#F57C00',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    padding: 0,
+                    textDecoration: 'underline',
+                  }}
+                >
+                  sign in
+                </button>{' '}
+                to view active sessions.
               </div>
             ) : sessionsData?.sessions?.length ? (
               <div className="security-sessions-list">

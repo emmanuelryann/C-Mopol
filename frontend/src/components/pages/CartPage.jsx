@@ -40,11 +40,13 @@ export const CartPage = () => {
     removeCoupon,
     updateQuantity,
     removeFromCart,
+    clearCart,
   } = useCart();
 
   const { user, isAuthenticated } = useAuth();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [checkoutNotice, setCheckoutNotice] = useState('');
+  const [confirmClearCart, setConfirmClearCart] = useState(false);
   const [showAddressModal, setShowAddressModal] = useState(false);
 
   const [addressOptions, setAddressOptions] = useState(DEFAULT_ADDRESS_OPTIONS);
@@ -195,7 +197,7 @@ export const CartPage = () => {
       {/* 4. Main Body Content Shell */}
       <main className="cart-page-main">
         <div className="cart-page-container">
-          {/* Header Row: "Your Cart (X items)" & "Continue Shopping" */}
+          {/* Header Row: "Your Cart (X items)" & Actions */}
           <div className="cart-header-row">
             <div className="cart-title-group">
               <h1 className="cart-main-heading">Your Cart</h1>
@@ -203,9 +205,74 @@ export const CartPage = () => {
                 ({itemCount} {itemCount === 1 ? 'item' : 'items'})
               </span>
             </div>
-            <Link to="/" className="cart-continue-shopping-link">
-              Continue Shopping
-            </Link>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+              {items.length > 0 && (
+                confirmClearCart ? (
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearCart();
+                        setConfirmClearCart(false);
+                      }}
+                      style={{
+                        backgroundColor: '#DC2626',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        borderRadius: '0.375rem',
+                        padding: '0.375rem 0.75rem',
+                        fontSize: '0.8125rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Yes, Clear Cart
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearCart(false)}
+                      style={{
+                        backgroundColor: '#F1F5F9',
+                        color: '#334155',
+                        border: 'none',
+                        borderRadius: '0.375rem',
+                        padding: '0.375rem 0.75rem',
+                        fontSize: '0.8125rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearCart(true)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.375rem',
+                      backgroundColor: '#FEF2F2',
+                      color: '#DC2626',
+                      border: '0.0625rem solid #FECACA',
+                      borderRadius: '0.375rem',
+                      padding: '0.375rem 0.75rem',
+                      fontSize: '0.8125rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Icons.Trash size="0.9375rem" color="#DC2626" />
+                    <span>Clear Cart</span>
+                  </button>
+                )
+              )}
+              <Link to="/" className="cart-continue-shopping-link">
+                Continue Shopping
+              </Link>
+            </div>
           </div>
 
           {/* Checkout Notification Banner if active */}

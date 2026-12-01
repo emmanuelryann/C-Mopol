@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link, navigate } from '@reach/router';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import authService from '../../services/authService';
@@ -10,7 +9,12 @@ import { SocialAuthButtons } from './SocialAuthButtons';
 import { AuthDivider } from './AuthDivider';
 
 export const RegisterForm = () => {
-  const { login, setUnverifiedEmail, registrationFormData, saveRegistrationFormData } = useAuth();
+  const {
+    setAuthModalView,
+    setUnverifiedEmail,
+    registrationFormData,
+    saveRegistrationFormData,
+  } = useAuth();
 
   // Populate from previous registration data if user returned from "use another account"
   const [formData, setFormData] = useState({
@@ -26,15 +30,15 @@ export const RegisterForm = () => {
   const registerMutation = useMutation({
     mutationFn: (userData) => authService.register(userData),
     onSuccess: () => {
-      // Save form fields so they are populated if the user comes back to use another account
+      // Save form fields so they are preserved on reload or "use another account"
       saveRegistrationFormData({
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
         email: formData.email.trim().toLowerCase(),
         phone: formData.phone.trim(),
       });
-      setUnverifiedEmail(formData.email.trim());
-      navigate('/verify-email');
+      setUnverifiedEmail(formData.email.trim().toLowerCase());
+      setAuthModalView('verify-email');
     },
   });
 
@@ -93,11 +97,6 @@ export const RegisterForm = () => {
       password: formData.password,
       confirmPassword: formData.confirmPassword,
     });
-  };
-
-  const handleNavigate = (path) => (e) => {
-    e.preventDefault();
-    navigate(path);
   };
 
   // Securely normalize duplicate email / conflict messages to avoid account enumeration
@@ -222,13 +221,14 @@ export const RegisterForm = () => {
 
       <div className="auth-switch-prompt">
         <span>Already have an account? </span>
-        <Link
-          to="/login"
+        <button
+          type="button"
           className="auth-switch-link"
-          onClick={handleNavigate('/login')}
+          onClick={() => setAuthModalView('login')}
+          style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
         >
           Log in
-        </Link>
+        </button>
       </div>
     </div>
   );

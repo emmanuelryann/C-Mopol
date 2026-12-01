@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Link, navigate } from '@reach/router';
 import { useMutation } from '@tanstack/react-query';
+import { useAuth } from '../../context/AuthContext';
 import authService from '../../services/authService';
 import { InputField } from '../common/InputField';
 import { Button } from '../common/Button';
 import { AlertNotice } from '../common/AlertNotice';
 
 export const ForgotPasswordForm = () => {
+  const { setAuthModalView } = useAuth();
   const [email, setEmail] = useState('');
   const [clientError, setClientError] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
@@ -32,11 +33,6 @@ export const ForgotPasswordForm = () => {
     forgotMutation.mutate(email.trim().toLowerCase());
   };
 
-  const handleNavigate = (path) => (e) => {
-    e.preventDefault();
-    navigate(path);
-  };
-
   return (
     <div className="auth-form-content">
       {forgotMutation.isError && (
@@ -50,16 +46,17 @@ export const ForgotPasswordForm = () => {
         <div className="forgot-password-success-box">
           <AlertNotice
             type="success"
-            message={`If an account with that email exists, a password reset link has been sent. Check your inbox and spam folder.`}
+            message="If an account with that email exists, a password reset link has been sent. Check your inbox and spam folder."
           />
           <div className="auth-switch-prompt" style={{ marginTop: 'clamp(1.5rem, 2.5vw, 2rem)' }}>
-            <Link
-              to="/login"
+            <button
+              type="button"
               className="auth-switch-link"
-              onClick={handleNavigate('/login')}
+              onClick={() => setAuthModalView('login')}
+              style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
             >
               Return to Log in
-            </Link>
+            </button>
           </div>
         </div>
       ) : (
@@ -93,13 +90,14 @@ export const ForgotPasswordForm = () => {
 
           <div className="auth-switch-prompt">
             <span>Remember your password? </span>
-            <Link
-              to="/login"
+            <button
+              type="button"
               className="auth-switch-link"
-              onClick={handleNavigate('/login')}
+              onClick={() => setAuthModalView('login')}
+              style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
             >
               Log in
-            </Link>
+            </button>
           </div>
         </form>
       )}

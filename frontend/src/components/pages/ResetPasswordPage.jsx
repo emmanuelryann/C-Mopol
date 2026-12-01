@@ -7,8 +7,7 @@ export const ResetPasswordPage = (props) => {
     <AuthLayout
       title="Reset Password"
       subtitle="Enter and confirm your new secure password."
-      heroSlideIndex={3}
-      backTo="/login"
+      backTo="/"
     >
       <ResetPasswordForm token={props?.token} />
     </AuthLayout>

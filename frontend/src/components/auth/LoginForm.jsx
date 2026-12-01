@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, navigate } from '@reach/router';
+import React, { useState, useEffect } from 'react';
+import { navigate } from '@reach/router';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import authService from '../../services/authService';
@@ -10,21 +10,22 @@ import { SocialAuthButtons } from './SocialAuthButtons';
 import { AuthDivider } from './AuthDivider';
 
 export const LoginForm = () => {
-  const { login } = useAuth();
+  const {
+    login,
+    setAuthModalView,
+    authModalNotice,
+    setAuthModalNotice,
+    unverifiedEmail,
+    setUnverifiedEmail,
+  } = useAuth();
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
   const [clientErrors, setClientErrors] = useState({});
-
   const [successNotice, setSuccessNotice] = useState(() => {
     try {
-      if (typeof window !== 'undefined') {
-        const searchParams = new URLSearchParams(window.location.search);
-        if (searchParams.get('verified') === 'true') {
-          return 'Email address verified and account created successfully! Please sign in with your credentials.';
-        }
-      }
       const notice = sessionStorage.getItem('auth_notice');
       if (notice) {
         sessionStorage.removeItem('auth_notice');
@@ -36,19 +37,11 @@ export const LoginForm = () => {
     }
   });
 
-  const [urlErrorNotice] = useState(() => {
-    try {
-      if (typeof window !== 'undefined') {
-        const searchParams = new URLSearchParams(window.location.search);
-        if (searchParams.get('error')) {
-          return 'This verification link is invalid or has expired. Please log in or request a new link.';
-        }
-      }
-      return '';
-    } catch {
-      return '';
+  useEffect(() => {
+    if (authModalNotice) {
+      setSuccessNotice(authModalNotice);
     }
-  });
+  }, [authModalNotice]);
 
   const loginMutation = useMutation({
     mutationFn: (credentials) => authService.login(credentials),
@@ -56,7 +49,9 @@ export const LoginForm = () => {
       if (data?.user) {
         login(data.user);
       }
-      navigate('/', { replace: true });
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/reset-password')) {
+        navigate('/', { replace: true });
+      }
     },
   });
 
@@ -93,10 +88,8 @@ export const LoginForm = () => {
     });
   };
 
-  const handleNavigate = (path) => (e) => {
-    e.preventDefault();
-    navigate(path);
-  };
+  const errMsg = loginMutation.error?.message || '';
+  const needsEmailVerification = errMsg.toLowerCase().includes('email verification');
 
   return (
     <div className="auth-form-content">
@@ -106,29 +99,88 @@ export const LoginForm = () => {
       {/* Divider */}
       <AuthDivider text="OR" />
 
-      {/* Success notice (e.g. after password change or email verification) */}
+      {/* Resume pending verification banner if user previously closed modal during OTP step */}
+      {unverifiedEmail && !successNotice && (
+        <div
+          style={{
+            backgroundColor: '#FFF7ED',
+            border: '0.0625rem solid #FED7AA',
+            borderRadius: '0.5rem',
+            padding: '0.625rem 0.875rem',
+            marginBottom: '0.875rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.5rem',
+            flexWrap: 'wrap',
+            fontSize: '0.8125rem',
+            color: '#9A3412',
+          }}
+        >
+          <span>
+            Pending verification for <strong>{unverifiedEmail}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => setAuthModalView('verify-email')}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#EA580C',
+              fontWeight: 700,
+              cursor: 'pointer',
+              padding: 0,
+              fontSize: '0.8125rem',
+              textDecoration: 'underline',
+            }}
+          >
+            Resume verification →
+          </button>
+        </div>
+      )}
+
+      {/* Success / Info notice */}
       {successNotice && (
         <AlertNotice
           type="success"
           message={successNotice}
-          onClose={() => setSuccessNotice('')}
-        />
-      )}
-
-      {/* URL Error notice (e.g. invalid verification link) */}
-      {urlErrorNotice && !successNotice && (
-        <AlertNotice
-          type="error"
-          message={urlErrorNotice}
+          onClose={() => {
+            setSuccessNotice('');
+            if (setAuthModalNotice) setAuthModalNotice('');
+          }}
         />
       )}
 
       {/* Backend API Error Banner */}
       {loginMutation.isError && (
-        <AlertNotice
-          type="error"
-          message={loginMutation.error?.message || 'Login failed. Please verify credentials.'}
-        />
+        <div style={{ marginBottom: '0.75rem' }}>
+          <AlertNotice
+            type="error"
+            message={errMsg || 'Login failed. Please verify credentials.'}
+          />
+          {needsEmailVerification && formData.email.trim() && (
+            <button
+              type="button"
+              onClick={() => {
+                setUnverifiedEmail(formData.email.trim().toLowerCase());
+                setAuthModalView('verify-email');
+              }}
+              style={{
+                marginTop: '0.375rem',
+                background: 'transparent',
+                border: 'none',
+                color: '#F57C00',
+                fontWeight: 700,
+                fontSize: '0.8125rem',
+                cursor: 'pointer',
+                padding: 0,
+                textDecoration: 'underline',
+              }}
+            >
+              Enter verification code now →
+            </button>
+          )}
+        </div>
       )}
 
       {/* Email / Password Form */}
@@ -158,13 +210,14 @@ export const LoginForm = () => {
           required
           autoComplete="current-password"
           rightLabelAction={
-            <Link
-              to="/forgot-password"
+            <button
+              type="button"
               className="forgot-password-link"
-              onClick={handleNavigate('/forgot-password')}
+              onClick={() => setAuthModalView('forgot-password')}
+              style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
             >
               Forgot Password?
-            </Link>
+            </button>
           }
         />
 
@@ -180,16 +233,17 @@ export const LoginForm = () => {
         </div>
       </form>
 
-      {/* Switch to Sign Up */}
+      {/* Switch to Sign Up inside Modal */}
       <div className="auth-switch-prompt">
         <span>Don't have account yet? </span>
-        <Link
-          to="/signup"
+        <button
+          type="button"
           className="auth-switch-link"
-          onClick={handleNavigate('/signup')}
+          onClick={() => setAuthModalView('signup')}
+          style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
         >
           Sign up
-        </Link>
+        </button>
       </div>
     </div>
   );

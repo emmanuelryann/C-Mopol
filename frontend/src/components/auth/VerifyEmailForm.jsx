@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Link, navigate } from '@reach/router';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import authService from '../../services/authService';
@@ -9,7 +8,13 @@ import { AlertNotice } from '../common/AlertNotice';
 const RESEND_COOLDOWN_SECONDS = 120; // 2 minutes timer
 
 export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = null }) => {
-  const { unverifiedEmail, markEmailVerified, saveRegistrationFormData, setUnverifiedEmail } = useAuth();
+  const {
+    unverifiedEmail,
+    markEmailVerified,
+    saveRegistrationFormData,
+    setUnverifiedEmail,
+    setAuthModalView,
+  } = useAuth();
   const [code, setCode] = useState('');
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
 
@@ -109,11 +114,14 @@ export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = nul
 
         setStatusMessage({
           type: 'success',
-          text: res?.message || 'Email successfully verified! Redirecting to login...',
+          text: res?.message || 'Email successfully verified! Opening login...',
         });
         setTimeout(() => {
-          navigate('/login');
-        }, 1500);
+          setAuthModalView(
+            'login',
+            'Email address verified and account created successfully! Please sign in with your credentials.',
+          );
+        }, 1200);
       }
     },
     onError: (err) => {
@@ -166,11 +174,6 @@ export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = nul
       return;
     }
     verifyMutation.mutate({ code: code.trim(), email: unverifiedEmail });
-  };
-
-  const handleNavigate = (path) => (e) => {
-    e.preventDefault();
-    navigate(path);
   };
 
   return (
@@ -230,13 +233,13 @@ export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = nul
 
         {/* Shown during initial registration verification, hidden on profile verification */}
         {showUseAnotherAccount && (
-          <Link
-            to="/signup"
+          <button
+            type="button"
             className="verify-text-action-link"
-            onClick={handleNavigate('/signup')}
+            onClick={() => setAuthModalView('signup')}
           >
             Use another account
-          </Link>
+          </button>
         )}
       </div>
     </div>

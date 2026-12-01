@@ -15,7 +15,7 @@ export const MainHeader = ({
   onSearchChange,
   onSearchSubmit,
 }) => {
-  const { user, logout } = useAuth();
+  const { user, logout, openAuthModal } = useAuth();
   const { cartCount: contextCartCount } = useCart();
   const { favoritesCount } = useFavorites();
   const effectiveCartCount = cartCount !== undefined ? cartCount : contextCartCount;
@@ -130,15 +130,7 @@ export const MainHeader = ({
     try {
       await logout();
       setIsAccountOpen(false);
-      const path = typeof window !== 'undefined' ? window.location.pathname : '';
-      if (
-        path.startsWith('/profile') ||
-        path.startsWith('/orders') ||
-        path.startsWith('/preferences') ||
-        path.startsWith('/security')
-      ) {
-        navigate('/login');
-      }
+      navigate('/', { replace: true });
     } finally {
       setIsLoggingOut(false);
       setIsLogoutModalOpen(false);
@@ -315,17 +307,19 @@ export const MainHeader = ({
                 </div>
               </div>
             ) : (
-              <Link
-                to="/login"
+              <button
+                type="button"
+                onClick={() => openAuthModal('login')}
                 className="header-action-btn account-action-btn"
                 aria-label="Sign In"
                 title="Sign In to your account"
+                style={{ background: 'transparent', border: 'none', padding: 0 }}
               >
                 <div className="header-action-icon-wrap">
                   <Icons.UserPlus size="1.375rem" color="#0B1B33" />
                 </div>
                 <span className="header-action-label">Sign In</span>
-              </Link>
+              </button>
             )}
 
             {/* Standalone Favorites Icon between Account & Cart */}

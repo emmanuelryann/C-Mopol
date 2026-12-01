@@ -1,22 +1,24 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import authService from '../services/authService';
 
 const AuthContext = createContext(null);
+
+const MODAL_VIEW_KEY = 'c_mopol_auth_modal_view';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Email shown during verification flow
+  // Email shown during registration verification flow
   const [unverifiedEmail, setUnverifiedEmail] = useState(() => {
     try {
-      return (typeof window !== 'undefined' && localStorage.getItem('c_mopol_unverified_email')) || 'Mutiara@gmail.com';
+      return (typeof window !== 'undefined' && localStorage.getItem('c_mopol_unverified_email')) || '';
     } catch {
-      return 'Mutiara@gmail.com';
+      return '';
     }
   });
 
-  // Saved registration input data to re-populate sign up if user clicks "use another account"
+  // Saved registration input data to re-populate sign up if user clicks "use another account" or reloads
   const [registrationFormData, setRegistrationFormData] = useState(() => {
     try {
       if (typeof window !== 'undefined') {
@@ -29,7 +31,38 @@ export const AuthProvider = ({ children }) => {
     }
   });
 
-  const saveUnverifiedEmail = (email) => {
+  // Global Auth Modal state (auto-resumes if user reloads mid-verification)
+  const [authModalView, setAuthModalViewState] = useState(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const savedView = sessionStorage.getItem(MODAL_VIEW_KEY);
+        const pendingEmail = localStorage.getItem('c_mopol_unverified_email');
+        if (savedView === 'verify-email' && pendingEmail) {
+          return 'verify-email';
+        }
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return 'login';
+  });
+
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const savedView = sessionStorage.getItem(MODAL_VIEW_KEY);
+        const pendingEmail = localStorage.getItem('c_mopol_unverified_email');
+        return Boolean(savedView === 'verify-email' && pendingEmail);
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return false;
+  });
+
+  const [authModalNotice, setAuthModalNotice] = useState('');
+
+  const saveUnverifiedEmail = useCallback((email) => {
     setUnverifiedEmail(email);
     try {
       if (typeof window !== 'undefined') {
@@ -42,9 +75,9 @@ export const AuthProvider = ({ children }) => {
     } catch {
       // Ignore storage errors
     }
-  };
+  }, []);
 
-  const saveRegistrationFormData = (data) => {
+  const saveRegistrationFormData = useCallback((data) => {
     setRegistrationFormData(data);
     try {
       if (typeof window !== 'undefined') {
@@ -57,7 +90,43 @@ export const AuthProvider = ({ children }) => {
     } catch {
       // Ignore storage errors
     }
-  };
+  }, []);
+
+  const setAuthModalView = useCallback((view, notice = '') => {
+    setAuthModalViewState(view);
+    setAuthModalNotice(notice);
+    try {
+      if (typeof window !== 'undefined') {
+        if (view === 'verify-email') {
+          sessionStorage.setItem(MODAL_VIEW_KEY, 'verify-email');
+        } else {
+          sessionStorage.removeItem(MODAL_VIEW_KEY);
+        }
+      }
+    } catch {
+      // Ignore storage error
+    }
+  }, []);
+
+  const openAuthModal = useCallback(
+    (view = 'login', notice = '') => {
+      setAuthModalView(view, notice);
+      setIsAuthModalOpen(true);
+    },
+    [setAuthModalView],
+  );
+
+  const closeAuthModal = useCallback(() => {
+    setIsAuthModalOpen(false);
+    setAuthModalNotice('');
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem(MODAL_VIEW_KEY);
+      }
+    } catch {
+      // Ignore storage error
+    }
+  }, []);
 
   const checkAuth = async () => {
     try {
@@ -79,23 +148,30 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  const login = (userData) => {
+  const login = useCallback((userData) => {
     setUser(userData);
-  };
+    setIsAuthModalOpen(false);
+    setAuthModalNotice('');
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem(MODAL_VIEW_KEY);
+      }
+    } catch {
+      // Ignore storage error
+    }
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await authService.logout();
     } finally {
       setUser(null);
     }
-  };
+  }, []);
 
-  const markEmailVerified = () => {
-    if (user) {
-      setUser((prev) => ({ ...prev, isEmailVerified: true }));
-    }
-  };
+  const markEmailVerified = useCallback(() => {
+    setUser((prev) => (prev ? { ...prev, isEmailVerified: true } : prev));
+  }, []);
 
   const value = {
     user,
@@ -110,6 +186,13 @@ export const AuthProvider = ({ children }) => {
     logout,
     checkAuth,
     markEmailVerified,
+    isAuthModalOpen,
+    authModalView,
+    authModalNotice,
+    setAuthModalNotice,
+    setAuthModalView,
+    openAuthModal,
+    closeAuthModal,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

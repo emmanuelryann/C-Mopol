@@ -5,17 +5,14 @@ import { AuthProvider } from './context/AuthContext';
 import { FavoriteProvider } from './context/FavoriteContext';
 import { CartProvider } from './context/CartContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { AuthModal } from './components/auth/AuthModal';
 
-// Authentication Pages
+// Store & Account Pages
 import { HomePage } from './components/pages/HomePage';
 import { CategoryPage } from './components/pages/CategoryPage';
 import { ProductDetailsPage } from './components/pages/ProductDetailsPage';
 import { CartPage } from './components/pages/CartPage';
-import { LoginPage } from './components/pages/LoginPage';
-import { RegisterPage } from './components/pages/RegisterPage';
-import { VerifyEmailPage } from './components/pages/VerifyEmailPage';
 import { ProfileVerifyEmailPage } from './components/pages/ProfileVerifyEmailPage';
-import { ForgotPasswordPage } from './components/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './components/pages/ResetPasswordPage';
 import { ProfilePage } from './components/pages/ProfilePage';
 import { OrdersPage } from './components/pages/OrdersPage';
@@ -27,7 +24,6 @@ import { NotFoundPage } from './components/pages/NotFoundPage';
 import './styles/global.css';
 import './styles/auth-layout.css';
 import './styles/auth-forms.css';
-import './styles/auth-hero.css';
 import './styles/dashboard.css';
 import './styles/security.css';
 import './styles/account.css';
@@ -68,12 +64,7 @@ export const App = () => {
                     <ProductDetailsPage path="/product" />
                     <ProductDetailsPage path="/product/:productId" />
                     <CartPage path="/cart" />
-                    <LoginPage path="/login" />
-                    <RegisterPage path="/signup" />
-                    <RegisterPage path="/register" />
-                    <VerifyEmailPage path="/verify-email" />
                     <ProfileVerifyEmailPage path="/profile/verify-email" />
-                    <ForgotPasswordPage path="/forgot-password" />
                     <ResetPasswordPage path="/reset-password" />
                     <ResetPasswordPage path="/reset-password/:token" />
                     <ProfilePage path="/profile" />
@@ -83,6 +74,7 @@ export const App = () => {
                     <NotFoundPage default />
                   </Router>
                 </div>
+                <AuthModal />
               </div>
             </CartProvider>
           </FavoriteProvider>

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Link, navigate, useParams } from '@reach/router';
+import { navigate, useParams } from '@reach/router';
 import { useMutation } from '@tanstack/react-query';
+import { useAuth } from '../../context/AuthContext';
 import authService from '../../services/authService';
 import { InputField } from '../common/InputField';
 import { Button } from '../common/Button';
 import { AlertNotice } from '../common/AlertNotice';
 
 export const ResetPasswordForm = ({ token: propToken = '' }) => {
+  const { openAuthModal } = useAuth();
   let params = {};
   try {
     params = useParams() || {};
@@ -26,10 +28,11 @@ export const ResetPasswordForm = ({ token: propToken = '' }) => {
   const resetMutation = useMutation({
     mutationFn: ({ token, password }) => authService.resetPassword({ token, password }),
     onSuccess: (data) => {
-      setSuccessMessage(data?.message || 'Password reset successful! Redirecting to login...');
+      setSuccessMessage(data?.message || 'Password reset successful! Redirecting to homepage...');
       setTimeout(() => {
-        navigate('/login');
-      }, 2000);
+        navigate('/');
+        openAuthModal('login', 'Password reset successful! Please sign in with your new password.');
+      }, 1500);
     },
   });
 
@@ -76,11 +79,6 @@ export const ResetPasswordForm = ({ token: propToken = '' }) => {
       token: formData.token.trim(),
       password: formData.password,
     });
-  };
-
-  const handleNavigate = (path) => (e) => {
-    e.preventDefault();
-    navigate(path);
   };
 
   const rawErrorMessage = resetMutation.error?.message || 'Password reset failed.';
@@ -153,13 +151,17 @@ export const ResetPasswordForm = ({ token: propToken = '' }) => {
         </div>
 
         <div className="auth-switch-prompt">
-          <Link
-            to="/login"
+          <button
+            type="button"
             className="auth-switch-link"
-            onClick={handleNavigate('/login')}
+            onClick={() => {
+              navigate('/');
+              openAuthModal('login');
+            }}
+            style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
           >
             Back to Log in
-          </Link>
+          </button>
         </div>
       </form>
     </div>

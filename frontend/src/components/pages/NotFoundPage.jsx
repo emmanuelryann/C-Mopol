@@ -10,10 +10,10 @@ export const NotFoundPage = () => {
         <h1 className="not-found-title">404</h1>
         <h2 className="not-found-subtitle">Page Not Found</h2>
         <p className="not-found-desc">
-          The authentication page you are looking for does not exist or has been moved.
+          The page you are looking for does not exist or has been moved.
         </p>
-        <Link to="/login" className="not-found-home-btn">
-          Back to Sign In
+        <Link to="/" className="not-found-home-btn">
+          Back to Homepage
         </Link>
       </div>
     </div>
