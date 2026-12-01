@@ -13,7 +13,7 @@ export const ProfileVerifyEmailPage = () => {
       subtitle={
         <>
           A verification code has been sent to{' '}
-          <strong style={{ color: '#111827', fontWeight: 600 }}>
+          <strong style={{ color: '#0B1B33', fontWeight: 600 }}>
             {user?.email || 'your account email'}
           </strong>
           . Please enter the code below to continue

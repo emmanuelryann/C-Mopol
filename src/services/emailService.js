@@ -375,7 +375,7 @@ class EmailService {
       </p>
 
       <div class="btn-container">
-        <a href="${FRONTEND_URL}/dashboard" class="btn">Explore Your Dashboard</a>
+        <a href="${FRONTEND_URL}/profile" class="btn">Explore Your Profile</a>
       </div>
 
       <p style="font-size: 13px; color: #6B7280; text-align: center;">
@@ -479,7 +479,7 @@ class EmailService {
       </div>
 
       <div class="btn-container">
-        <a href="${FRONTEND_URL}/dashboard" class="btn">Track Order</a>
+        <a href="${FRONTEND_URL}/orders" class="btn">Track Order</a>
       </div>
     `;
 
@@ -491,8 +491,20 @@ class EmailService {
         preheader: `Your order #${order.orderNumber} ${statusText}`,
         content,
       }),
-      text: `Hello ${firstName},\n\nYour order #${order.orderNumber || order._id} ${statusText}.\n\nView details: ${FRONTEND_URL}/dashboard`,
+      text: `Hello ${firstName},\n\nYour order #${order.orderNumber || order._id} ${statusText}.\n\nView details: ${FRONTEND_URL}/orders`,
     });
+  }
+
+  /**
+   * 7. Check whether a user's email preferences permit marketing/alert emails
+   * @param {Object} user - User document containing preferences
+   * @param {'stockAlerts'|'newsletter'} type - Email preference category
+   */
+  canSendMarketingEmail(user, type) {
+    const emailPrefs = user?.preferences?.email;
+    if (!emailPrefs) return type === 'stockAlerts';
+    if (emailPrefs.unsubscribeAll) return false;
+    return Boolean(emailPrefs[type]);
   }
 }
 

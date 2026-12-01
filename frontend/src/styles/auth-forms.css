@@ -148,7 +148,7 @@
 .input-box-wrapper:focus-within {
   border-color: var(--color-border-focus);
   background: #FFFFFF;
-  box-shadow: 0 0 0 0.125rem rgba(17, 24, 39, 0.08);
+  box-shadow: 0 0 0 0.125rem rgba(11, 27, 51, 0.1);
 }
 
 .input-box-wrapper.has-error {
@@ -311,7 +311,7 @@
 .verification-code-input:focus {
   background: #FFFFFF;
   border-color: var(--color-text-main);
-  box-shadow: 0 0 0 0.125rem rgba(17, 24, 39, 0.08);
+  box-shadow: 0 0 0 0.125rem rgba(11, 27, 51, 0.1);
 }
 
 .verify-email-actions {
@@ -358,8 +358,8 @@
 }
 
 .auth-switch-link {
-  font-weight: 600;
-  color: var(--color-text-main);
+  font-weight: 700;
+  color: #0B1B33;
   text-decoration: underline;
   text-underline-offset: 0.1875rem;
   transition: color var(--transition-fast);

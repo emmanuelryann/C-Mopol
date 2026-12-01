@@ -73,6 +73,23 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+    preferences: {
+      language: {
+        type: String,
+        enum: ['en-GH', 'en-US', 'fr', 'tw'],
+        default: 'en-GH',
+      },
+      notifications: {
+        orderUpdates: { type: Boolean, default: true },
+        priceDrops: { type: Boolean, default: true },
+        flashDeals: { type: Boolean, default: false },
+      },
+      email: {
+        stockAlerts: { type: Boolean, default: true },
+        newsletter: { type: Boolean, default: false },
+        unsubscribeAll: { type: Boolean, default: false },
+      },
+    },
   },
   {
     timestamps: true,

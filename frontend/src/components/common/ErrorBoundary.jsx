@@ -33,7 +33,7 @@ export class ErrorBoundary extends React.Component {
             style={{
               fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)',
               fontWeight: 700,
-              color: '#111827',
+              color: '#0B1B33',
               marginBottom: 'clamp(0.5rem, 1vh, 0.75rem)',
             }}
           >
@@ -41,7 +41,7 @@ export class ErrorBoundary extends React.Component {
           </h2>
           <p
             style={{
-              color: '#6B7280',
+              color: '#64748B',
               fontSize: 'clamp(0.8125rem, 1.2vw, 0.95rem)',
               marginBottom: 'clamp(1.25rem, 2vh, 1.75rem)',
               maxWidth: 'min(90vw, 30rem)',
@@ -55,7 +55,7 @@ export class ErrorBoundary extends React.Component {
             onClick={() => window.location.reload()}
             style={{
               padding: 'clamp(0.5rem, 1vh, 0.75rem) clamp(1.25rem, 2vw, 1.75rem)',
-              backgroundColor: '#12151B',
+              backgroundColor: '#0B1B33',
               color: '#FFFFFF',
               borderRadius: '0.625rem',
               fontWeight: 600,

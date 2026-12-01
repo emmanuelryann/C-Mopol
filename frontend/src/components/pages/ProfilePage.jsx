@@ -3,6 +3,7 @@ import { Link, navigate } from '@reach/router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import authService from '../../services/authService';
+import addressService from '../../services/addressService';
 import { AccountLayout } from '../account/AccountLayout';
 import { InputField } from '../common/InputField';
 import { Button } from '../common/Button';
@@ -14,8 +15,9 @@ export const ProfilePage = () => {
   const { user, setUser, isAuthenticated, logout, openAuthModal } = useAuth();
   const queryClient = useQueryClient();
 
-  // ── 1. Editable Profile Info State (Backend endpoint pending) ─────────
+  // ── 1. Editable Profile Info State (Connected to PATCH /api/v1/auth/profile) ──
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
@@ -33,68 +35,64 @@ export const ProfilePage = () => {
     }
   }, [user]);
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!profileForm.firstName.trim() || !profileForm.lastName.trim()) {
       setProfileNotice({ type: 'error', text: 'First name and last name cannot be empty.' });
       return;
     }
 
-    if (user && setUser) {
-      setUser({
-        ...user,
+    setIsSavingProfile(true);
+    try {
+      const res = await authService.updateProfile({
         firstName: profileForm.firstName.trim(),
         lastName: profileForm.lastName.trim(),
         phone: profileForm.phone.trim(),
       });
-    }
 
-    setIsEditingProfile(false);
-    setProfileNotice({
-      type: 'success',
-      text: 'Profile information updated! (Backend save endpoint will be connected next.)',
-    });
+      if (res?.user && setUser) {
+        setUser(res.user);
+      }
+
+      setIsEditingProfile(false);
+      setProfileNotice({
+        type: 'success',
+        text: res?.message || 'Profile information updated successfully.',
+      });
+    } catch (err) {
+      setProfileNotice({
+        type: 'error',
+        text: err?.message || 'Could not update profile information.',
+      });
+    } finally {
+      setIsSavingProfile(false);
+    }
   };
 
-  // ── 2. Saved Addresses State (Frontend state; backend hookup next) ────
-  const addrStorageKey = `c_mopol_profile_addresses_${user?._id || 'guest'}`;
-  const [addresses, setAddresses] = useState(() => {
-    try {
-      const saved = localStorage.getItem(addrStorageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // Ignore storage error
+  // ── 2. Saved Addresses (Connected to /api/v1/addresses) ──────────────────────
+  const [addresses, setAddresses] = useState([]);
+  const [isAddressesLoading, setIsAddressesLoading] = useState(false);
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
+
+  const loadAddresses = async () => {
+    if (!isAuthenticated) {
+      setAddresses([]);
+      return;
     }
-    return [];
-  });
+    setIsAddressesLoading(true);
+    try {
+      const res = await addressService.getAddresses();
+      setAddresses(res?.data?.addresses || []);
+    } catch {
+      setAddresses([]);
+    } finally {
+      setIsAddressesLoading(false);
+    }
+  };
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(addrStorageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setAddresses(parsed);
-          return;
-        }
-      }
-      setAddresses([]);
-    } catch {
-      setAddresses([]);
-    }
-  }, [addrStorageKey]);
-
-  const persistAddresses = (nextList) => {
-    setAddresses(nextList);
-    try {
-      localStorage.setItem(addrStorageKey, JSON.stringify(nextList));
-    } catch {
-      // Ignore storage error
-    }
-  };
+    loadAddresses();
+  }, [isAuthenticated]);
 
   const [showAddAddress, setShowAddAddress] = useState(false);
   const [addressNotice, setAddressNotice] = useState({ type: '', text: '' });
@@ -119,53 +117,56 @@ export const ProfilePage = () => {
     }
   }, [user]);
 
-  const handleAddAddressSubmit = (e) => {
+  const handleAddAddressSubmit = async (e) => {
     e.preventDefault();
     if (!newAddress.fullName.trim() || !newAddress.phone.trim() || !newAddress.addressLine1.trim() || !newAddress.city.trim()) {
       setAddressNotice({ type: 'error', text: 'Please fill in full name, phone, street/area, and city.' });
       return;
     }
 
-    const shouldBeDefault = addresses.length === 0 || newAddress.isDefault;
-    const entry = {
-      id: `addr-${Date.now()}`,
-      label: newAddress.label,
-      fullName: newAddress.fullName.trim(),
-      phone: newAddress.phone.trim(),
-      addressLine1: newAddress.addressLine1.trim(),
-      city: newAddress.city.trim(),
-      state: newAddress.state.trim() || 'Greater Accra',
-      postalCode: newAddress.postalCode.trim() || '00233',
-      country: 'Ghana',
-      isDefault: shouldBeDefault,
-    };
+    setIsSavingAddress(true);
+    try {
+      await addressService.createAddress({
+        label: newAddress.label,
+        fullName: newAddress.fullName.trim(),
+        phone: newAddress.phone.trim(),
+        addressLine1: newAddress.addressLine1.trim(),
+        city: newAddress.city.trim(),
+        state: newAddress.state.trim() || 'Greater Accra',
+        postalCode: newAddress.postalCode.trim() || '00233',
+        country: 'Ghana',
+        isDefault: addresses.length === 0 || Boolean(newAddress.isDefault),
+      });
 
-    const updated = shouldBeDefault
-      ? [entry, ...addresses.map((a) => ({ ...a, isDefault: false }))]
-      : [...addresses, entry];
-
-    persistAddresses(updated);
-    setNewAddress((prev) => ({ ...prev, addressLine1: '', city: '', isDefault: false }));
-    setShowAddAddress(false);
-    setAddressNotice({ type: 'success', text: 'Address added! (Backend persistence to be connected.)' });
-  };
-
-  const handleSetDefaultAddress = (targetId) => {
-    const updated = addresses.map((a) => ({
-      ...a,
-      isDefault: a.id === targetId,
-    }));
-    persistAddresses(updated);
-    setAddressNotice({ type: 'success', text: 'Default delivery address updated.' });
-  };
-
-  const handleDeleteAddress = (targetId) => {
-    const remaining = addresses.filter((a) => a.id !== targetId);
-    if (remaining.length > 0 && !remaining.some((a) => a.isDefault)) {
-      remaining[0].isDefault = true;
+      await loadAddresses();
+      setNewAddress((prev) => ({ ...prev, addressLine1: '', city: '', isDefault: false }));
+      setShowAddAddress(false);
+      setAddressNotice({ type: 'success', text: 'Delivery address added successfully.' });
+    } catch (err) {
+      setAddressNotice({ type: 'error', text: err?.message || 'Failed to add address.' });
+    } finally {
+      setIsSavingAddress(false);
     }
-    persistAddresses(remaining);
-    setAddressNotice({ type: 'success', text: 'Address removed.' });
+  };
+
+  const handleSetDefaultAddress = async (targetId) => {
+    try {
+      await addressService.updateAddress(targetId, { isDefault: true });
+      await loadAddresses();
+      setAddressNotice({ type: 'success', text: 'Default delivery address updated.' });
+    } catch (err) {
+      setAddressNotice({ type: 'error', text: err?.message || 'Could not update default address.' });
+    }
+  };
+
+  const handleDeleteAddress = async (targetId) => {
+    try {
+      await addressService.deleteAddress(targetId);
+      await loadAddresses();
+      setAddressNotice({ type: 'success', text: 'Delivery address removed.' });
+    } catch (err) {
+      setAddressNotice({ type: 'error', text: err?.message || 'Could not remove address.' });
+    }
   };
 
   // ── 3. Security & Active Sessions (Moved here from SecurityPage) ──────
@@ -260,19 +261,28 @@ export const ProfilePage = () => {
     });
   };
 
-  // ── 4. Delete Account Modal State (Backend to be implemented later) ───
+  // ── 4. Delete Account Modal State (Connected to DELETE /api/v1/auth/account) ──
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteNotice, setDeleteNotice] = useState('');
 
-  const handleConfirmDeleteAccount = (e) => {
+  const handleConfirmDeleteAccount = async (e) => {
     e.preventDefault();
     if (deleteConfirmText.trim().toUpperCase() !== 'DELETE') return;
-    setShowDeleteModal(false);
-    setDeleteConfirmText('');
-    setDeleteNotice(
-      'Account deletion flow triggered on frontend. Backend deletion endpoint will be connected next.',
-    );
+    setIsDeletingAccount(true);
+    try {
+      await authService.deleteAccount();
+      setShowDeleteModal(false);
+      setDeleteConfirmText('');
+      if (setUser) setUser(null);
+      navigate('/', { replace: true });
+    } catch (err) {
+      setShowDeleteModal(false);
+      setDeleteNotice(err?.message || 'Failed to delete account. Please try again.');
+    } finally {
+      setIsDeletingAccount(false);
+    }
   };
 
   return (
@@ -412,8 +422,8 @@ export const ProfilePage = () => {
               >
                 Cancel
               </button>
-              <button type="submit" className="account-btn-primary">
-                Save Changes
+              <button type="submit" className="account-btn-primary" disabled={isSavingProfile}>
+                {isSavingProfile ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
           )}
@@ -585,14 +595,18 @@ export const ProfilePage = () => {
               >
                 Cancel
               </button>
-              <button type="submit" className="account-btn-primary">
-                Save Address
+              <button type="submit" className="account-btn-primary" disabled={isSavingAddress}>
+                {isSavingAddress ? 'Saving...' : 'Save Address'}
               </button>
             </div>
           </form>
         )}
 
-        {addresses.length === 0 ? (
+        {isAddressesLoading ? (
+          <div style={{ textAlign: 'center', padding: '1.5rem 1rem', color: '#64748B', fontSize: '0.875rem' }}>
+            Loading saved addresses...
+          </div>
+        ) : addresses.length === 0 ? (
           <div
             style={{
               textAlign: 'center',
@@ -608,54 +622,57 @@ export const ProfilePage = () => {
           </div>
         ) : (
           <div className="address-cards-grid">
-            {addresses.map((addr) => (
-              <div
-                key={addr.id}
-                className={`address-item-card ${addr.isDefault ? 'is-default' : ''}`}
-              >
-                <div className="address-card-badges">
-                  <span className="address-type-pill">{addr.label}</span>
-                  {addr.isDefault && <span className="address-default-pill">Default</span>}
-                </div>
-                <div className="address-card-name">{addr.fullName}</div>
-                <div className="address-card-lines">
-                  <div>{addr.addressLine1}</div>
-                  <div>
-                    {addr.city}, {addr.state}
+            {addresses.map((addr) => {
+              const addrId = addr._id || addr.id;
+              return (
+                <div
+                  key={addrId}
+                  className={`address-item-card ${addr.isDefault ? 'is-default' : ''}`}
+                >
+                  <div className="address-card-badges">
+                    <span className="address-type-pill">{addr.label}</span>
+                    {addr.isDefault && <span className="address-default-pill">Default</span>}
                   </div>
-                  <div>
-                    {addr.postalCode} • {addr.country}
+                  <div className="address-card-name">{addr.fullName}</div>
+                  <div className="address-card-lines">
+                    <div>{addr.addressLine1}</div>
+                    <div>
+                      {addr.city}, {addr.state}
+                    </div>
+                    <div>
+                      {addr.postalCode} • {addr.country}
+                    </div>
+                    <div style={{ marginTop: '0.25rem', fontWeight: 600, color: '#0B1B33' }}>
+                      {addr.phone}
+                    </div>
                   </div>
-                  <div style={{ marginTop: '0.25rem', fontWeight: 600, color: '#0B1B33' }}>
-                    {addr.phone}
-                  </div>
-                </div>
 
-                <div className="address-card-actions">
-                  {!addr.isDefault ? (
+                  <div className="address-card-actions">
+                    {!addr.isDefault ? (
+                      <button
+                        type="button"
+                        className="address-set-default-btn"
+                        onClick={() => handleSetDefaultAddress(addrId)}
+                      >
+                        Set as Default
+                      </button>
+                    ) : (
+                      <span style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 700 }}>
+                        ✓ Primary Address
+                      </span>
+                    )}
+
                     <button
                       type="button"
-                      className="address-set-default-btn"
-                      onClick={() => handleSetDefaultAddress(addr.id)}
+                      className="address-delete-btn"
+                      onClick={() => handleDeleteAddress(addrId)}
                     >
-                      Set as Default
+                      Remove
                     </button>
-                  ) : (
-                    <span style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 700 }}>
-                      ✓ Primary Address
-                    </span>
-                  )}
-
-                  <button
-                    type="button"
-                    className="address-delete-btn"
-                    onClick={() => handleDeleteAddress(addr.id)}
-                  >
-                    Remove
-                  </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
@@ -912,13 +929,13 @@ export const ProfilePage = () => {
                 <button
                   type="submit"
                   className="account-btn-danger"
-                  disabled={deleteConfirmText.trim().toUpperCase() !== 'DELETE'}
+                  disabled={deleteConfirmText.trim().toUpperCase() !== 'DELETE' || isDeletingAccount}
                   style={{
-                    opacity: deleteConfirmText.trim().toUpperCase() !== 'DELETE' ? 0.5 : 1,
-                    cursor: deleteConfirmText.trim().toUpperCase() !== 'DELETE' ? 'not-allowed' : 'pointer',
+                    opacity: deleteConfirmText.trim().toUpperCase() !== 'DELETE' || isDeletingAccount ? 0.5 : 1,
+                    cursor: deleteConfirmText.trim().toUpperCase() !== 'DELETE' || isDeletingAccount ? 'not-allowed' : 'pointer',
                   }}
                 >
-                  Permanently Delete
+                  {isDeletingAccount ? 'Deleting...' : 'Permanently Delete'}
                 </button>
               </div>
             </form>

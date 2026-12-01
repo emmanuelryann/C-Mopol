@@ -36,6 +36,36 @@ export const authService = {
     });
   },
 
+  // Update logged-in user's profile information (firstName, lastName, phone)
+  updateProfile: async ({ firstName, lastName, phone }) => {
+    return request('/api/v1/auth/profile', {
+      method: 'PATCH',
+      body: { firstName, lastName, phone },
+    });
+  },
+
+  // Permanently delete logged-in user's account
+  deleteAccount: async () => {
+    return request('/api/v1/auth/account', {
+      method: 'DELETE',
+    });
+  },
+
+  // Retrieve user preferences
+  getPreferences: async () => {
+    return request('/api/v1/auth/preferences', {
+      method: 'GET',
+    });
+  },
+
+  // Save user preferences
+  updatePreferences: async (preferencesData) => {
+    return request('/api/v1/auth/preferences', {
+      method: 'PATCH',
+      body: preferencesData,
+    });
+  },
+
   // Send password reset email
   forgotPassword: async (email) => {
     return request('/api/v1/auth/forgot-password', {

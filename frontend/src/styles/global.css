@@ -7,26 +7,26 @@
    ========================================================================== */
 
 :root {
-  --color-primary-dark: #12151B;
-  --color-primary-hover: #222732;
-  --color-brand-orange: #E26D24;
-  --color-brand-orange-hover: #CF5C15;
-  --color-surface-bg: #F4F5F7;
+  --color-primary-dark: #0B1B33;
+  --color-primary-hover: #152E52;
+  --color-brand-orange: #F57C00;
+  --color-brand-orange-hover: #E65100;
+  --color-surface-bg: #F4F6F9;
   --color-card-bg: #FFFFFF;
-  --color-text-main: #111827;
-  --color-text-muted: #6B7280;
-  --color-text-subtle: #9CA3AF;
-  --color-border-subtle: #E5E7EB;
-  --color-border-focus: #111827;
-  --color-input-bg: #FAFAFA;
+  --color-text-main: #0B1B33;
+  --color-text-muted: #64748B;
+  --color-text-subtle: #94A3B8;
+  --color-border-subtle: #E2E8F0;
+  --color-border-focus: #0B1B33;
+  --color-input-bg: #F8FAFC;
   --color-error: #EF4444;
   --color-error-bg: #FEF2F2;
   --color-success: #10B981;
   --color-success-bg: #ECFDF5;
 
-  --shadow-subtle: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.04);
-  --shadow-card: 0 0.5rem 2rem rgba(17, 24, 39, 0.08);
-  --shadow-drawer: -0.5rem 0 2rem rgba(0, 0, 0, 0.12);
+  --shadow-subtle: 0 0.125rem 0.5rem rgba(11, 27, 51, 0.04);
+  --shadow-card: 0 0.5rem 2rem rgba(11, 27, 51, 0.08);
+  --shadow-drawer: -0.5rem 0 2rem rgba(11, 27, 51, 0.12);
 
   --font-family-base: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --transition-fast: 0.15s ease-in-out;

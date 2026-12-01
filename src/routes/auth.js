@@ -5,6 +5,9 @@ import crypto from 'crypto';
 import mongoose from 'mongoose';
 import User from '../models/user.js';
 import Session from '../models/session.js';
+import Cart from '../models/cart.js';
+import Favorite from '../models/favorite.js';
+import Address from '../models/address.js';
 import PendingRegistration, {
   encryptPassword,
   decryptPassword,
@@ -18,11 +21,32 @@ import {
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,
+  updateProfileSchema,
+  updatePreferencesSchema,
 } from '../middlewares/validation.js';
 
 const router = Router();
 const MAX_SESSIONS = 2;
 const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+const normalizePreferences = (prefs = {}) => {
+  const notifications = prefs.notifications || {};
+  const email = prefs.email || {};
+  const unsubscribeAll = Boolean(email.unsubscribeAll);
+  return {
+    language: prefs.language || 'en-GH',
+    notifications: {
+      orderUpdates: notifications.orderUpdates !== undefined ? Boolean(notifications.orderUpdates) : true,
+      priceDrops: notifications.priceDrops !== undefined ? Boolean(notifications.priceDrops) : true,
+      flashDeals: Boolean(notifications.flashDeals),
+    },
+    email: {
+      stockAlerts: unsubscribeAll ? false : (email.stockAlerts !== undefined ? Boolean(email.stockAlerts) : true),
+      newsletter: unsubscribeAll ? false : Boolean(email.newsletter),
+      unsubscribeAll,
+    },
+  };
+};
 
 // ── Token Helpers ───────────────────────────────────────────────
 
@@ -271,6 +295,7 @@ router.post('/login', validate(loginUser), async (req, res, next) => {
         role: user.role,
         phone: user.phone,
         isEmailVerified: Boolean(user.isEmailVerified),
+        preferences: normalizePreferences(user.preferences),
       },
     });
   } catch (err) {
@@ -394,6 +419,7 @@ router.get('/me', authenticate, async (req, res, next) => {
         role: req.user.role,
         phone: req.user.phone,
         isEmailVerified: req.user.isEmailVerified,
+        preferences: normalizePreferences(req.user.preferences),
         lastLogin: req.user.lastLogin,
         createdAt: req.user.createdAt,
       },
@@ -402,6 +428,137 @@ router.get('/me', authenticate, async (req, res, next) => {
     next(err);
   }
 });
+
+// Edit Profile Information (firstName, lastName, phone)
+router.patch(
+  '/profile',
+  authenticate,
+  validate(updateProfileSchema),
+  async (req, res, next) => {
+    try {
+      const { firstName, lastName, phone } = req.body;
+
+      const updatedUser = await User.findByIdAndUpdate(
+        req.user._id,
+        {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          phone: phone ? phone.trim() : null,
+        },
+        { new: true, runValidators: true },
+      );
+
+      if (!updatedUser) {
+        const error = new Error('User not found.');
+        error.statusCode = 404;
+        return next(error);
+      }
+
+      res.status(200).json({
+        success: true,
+        message: 'Profile information updated successfully.',
+        user: {
+          _id: updatedUser._id,
+          firstName: updatedUser.firstName,
+          lastName: updatedUser.lastName,
+          email: updatedUser.email,
+          role: updatedUser.role,
+          phone: updatedUser.phone,
+          isEmailVerified: Boolean(updatedUser.isEmailVerified),
+          preferences: normalizePreferences(updatedUser.preferences),
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// Delete Account (permanently erase user, related user data, revoke sessions & clear cookies)
+router.delete('/account', authenticate, async (req, res, next) => {
+  try {
+    const userId = req.user._id;
+
+    await Promise.all([
+      Session.deleteMany({ user: userId }),
+      Cart.deleteMany({ user: userId }),
+      Favorite.deleteMany({ user: userId }),
+      Address.deleteMany({ user: userId }),
+    ]);
+
+    await User.findByIdAndDelete(userId);
+
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
+
+    res.status(200).json({
+      success: true,
+      message: 'Your account has been permanently deleted.',
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Get User Preferences
+router.get('/preferences', authenticate, async (req, res, next) => {
+  try {
+    res.status(200).json({
+      success: true,
+      message: 'Preferences retrieved.',
+      data: {
+        preferences: normalizePreferences(req.user.preferences),
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Update User Preferences
+router.patch(
+  '/preferences',
+  authenticate,
+  validate(updatePreferencesSchema),
+  async (req, res, next) => {
+    try {
+      const current = normalizePreferences(req.user.preferences);
+      const { language, notifications, email } = req.body;
+
+      const mergedNotifications = {
+        ...current.notifications,
+        ...(notifications || {}),
+      };
+
+      const mergedEmailRaw = {
+        ...current.email,
+        ...(email || {}),
+      };
+
+      const merged = normalizePreferences({
+        language: language || current.language,
+        notifications: mergedNotifications,
+        email: mergedEmailRaw,
+      });
+
+      const updatedUser = await User.findByIdAndUpdate(
+        req.user._id,
+        { $set: { preferences: merged } },
+        { new: true, runValidators: true },
+      );
+
+      res.status(200).json({
+        success: true,
+        message: 'Preferences saved successfully.',
+        data: {
+          preferences: normalizePreferences(updatedUser?.preferences || merged),
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 // ── Email Verification ──────────────────────────────────────────
 

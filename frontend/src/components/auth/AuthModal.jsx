@@ -16,16 +16,34 @@ export const AuthModal = () => {
     unverifiedEmail,
   } = useAuth();
 
-  // Lock background scrolling while modal is open
+  // Lock background scrolling across both html & body while modal is open
   useEffect(() => {
-    if (isAuthModalOpen && typeof document !== 'undefined') {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = prevOverflow;
-      };
-    }
-  }, [isAuthModalOpen]);
+    if (!isAuthModalOpen || typeof document === 'undefined') return;
+
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+    const prevHtmlOverflow = htmlEl.style.overflow;
+    const prevBodyOverflow = bodyEl.style.overflow;
+    const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
+
+    htmlEl.style.overflow = 'hidden';
+    bodyEl.style.overflow = 'hidden';
+    htmlEl.style.overscrollBehavior = 'none';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        closeAuthModal();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      htmlEl.style.overflow = prevHtmlOverflow;
+      bodyEl.style.overflow = prevBodyOverflow;
+      htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isAuthModalOpen, closeAuthModal]);
 
   if (!isAuthModalOpen) return null;
 
@@ -71,9 +89,13 @@ export const AuthModal = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
+      onClick={closeAuthModal}
     >
-      <div className="auth-modal-dialog">
-        {/* Close X Button (ONLY way to dismiss modal manually) */}
+      <div
+        className="auth-modal-dialog"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Close X Button */}
         <button
           type="button"
           className="auth-modal-close-btn"

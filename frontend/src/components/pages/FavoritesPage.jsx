@@ -51,54 +51,51 @@ export const FavoritesPage = () => {
         </div>
 
         {!isAuthenticated ? (
-          <section
-            className="dashboard-summary-card"
-            style={{ textAlign: 'center', padding: 'clamp(2rem, 4vw, 3.5rem)' }}
-          >
-            <div style={{ display: 'inline-flex', marginBottom: '0.75rem' }}>
-              <Icons.Heart size="2.75rem" color="#F57C00" filled={false} />
+          <section className="dashboard-summary-card">
+            <div className="cart-empty-state">
+              <div className="empty-cart-icon-wrap">
+                <Icons.Heart size="2.5rem" color="#F57C00" filled={false} />
+              </div>
+              <h2 className="empty-cart-title">Your Favorites List is Empty</h2>
+              <p className="empty-cart-desc">
+                You can add products to your favorites after signing in to your account.
+              </p>
+              <button
+                type="button"
+                onClick={() => openAuthModal('login')}
+                className="dashboard-action-btn-link"
+                style={{ padding: '0.75rem 2rem', fontSize: '0.9375rem', borderRadius: '0.375rem' }}
+              >
+                Sign In
+              </button>
             </div>
-            <h2 className="summary-card-title" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
-              Your Favorites List is Empty
-            </h2>
-            <p className="summary-card-desc" style={{ maxWidth: '28rem', margin: '0 auto 1.5rem auto' }}>
-              You can add products to your favorites after signing in to your account.
-            </p>
-            <button
-              type="button"
-              onClick={() => openAuthModal('login')}
-              className="dashboard-action-btn-link"
-              style={{ border: 'none', cursor: 'pointer' }}
-            >
-              Sign In
-            </button>
           </section>
         ) : isLoading ? (
-          <section
-            className="dashboard-summary-card"
-            style={{ textAlign: 'center', padding: 'clamp(2rem, 4vw, 3rem)' }}
-          >
-            <p style={{ color: '#64748B', fontSize: '0.9375rem', fontWeight: 600 }}>
-              Loading your saved favorites...
-            </p>
+          <section className="dashboard-summary-card">
+            <div className="cart-empty-state">
+              <p style={{ color: '#64748B', fontSize: '0.9375rem', fontWeight: 600 }}>
+                Loading your saved favorites...
+              </p>
+            </div>
           </section>
         ) : favorites.length === 0 ? (
-          <section
-            className="dashboard-summary-card"
-            style={{ textAlign: 'center', padding: 'clamp(2rem, 4vw, 3.5rem)' }}
-          >
-            <div style={{ display: 'inline-flex', marginBottom: '0.75rem' }}>
-              <Icons.Heart size="2.75rem" color="#94A3B8" filled={false} />
+          <section className="dashboard-summary-card">
+            <div className="cart-empty-state">
+              <div className="empty-cart-icon-wrap">
+                <Icons.Heart size="2.5rem" color="#94A3B8" filled={false} />
+              </div>
+              <h2 className="empty-cart-title">Your Favorites List is Empty</h2>
+              <p className="empty-cart-desc">
+                You haven't added any products to your favorites yet. Tap the heart icon on any item to save it for later.
+              </p>
+              <Link
+                to="/"
+                className="dashboard-action-btn-link"
+                style={{ padding: '0.75rem 2rem', fontSize: '0.9375rem', borderRadius: '0.375rem' }}
+              >
+                Keep Shopping
+              </Link>
             </div>
-            <h2 className="summary-card-title" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
-              Your Favorites List is Empty
-            </h2>
-            <p className="summary-card-desc" style={{ maxWidth: '30rem', margin: '0 auto 1.5rem auto' }}>
-              You haven't added any products to your favorites yet. Tap the heart icon on any item to save it for later.
-            </p>
-            <Link to="/" className="dashboard-action-btn-link">
-              Keep Shopping
-            </Link>
           </section>
         ) : (
           <div className="products-card-grid">

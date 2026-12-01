@@ -249,6 +249,34 @@ const adminUpdatePaymentStatus = Joi.object({
 });
 
 // ─────────────────────────────────────────────────────────────────
+//  PROFILE & PREFERENCES
+// ─────────────────────────────────────────────────────────────────
+
+const updateProfileSchema = Joi.object({
+  firstName: Joi.string().trim().min(1).max(50).required().messages({
+    'string.empty': 'First name is required.',
+  }),
+  lastName: Joi.string().trim().min(1).max(50).required().messages({
+    'string.empty': 'Last name is required.',
+  }),
+  phone: Joi.string().trim().max(25).allow('', null),
+});
+
+const updatePreferencesSchema = Joi.object({
+  language: Joi.string().valid('en-GH', 'en-US', 'fr', 'tw'),
+  notifications: Joi.object({
+    orderUpdates: Joi.boolean(),
+    priceDrops: Joi.boolean(),
+    flashDeals: Joi.boolean(),
+  }),
+  email: Joi.object({
+    stockAlerts: Joi.boolean(),
+    newsletter: Joi.boolean(),
+    unsubscribeAll: Joi.boolean(),
+  }),
+}).min(1);
+
+// ─────────────────────────────────────────────────────────────────
 //  EXPORTS
 // ─────────────────────────────────────────────────────────────────
 
@@ -260,6 +288,8 @@ export {
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,
+  updateProfileSchema,
+  updatePreferencesSchema,
   createCategory,
   updateCategory,
   createProduct,

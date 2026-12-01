@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import authService from '../../services/authService';
 import { AccountLayout } from '../account/AccountLayout';
 import { AlertNotice } from '../common/AlertNotice';
 import { Icons } from '../home/HomeSVGs';
@@ -20,6 +22,10 @@ const DEFAULT_PREFERENCES = {
 };
 
 export const PreferencesPage = () => {
+  const { user, setUser, isAuthenticated } = useAuth();
+  const [isLoadingPrefs, setIsLoadingPrefs] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
   const [prefs, setPrefs] = useState(() => {
     try {
       const saved = localStorage.getItem(PREFERENCES_STORAGE_KEY);
@@ -39,6 +45,44 @@ export const PreferencesPage = () => {
   });
 
   const [saveNotice, setSaveNotice] = useState({ type: '', text: '' });
+
+  // Load saved preferences from MongoDB when logged in
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    let isMounted = true;
+    setIsLoadingPrefs(true);
+    authService
+      .getPreferences()
+      .then((res) => {
+        if (!isMounted) return;
+        const serverPrefs = res?.data?.preferences;
+        if (serverPrefs) {
+          const normalized = {
+            ...DEFAULT_PREFERENCES,
+            ...serverPrefs,
+            notifications: { ...DEFAULT_PREFERENCES.notifications, ...(serverPrefs.notifications || {}) },
+            email: { ...DEFAULT_PREFERENCES.email, ...(serverPrefs.email || {}) },
+          };
+          setPrefs(normalized);
+          try {
+            localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(normalized));
+          } catch {
+            // Ignore storage error
+          }
+        }
+      })
+      .catch(() => {
+        // Fallback silently to cached preferences
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingPrefs(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isAuthenticated]);
 
   const handleNotificationToggle = (key) => {
     setPrefs((prev) => ({
@@ -79,17 +123,44 @@ export const PreferencesPage = () => {
     });
   };
 
-  const handleSavePreferences = (e) => {
+  const handleSavePreferences = async (e) => {
     e.preventDefault();
+    setSaveNotice({ type: '', text: '' });
+
     try {
       localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(prefs));
     } catch {
       // Ignore storage error
     }
-    setSaveNotice({
-      type: 'success',
-      text: 'Your preferences have been saved! (Backend persistence will be connected next.)',
-    });
+
+    if (!isAuthenticated) {
+      setSaveNotice({
+        type: 'error',
+        text: 'Please sign in to save your preferences to your account.',
+      });
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const res = await authService.updatePreferences(prefs);
+      const updatedPrefs = res?.data?.preferences || prefs;
+      setPrefs(updatedPrefs);
+      if (user && setUser) {
+        setUser({ ...user, preferences: updatedPrefs });
+      }
+      setSaveNotice({
+        type: 'success',
+        text: res?.message || 'Your preferences have been saved.',
+      });
+    } catch (err) {
+      setSaveNotice({
+        type: 'error',
+        text: err?.message || 'Failed to save preferences. Please try again.',
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -301,10 +372,12 @@ export const PreferencesPage = () => {
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}
         >
           <span style={{ fontSize: '0.8125rem', color: '#64748B' }}>
-            Remember to save your preferences after making changes.
+            {isLoadingPrefs
+              ? 'Loading your saved preferences...'
+              : 'Remember to save your preferences after making changes.'}
           </span>
-          <button type="submit" className="account-btn-primary">
-            Save Preferences
+          <button type="submit" className="account-btn-primary" disabled={isSaving || isLoadingPrefs}>
+            {isSaving ? 'Saving...' : 'Save Preferences'}
           </button>
         </div>
       </form>
