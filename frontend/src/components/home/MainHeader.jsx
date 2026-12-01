@@ -131,7 +131,12 @@ export const MainHeader = ({
       await logout();
       setIsAccountOpen(false);
       const path = typeof window !== 'undefined' ? window.location.pathname : '';
-      if (path.startsWith('/profile') || path.startsWith('/security') || path.startsWith('/settings')) {
+      if (
+        path.startsWith('/profile') ||
+        path.startsWith('/orders') ||
+        path.startsWith('/preferences') ||
+        path.startsWith('/security')
+      ) {
         navigate('/login');
       }
     } finally {
@@ -273,25 +278,23 @@ export const MainHeader = ({
                     </Link>
 
                     <Link
-                      to="/favorites"
+                      to="/orders"
                       className="account-dropdown-item"
                       role="menuitem"
                       onClick={() => setIsAccountOpen(false)}
                     >
-                      <Icons.Heart size="1rem" color="#475569" filled={false} />
-                      <span>
-                        Favorites{favoritesCount > 0 ? ` (${favoritesCount})` : ''}
-                      </span>
+                      <Icons.Package size="1rem" color="#475569" />
+                      <span>My Orders</span>
                     </Link>
 
                     <Link
-                      to="/settings"
+                      to="/preferences"
                       className="account-dropdown-item"
                       role="menuitem"
                       onClick={() => setIsAccountOpen(false)}
                     >
                       <Icons.Settings size="1rem" color="#475569" />
-                      <span>Settings</span>
+                      <span>Preferences</span>
                     </Link>
                   </div>
 
@@ -324,6 +327,21 @@ export const MainHeader = ({
                 <span className="header-action-label">Sign In</span>
               </Link>
             )}
+
+            {/* Standalone Favorites Icon between Account & Cart */}
+            <Link
+              to="/favorites"
+              className="header-action-btn favorites-action-btn"
+              aria-label={`Favorites${user && favoritesCount > 0 ? ` with ${favoritesCount} saved items` : ''}`}
+            >
+              <div className="header-action-icon-wrap cart-icon-wrap">
+                <Icons.Heart size="1.375rem" color="#0B1B33" filled={false} />
+                {user && favoritesCount > 0 && (
+                  <span className="cart-badge-count">{favoritesCount}</span>
+                )}
+              </div>
+              <span className="header-action-label">Favorites</span>
+            </Link>
 
             {/* Cart Icon with badge counter */}
             <Link to="/cart" className="header-action-btn cart-action-btn" aria-label={`Shopping Cart with ${effectiveCartCount} items`}>

@@ -19,7 +19,12 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
     try {
       await logout();
       const path = typeof window !== 'undefined' ? window.location.pathname : '';
-      if (path.startsWith('/profile') || path.startsWith('/security') || path.startsWith('/settings')) {
+      if (
+        path.startsWith('/profile') ||
+        path.startsWith('/orders') ||
+        path.startsWith('/preferences') ||
+        path.startsWith('/security')
+      ) {
         navigate('/login');
       }
     } finally {
@@ -63,22 +68,22 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
                 <span>{accountLabel}</span>
               </Link>
               {user ? (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.625rem', gap: '0.75rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.625rem', gap: '0.75rem', flexWrap: 'wrap' }}>
                   <Link
-                    to="/favorites"
+                    to="/orders"
                     className="mobile-drawer-login-link"
                     style={{ margin: 0 }}
                     onClick={onClose}
                   >
-                    Favorites
+                    My Orders
                   </Link>
                   <Link
-                    to="/settings"
+                    to="/preferences"
                     className="mobile-drawer-login-link"
                     style={{ margin: 0 }}
                     onClick={onClose}
                   >
-                    Settings
+                    Preferences
                   </Link>
                   <button
                     type="button"

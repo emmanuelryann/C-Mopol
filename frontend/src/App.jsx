@@ -17,10 +17,10 @@ import { VerifyEmailPage } from './components/pages/VerifyEmailPage';
 import { ProfileVerifyEmailPage } from './components/pages/ProfileVerifyEmailPage';
 import { ForgotPasswordPage } from './components/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './components/pages/ResetPasswordPage';
-import { SecurityPage } from './components/pages/SecurityPage';
 import { ProfilePage } from './components/pages/ProfilePage';
+import { OrdersPage } from './components/pages/OrdersPage';
+import { PreferencesPage } from './components/pages/PreferencesPage';
 import { FavoritesPage } from './components/pages/FavoritesPage';
-import { SettingsPage } from './components/pages/SettingsPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 
 // Import CSS Styles from separate styles directory
@@ -30,6 +30,7 @@ import './styles/auth-forms.css';
 import './styles/auth-hero.css';
 import './styles/dashboard.css';
 import './styles/security.css';
+import './styles/account.css';
 import './styles/home.css';
 import './styles/category.css';
 import './styles/product.css';
@@ -75,11 +76,10 @@ export const App = () => {
                     <ForgotPasswordPage path="/forgot-password" />
                     <ResetPasswordPage path="/reset-password" />
                     <ResetPasswordPage path="/reset-password/:token" />
-                    <SecurityPage path="/security" />
-                    <SecurityPage path="/sessions" />
                     <ProfilePage path="/profile" />
+                    <OrdersPage path="/orders" />
+                    <PreferencesPage path="/preferences" />
                     <FavoritesPage path="/favorites" />
-                    <SettingsPage path="/settings" />
                     <NotFoundPage default />
                   </Router>
                 </div>

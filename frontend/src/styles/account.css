@@ -1,0 +1,735 @@
+/* ==========================================================================
+   ACCOUNT AREA LAYOUT & PAGES (PROFILE, MY ORDERS, PREFERENCES)
+   - Strictly ZERO px units across all rules.
+   ========================================================================== */
+
+.account-shell-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #F4F6F9;
+}
+
+.account-shell-main {
+  flex: 1 1 auto;
+  width: min(94%, 78rem);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0;
+}
+
+.account-shell-grid {
+  display: grid;
+  grid-template-columns: minmax(15rem, 17.5rem) 1fr;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  align-items: start;
+}
+
+/* --------------------------------------------------------------------------
+   Left Navigation Sidebar
+   -------------------------------------------------------------------------- */
+.account-sidebar-card {
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.125rem 0.5rem rgba(11, 27, 51, 0.04);
+  overflow: hidden;
+  position: sticky;
+  top: 7.5rem;
+}
+
+.account-sidebar-user {
+  padding: 1.25rem;
+  background: linear-gradient(135deg, #0B1B33 0%, #152E52 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.account-user-avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background-color: #F57C00;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.03rem;
+}
+
+.account-user-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.account-user-fullname {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-user-email {
+  font-size: 0.75rem;
+  color: #CBD5E1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-sidebar-nav {
+  padding: 0.625rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.account-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #334155;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  border-left: 0.1875rem solid transparent;
+}
+
+.account-sidebar-link:hover {
+  background-color: #F8FAFC;
+  color: #0B1B33;
+}
+
+.account-sidebar-link.is-active {
+  background-color: #FFF7ED;
+  color: #E65100;
+  font-weight: 700;
+  border-left-color: #F57C00;
+}
+
+.account-sidebar-footer {
+  padding: 0.75rem 1rem;
+  border-top: 0.0625rem solid #F1F5F9;
+}
+
+.account-back-shop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #64748B;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.account-back-shop-link:hover {
+  color: #F57C00;
+}
+
+/* --------------------------------------------------------------------------
+   Right Content Column & Cards
+   -------------------------------------------------------------------------- */
+.account-content-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.account-page-header {
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.75rem;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  box-shadow: 0 0.125rem 0.5rem rgba(11, 27, 51, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.account-header-kicker {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08rem;
+  text-transform: uppercase;
+  color: #F57C00;
+  margin-bottom: 0.25rem;
+}
+
+.account-header-title {
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  font-weight: 800;
+  color: #0B1B33;
+  margin: 0;
+}
+
+.account-header-subtitle {
+  font-size: 0.875rem;
+  color: #64748B;
+  margin: 0.25rem 0 0 0;
+}
+
+.account-section-card {
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.75rem;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  box-shadow: 0 0.125rem 0.5rem rgba(11, 27, 51, 0.04);
+}
+
+.account-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 0.0625rem solid #F1F5F9;
+  flex-wrap: wrap;
+}
+
+.account-card-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.account-card-icon-badge {
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 0.5rem;
+  background-color: #FFF7ED;
+  color: #F57C00;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.account-card-title {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: #0B1B33;
+  margin: 0;
+}
+
+.account-card-desc {
+  font-size: 0.8125rem;
+  color: #64748B;
+  margin: 0.1875rem 0 0 0;
+}
+
+/* Forms & Inputs inside Account Pages */
+.account-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.account-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.account-form-field.full-span {
+  grid-column: 1 / -1;
+}
+
+.account-field-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.account-text-input,
+.account-select-input {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 0.0625rem solid #CBD5E1;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: #0B1B33;
+  background-color: #FFFFFF;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.account-text-input:focus,
+.account-select-input:focus {
+  border-color: #F57C00;
+  box-shadow: 0 0 0 0.125rem rgba(245, 124, 0, 0.15);
+}
+
+.account-text-input:disabled {
+  background-color: #F8FAFC;
+  color: #64748B;
+  cursor: not-allowed;
+}
+
+.account-btn-primary {
+  background-color: #F57C00;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.6875rem 1.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.account-btn-primary:hover {
+  background-color: #E65100;
+}
+
+.account-btn-secondary {
+  background-color: #FFFFFF;
+  color: #0B1B33;
+  border: 0.0625rem solid #CBD5E1;
+  border-radius: 0.5rem;
+  padding: 0.5625rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.account-btn-secondary:hover {
+  border-color: #0B1B33;
+  background-color: #F8FAFC;
+}
+
+.account-btn-danger {
+  background-color: #DC2626;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.6875rem 1.375rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background-color 0.15s ease;
+}
+
+.account-btn-danger:hover {
+  background-color: #B91C1C;
+}
+
+/* Address Cards Grid */
+.address-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.address-item-card {
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.625rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background-color: #FFFFFF;
+  transition: border-color 0.15s ease;
+}
+
+.address-item-card.is-default {
+  border-color: #F57C00;
+  background-color: #FFFBF5;
+}
+
+.address-card-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.address-type-pill {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 0.25rem;
+  background-color: #F1F5F9;
+  color: #334155;
+}
+
+.address-default-pill {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 0.25rem;
+  background-color: #FFF7ED;
+  color: #EA580C;
+  border: 0.0625rem solid #FED7AA;
+}
+
+.address-card-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #0B1B33;
+}
+
+.address-card-lines {
+  font-size: 0.8125rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.address-card-actions {
+  margin-top: auto;
+  padding-top: 0.625rem;
+  border-top: 0.0625rem solid #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.address-set-default-btn {
+  background: transparent;
+  border: none;
+  color: #F57C00;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.address-set-default-btn:hover {
+  text-decoration: underline;
+}
+
+.address-delete-btn {
+  background: transparent;
+  border: none;
+  color: #DC2626;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Security Split Grid inside Profile */
+.profile-security-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1.5rem;
+}
+
+/* Danger Zone Card */
+.account-danger-card {
+  background-color: #FEF2F2;
+  border: 0.0625rem solid #FECACA;
+  border-radius: 0.75rem;
+  padding: clamp(1.25rem, 2.5vw, 1.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.danger-zone-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #991B1B;
+  margin: 0 0 0.25rem 0;
+}
+
+.danger-zone-desc {
+  font-size: 0.8125rem;
+  color: #7F1D1D;
+  margin: 0;
+  max-width: 38rem;
+}
+
+/* --------------------------------------------------------------------------
+   Preferences Page Checkboxes
+   -------------------------------------------------------------------------- */
+.pref-checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.pref-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pref-checkbox-row:hover {
+  border-color: #CBD5E1;
+  background-color: #F8FAFC;
+}
+
+.pref-checkbox-row.is-checked {
+  border-color: #FDBA74;
+  background-color: #FFFBF5;
+}
+
+.pref-checkbox-row.is-unsubscribe {
+  border-color: #FECACA;
+  background-color: #FEF2F2;
+}
+
+.pref-checkbox-input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: #F57C00;
+  margin-top: 0.125rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.pref-checkbox-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+}
+
+.pref-checkbox-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0B1B33;
+}
+
+.pref-checkbox-desc {
+  font-size: 0.8125rem;
+  color: #64748B;
+  line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   Orders Page Styles
+   -------------------------------------------------------------------------- */
+.orders-filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.order-filter-tab {
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #CBD5E1;
+  border-radius: 2rem;
+  padding: 0.4375rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.order-filter-tab:hover {
+  border-color: #0B1B33;
+  color: #0B1B33;
+}
+
+.order-filter-tab.active {
+  background-color: #0B1B33;
+  border-color: #0B1B33;
+  color: #FFFFFF;
+}
+
+.orders-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.order-history-card {
+  background-color: #FFFFFF;
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.order-card-topbar {
+  background-color: #F8FAFC;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 0.0625rem solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.order-meta-group {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.order-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.order-meta-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748B;
+}
+
+.order-meta-value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0B1B33;
+}
+
+.order-status-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  padding: 0.25rem 0.75rem;
+  border-radius: 2rem;
+  background-color: #F1F5F9;
+  color: #334155;
+}
+
+.order-status-pill.status-delivered {
+  background-color: #ECFDF5;
+  color: #047857;
+}
+
+.order-status-pill.status-processing,
+.order-status-pill.status-shipped {
+  background-color: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.order-status-pill.status-pending {
+  background-color: #FFF7ED;
+  color: #C2410C;
+}
+
+.order-status-pill.status-cancelled,
+.order-status-pill.status-failed {
+  background-color: #FEF2F2;
+  color: #B91C1C;
+}
+
+.order-card-items {
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.order-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.order-item-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.order-item-thumb {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  border-radius: 0.375rem;
+  border: 0.0625rem solid #E2E8F0;
+  background-color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.order-item-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0B1B33;
+}
+
+.order-item-qty {
+  font-size: 0.75rem;
+  color: #64748B;
+}
+
+.order-item-price {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #0B1B33;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Media Queries
+   -------------------------------------------------------------------------- */
+@media (max-width: 56rem) {
+  .account-shell-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-sidebar-card {
+    position: static;
+  }
+
+  .account-sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 0.5rem;
+  }
+
+  .account-sidebar-link {
+    border-left: none;
+    border-bottom: 0.1875rem solid transparent;
+    padding: 0.5rem 0.875rem;
+  }
+
+  .account-sidebar-link.is-active {
+    border-left-color: transparent;
+    border-bottom-color: #F57C00;
+  }
+
+  .account-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

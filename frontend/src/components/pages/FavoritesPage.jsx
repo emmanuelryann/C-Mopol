@@ -56,16 +56,16 @@ export const FavoritesPage = () => {
             style={{ textAlign: 'center', padding: 'clamp(2rem, 4vw, 3.5rem)' }}
           >
             <div style={{ display: 'inline-flex', marginBottom: '0.75rem' }}>
-              <Icons.Heart size="2.5rem" color="#F57C00" filled={false} />
+              <Icons.Heart size="2.75rem" color="#F57C00" filled={false} />
             </div>
             <h2 className="summary-card-title" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
-              Sign In to View Your Favorites
+              Your Favorites List is Empty
             </h2>
             <p className="summary-card-desc" style={{ maxWidth: '28rem', margin: '0 auto 1.5rem auto' }}>
-              Your favorite items are saved to your account so you can access them on any device.
+              You can add products to your favorites after signing in to your account.
             </p>
             <Link to="/login" className="dashboard-action-btn-link">
-              Sign In Now
+              Sign In
             </Link>
           </section>
         ) : isLoading ? (
@@ -86,13 +86,13 @@ export const FavoritesPage = () => {
               <Icons.Heart size="2.75rem" color="#94A3B8" filled={false} />
             </div>
             <h2 className="summary-card-title" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
-              No Favorites Added Yet
+              Your Favorites List is Empty
             </h2>
             <p className="summary-card-desc" style={{ maxWidth: '30rem', margin: '0 auto 1.5rem auto' }}>
-              You haven't added any products to your favorites yet. Click the heart icon on any product to save it here.
+              You haven't added any products to your favorites yet. Tap the heart icon on any item to save it for later.
             </p>
             <Link to="/" className="dashboard-action-btn-link">
-              Browse Products
+              Keep Shopping
             </Link>
           </section>
         ) : (
