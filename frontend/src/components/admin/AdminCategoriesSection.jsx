@@ -68,7 +68,7 @@ export const AdminCategoriesSection = () => {
     e.preventDefault();
     setFormError('');
     if (!form.name.trim() || !form.slug.trim()) {
-      setFormError('Category name and slug are required.');
+      setFormError('Category name and web URL name are required.');
       return;
     }
 
@@ -167,7 +167,7 @@ export const AdminCategoriesSection = () => {
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Slug</th>
+                <th>Web Link</th>
                 <th>Parent</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -261,7 +261,7 @@ export const AdminCategoriesSection = () => {
                 </div>
 
                 <div className="account-form-field">
-                  <label className="account-field-label">Slug *</label>
+                  <label className="account-field-label">Web URL Name *</label>
                   <input
                     type="text"
                     className="account-text-input"

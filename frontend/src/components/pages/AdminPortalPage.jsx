@@ -7,6 +7,7 @@ import { InputField } from '../common/InputField';
 import { Button } from '../common/Button';
 import { AlertNotice } from '../common/AlertNotice';
 import { Icons } from '../home/HomeSVGs';
+import { ConfirmLogoutModal } from '../common/ConfirmLogoutModal';
 import { AdminOverviewSection } from '../admin/AdminOverviewSection';
 import { AdminProductsSection } from '../admin/AdminProductsSection';
 import { AdminCategoriesSection } from '../admin/AdminCategoriesSection';
@@ -29,6 +30,8 @@ export const AdminPortalPage = () => {
   const { user, isAuthenticated, isLoading, login, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Admin gate login state
   const [adminCreds, setAdminCreds] = useState({ email: '', password: '' });
@@ -68,8 +71,14 @@ export const AdminPortalPage = () => {
     }
   };
 
-  const handleAdminLogout = async () => {
-    await logout();
+  const handleConfirmAdminLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setIsLoggingOut(false);
+      setIsLogoutModalOpen(false);
+    }
   };
 
   // 1. Auth loading check
@@ -270,7 +279,7 @@ export const AdminPortalPage = () => {
             <button
               type="button"
               className="admin-logout-btn"
-              onClick={handleAdminLogout}
+              onClick={() => setIsLogoutModalOpen(true)}
             >
               <Icons.LogOut size="0.9375rem" color="#DC2626" />
               <span>Sign Out</span>
@@ -288,6 +297,13 @@ export const AdminPortalPage = () => {
           {activeTab === 'users' && <AdminUsersSection currentAdminId={user._id} />}
         </main>
       </div>
+
+      <ConfirmLogoutModal
+        isOpen={isLogoutModalOpen}
+        onClose={() => setIsLogoutModalOpen(false)}
+        onConfirm={handleConfirmAdminLogout}
+        isLoading={isLoggingOut}
+      />
     </div>
   );
 };

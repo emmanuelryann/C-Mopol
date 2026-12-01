@@ -167,7 +167,7 @@ export const ProductDetailsPage = ({ productId = 'oraimo-freepods-4' }) => {
             >
               <h2 style={{ color: '#0B1B33', marginBottom: '0.75rem' }}>Product Not Found</h2>
               <p style={{ color: '#64748B', marginBottom: '1.5rem' }}>
-                {error || 'The requested product is not available in the database.'}
+                {error || 'The requested product is currently unavailable.'}
               </p>
               <Link
                 to="/"

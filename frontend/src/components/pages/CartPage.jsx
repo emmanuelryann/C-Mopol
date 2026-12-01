@@ -120,7 +120,7 @@ export const CartPage = () => {
     setCheckoutNotice('Proceeding to checkout...');
     setTimeout(() => {
       // If user is authenticated, simulate checkout navigation or notification
-      setCheckoutNotice('Order placed successfully! Connecting to Paystack payment gateway...');
+      setCheckoutNotice('Order placed successfully! Redirecting to secure Paystack checkout...');
     }, 800);
   };
 

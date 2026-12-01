@@ -91,7 +91,7 @@ export const BestSellersGrid = ({ onAddToCart }) => {
             No products in "Best Sellers" yet
           </p>
           <p style={{ fontSize: '0.8125rem', maxWidth: '28rem', margin: '0 auto' }}>
-            Products added to the "Best Sellers" category in your database will automatically be showcased here.
+            Best-selling items added to your store catalog will automatically be showcased here.
           </p>
         </div>
       ) : (

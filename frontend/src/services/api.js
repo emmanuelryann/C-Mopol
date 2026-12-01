@@ -2,7 +2,7 @@
  * API Client with automatic credentials (cookies) and token refresh.
  */
 
-const BASE_URL = import.meta.env.VITE_API_URL || '';
+const BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 class ApiError extends Error {
   constructor(message, status = 500, data = null) {
@@ -50,7 +50,7 @@ export async function request(endpoint, options = {}) {
     response = await fetch(url, config);
   } catch (networkError) {
     throw new ApiError(
-      'Server error',
+      'Unable to connect right now. Please check your internet connection and try again.',
       0
     );
   }
@@ -105,7 +105,7 @@ export async function request(endpoint, options = {}) {
     const errorMessage =
       (data && typeof data === 'object' && (data.message || data.error)) ||
       (typeof data === 'string' && data) ||
-      `Request failed with status ${response.status}`;
+      'Something went wrong. Please try again.';
     throw new ApiError(errorMessage, response.status, data);
   }
 

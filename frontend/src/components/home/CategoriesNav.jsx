@@ -81,11 +81,11 @@ export const CategoriesNav = ({ activeCategory = '' }) => {
         {/* Center: Main Category Horizontal Links (More option removed) */}
         <div className="categories-nav-links">
           <Link
-            to="/"
-            className={`categories-nav-link ${isActive('') || isActive('home') ? 'active' : ''}`}
-            aria-current={isActive('') || isActive('home') ? 'page' : undefined}
+            to="/category/all"
+            className={`categories-nav-link ${isActive('all') ? 'active' : ''}`}
+            aria-current={isActive('all') ? 'page' : undefined}
           >
-            Home
+            All
           </Link>
           <Link
             to="/category/audio"

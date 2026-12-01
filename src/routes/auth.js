@@ -13,6 +13,12 @@ import PendingRegistration, {
   decryptPassword,
 } from '../models/pendingRegistration.js';
 import { authenticate } from '../middlewares/auth.js';
+import {
+  authLoginLimiter,
+  authEmailActionLimiter,
+  authVerifyOtpLimiter,
+  authResetPasswordLimiter,
+} from '../middlewares/rateLimiters.js';
 import emailService from '../services/emailService.js';
 import {
   validate,
@@ -78,22 +84,39 @@ const generateRefreshToken = (userId) => {
   });
 };
 
-const setCookies = (res, accessToken, refreshToken) => {
+const getBaseCookieOptions = () => {
   const isProduction = process.env.NODE_ENV === 'production';
+  const requestedSameSite = (process.env.COOKIE_SAME_SITE || 'strict').toLowerCase();
+  const sameSite = ['strict', 'lax', 'none'].includes(requestedSameSite)
+    ? requestedSameSite
+    : 'strict';
+
+  return {
+    httpOnly: true,
+    secure: isProduction || sameSite === 'none',
+    sameSite,
+    path: '/',
+  };
+};
+
+const setCookies = (res, accessToken, refreshToken) => {
+  const baseOptions = getBaseCookieOptions();
 
   res.cookie('accessToken', accessToken, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: 'strict',
+    ...baseOptions,
     maxAge: 15 * 60 * 1000, // 15 minutes
   });
 
   res.cookie('refreshToken', refreshToken, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: 'strict',
+    ...baseOptions,
     maxAge: SESSION_DURATION_MS, // 7 days
   });
+};
+
+const clearAuthCookies = (res) => {
+  const baseOptions = getBaseCookieOptions();
+  res.clearCookie('accessToken', baseOptions);
+  res.clearCookie('refreshToken', baseOptions);
 };
 
 // ── Session Helpers ─────────────────────────────────────────────
@@ -170,7 +193,7 @@ const createOrUpdateSession = async (userId, refreshTokenHash, req) => {
 // ── Routes ──────────────────────────────────────────────────────
 
 // Register
-router.post('/register', validate(createUser), async (req, res, next) => {
+router.post('/register', authEmailActionLimiter, validate(createUser), async (req, res, next) => {
   try {
     const { firstName, lastName, email, password, phone } = req.body;
     const normalizedEmail = email.trim().toLowerCase();
@@ -235,7 +258,7 @@ router.post('/register', validate(createUser), async (req, res, next) => {
 });
 
 // Login
-router.post('/login', validate(loginUser), async (req, res, next) => {
+router.post('/login', authLoginLimiter, validate(loginUser), async (req, res, next) => {
   try {
     const { email, password } = req.body;
     const normalizedEmail = email.trim().toLowerCase();
@@ -320,8 +343,7 @@ router.post('/logout', authenticate, async (req, res, next) => {
       }
     }
 
-    res.clearCookie('accessToken');
-    res.clearCookie('refreshToken');
+    clearAuthCookies(res);
 
     res.status(200).json({
       success: true,
@@ -488,8 +510,7 @@ router.delete('/account', authenticate, async (req, res, next) => {
 
     await User.findByIdAndDelete(userId);
 
-    res.clearCookie('accessToken');
-    res.clearCookie('refreshToken');
+    clearAuthCookies(res);
 
     res.status(200).json({
       success: true,
@@ -563,7 +584,7 @@ router.patch(
 // ── Email Verification ──────────────────────────────────────────
 
 // Verify Email (Code or Token)
-router.post('/verify-email', async (req, res, next) => {
+router.post('/verify-email', authVerifyOtpLimiter, async (req, res, next) => {
   try {
     const { code, email, token } = req.body;
 
@@ -758,7 +779,7 @@ router.get('/verify-email/:token', async (req, res, next) => {
 const RESEND_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes (120 seconds)
 
 // Resend verification code
-router.post('/resend-verification', async (req, res, next) => {
+router.post('/resend-verification', authEmailActionLimiter, async (req, res, next) => {
   try {
     const email = req.body?.email || req.user?.email;
 
@@ -996,6 +1017,7 @@ router.post(
 // Forgot Password
 router.post(
   '/forgot-password',
+  authEmailActionLimiter,
   validate(forgotPasswordSchema),
   async (req, res, next) => {
     try {
@@ -1058,6 +1080,7 @@ router.post(
 // Reset Password
 router.post(
   '/reset-password/:token',
+  authResetPasswordLimiter,
   validate(resetPasswordSchema),
   async (req, res, next) => {
     try {

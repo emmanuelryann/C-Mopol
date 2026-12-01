@@ -6,7 +6,10 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import connectDB from './config/db.js';
+import validateEnvironment from './config/envValidator.js';
 import { notFound, errorHandler } from './middlewares/errorHandler.js';
+import { sanitizeRequest } from './middlewares/sanitize.js';
+import { apiGlobalLimiter } from './middlewares/rateLimiters.js';
 import authRoutes from './routes/auth.js';
 import categoryRoutes from './routes/category.js';
 import productRoutes from './routes/product.js';
@@ -25,7 +28,12 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
-const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000')
+  .split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+app.disable('x-powered-by');
 
 // Trust reverse proxy (enables proper client IP resolution for rate limiters behind Nginx/Render/Heroku)
 app.set('trust proxy', 1);
@@ -33,10 +41,20 @@ app.set('trust proxy', 1);
 // Security headers
 app.use(helmet());
 
-// CORS configuration
+// CORS configuration (supports comma-separated allowlist for root + www subdomains)
 app.use(
   cors({
-    origin: CORS_ORIGIN,
+    origin: (origin, callback) => {
+      // Allow server-to-server requests (Paystack webhooks, health checks, CLI) without an Origin header
+      if (!origin) return callback(null, true);
+      const normalizedOrigin = origin.trim().replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+      const err = new Error('Origin not allowed by CORS policy.');
+      err.statusCode = 403;
+      return callback(err);
+    },
     credentials: true,
   }),
 );
@@ -52,6 +70,10 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 app.use(cookieParser());
+app.use(sanitizeRequest);
+
+// Global API rate limiter (protects against scraping and burst abuse)
+app.use('/api', apiGlobalLimiter);
 
 // Logging (development only)
 if (NODE_ENV === 'development') {
@@ -84,6 +106,9 @@ app.use(errorHandler);
 
 // Start server
 const startServer = async () => {
+  // Fail fast if production environment secrets or URLs are invalid/missing
+  validateEnvironment();
+
   // Validate payment gateway configuration early (fails fast if mock in production)
   const isMock = paymentService.isMockMode();
   if (isMock) {

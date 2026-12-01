@@ -126,7 +126,7 @@ export const AdminProductsSection = () => {
         images: [...prev.images, ...uploadedUrls].slice(0, 6),
       }));
     } catch (err) {
-      setFormError(err?.message || 'Image upload failed. Check Cloudinary credentials.');
+      setFormError(err?.message || 'Photo upload failed. Please check the file format and try again.');
     } finally {
       setIsUploadingImages(false);
       e.target.value = '';
@@ -152,7 +152,7 @@ export const AdminProductsSection = () => {
     setFormError('');
 
     if (!form.name.trim() || !form.slug.trim() || !form.description.trim() || !form.category) {
-      setFormError('Name, slug, description, and category are required.');
+      setFormError('Product name, web URL name, description, and category are required.');
       return;
     }
 
@@ -434,7 +434,7 @@ export const AdminProductsSection = () => {
                 </div>
 
                 <div className="account-form-field">
-                  <label className="account-field-label">URL Slug *</label>
+                  <label className="account-field-label">Web URL Name *</label>
                   <input
                     type="text"
                     className="account-text-input"
@@ -536,7 +536,7 @@ export const AdminProductsSection = () => {
 
                 <div className="account-form-field admin-form-full">
                   <label className="account-field-label">
-                    Product Images (Upload up to 6 via Cloudinary)
+                    Product Images (Upload up to 6 photos)
                   </label>
                   <input
                     type="file"
@@ -548,7 +548,7 @@ export const AdminProductsSection = () => {
                   />
                   {isUploadingImages && (
                     <span style={{ fontSize: '0.75rem', color: '#F57C00', fontWeight: 700 }}>
-                      Uploading images to Cloudinary...
+                      Uploading product photos...
                     </span>
                   )}
 
