@@ -398,7 +398,7 @@ export const ProfilePage = () => {
                 id="prof-phone"
                 type="tel"
                 className="account-text-input"
-                placeholder="e.g. +233 50 123 4567"
+                placeholder="e.g. +233 598 225 284"
                 value={profileForm.phone}
                 onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
                 disabled={!isEditingProfile}
@@ -498,7 +498,7 @@ export const ProfilePage = () => {
                 <input
                   type="tel"
                   className="account-text-input"
-                  placeholder="+233 50 123 4567"
+                  placeholder="+233 598 225 284"
                   value={newAddress.phone}
                   onChange={(e) => setNewAddress((p) => ({ ...p, phone: e.target.value }))}
                   required

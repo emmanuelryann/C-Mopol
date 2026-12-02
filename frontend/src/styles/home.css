@@ -953,11 +953,13 @@
 }
 
 .category-icon-container {
-  width: clamp(2rem, 2.8vw, 2.75rem);
-  height: clamp(2rem, 2.8vw, 2.75rem);
+  width: clamp(2.75rem, 3.6vw, 3.75rem);
+  height: clamp(2.75rem, 3.6vw, 3.75rem);
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 0.375rem;
+  overflow: hidden;
 }
 
 .category-card-label {

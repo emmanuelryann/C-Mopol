@@ -650,7 +650,7 @@ export const CartPage = () => {
                   />
                   <input
                     type="tel"
-                    placeholder="Phone (e.g. +233...)"
+                    placeholder="Phone (e.g. +233 598 225 284)"
                     value={newAddressForm.phone}
                     onChange={(e) => setNewAddressForm((prev) => ({ ...prev, phone: e.target.value }))}
                     style={{

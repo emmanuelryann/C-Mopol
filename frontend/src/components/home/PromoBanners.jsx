@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from '@reach/router';
-import { PromoArtworks } from './HomeSVGs';
 
 export const PromoBanners = () => {
   return (
@@ -17,7 +16,12 @@ export const PromoBanners = () => {
             </Link>
           </div>
           <div className="promo-banner-artwork">
-            <PromoArtworks.Gaming />
+            <img
+              src="/images/cat-gaming.png"
+              alt="Wireless gaming controller"
+              loading="lazy"
+              style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+            />
           </div>
         </div>
 
@@ -25,14 +29,19 @@ export const PromoBanners = () => {
         <div className="promo-banner-card light-banner charging-banner">
           <div className="promo-banner-content">
             <h3 className="promo-banner-title">Stay Charged</h3>
-            <p className="promo-banner-sub">Power banks & chargers</p>
+            <p className="promo-banner-sub">Power banks &amp; chargers</p>
             <Link to="/category/charging" className="promo-banner-btn">
               <span>Shop Now</span>
               <span className="promo-btn-arrow">→</span>
             </Link>
           </div>
           <div className="promo-banner-artwork">
-            <PromoArtworks.StayCharged />
+            <img
+              src="/images/cat-powerbanks.png"
+              alt="Portable fast charging power bank"
+              loading="lazy"
+              style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+            />
           </div>
         </div>
 
@@ -47,7 +56,12 @@ export const PromoBanners = () => {
             </Link>
           </div>
           <div className="promo-banner-artwork">
-            <PromoArtworks.AudioEssentials />
+            <img
+              src="/images/cat-audio.png"
+              alt="Wireless headphones and earbuds"
+              loading="lazy"
+              style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+            />
           </div>
         </div>
       </div>

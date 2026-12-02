@@ -7,7 +7,7 @@ export const CategoryHelpBanner = ({ helpText = 'Our team is here to help you fi
   const handleChatClick = () => {
     setChatOpened(true);
     // WhatsApp helpline or chat trigger
-    const phone = '+233501234567';
+    const phone = '+233598225284';
     const message = encodeURIComponent('Hello C-Mopol, I need help choosing the right accessory.');
     window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${message}`, '_blank');
   };

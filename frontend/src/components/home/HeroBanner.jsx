@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from '@reach/router';
-import { HeroGadgetArtwork, Icons } from './HomeSVGs';
+import { Icons } from './HomeSVGs';
 
 export const HeroBanner = () => {
   return (
@@ -29,9 +29,20 @@ export const HeroBanner = () => {
           </div>
         </div>
 
-        {/* Center Column: High-Fidelity Gadget Artwork */}
+        {/* Center Column: Transparent Studio Gadget Showcase */}
         <div className="hero-artwork-col">
-          <HeroGadgetArtwork />
+          <img
+            src="/images/hero-gadgets.png"
+            alt="C.mopol GH headphones, power bank, smartwatch and braided USB-C cable"
+            style={{
+              width: '100%',
+              maxWidth: '23rem',
+              height: 'auto',
+              maxHeight: '19rem',
+              objectFit: 'contain',
+              display: 'block',
+            }}
+          />
         </div>
 
         {/* Right Column: Key Trust Badges */}

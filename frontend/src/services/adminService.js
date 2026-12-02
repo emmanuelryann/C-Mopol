@@ -139,6 +139,11 @@ export const adminService = {
   getPayments: async (params = {}) => {
     return request(`/api/v1/admin/payments${toQueryString(params)}`, { method: 'GET' });
   },
+
+  // ── Security & Activity Audit Logs ───────────────────────────
+  getAuditLogs: async (params = {}) => {
+    return request(`/api/v1/admin/audit-logs${toQueryString(params)}`, { method: 'GET' });
+  },
 };
 
 export default adminService;

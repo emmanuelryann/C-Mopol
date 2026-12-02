@@ -15,6 +15,7 @@ import { AdminOrdersSection } from '../admin/AdminOrdersSection';
 import { AdminInventorySection } from '../admin/AdminInventorySection';
 import { AdminUsersSection } from '../admin/AdminUsersSection';
 import { AdminPaymentsSection } from '../admin/AdminPaymentsSection';
+import { AdminAuditLogsSection } from '../admin/AdminAuditLogsSection';
 
 const ADMIN_NAV_ITEMS = [
   { key: 'overview', label: 'Dashboard Overview', group: 'Analytics', icon: Icons.Grid },
@@ -24,6 +25,7 @@ const ADMIN_NAV_ITEMS = [
   { key: 'inventory', label: 'Inventory Monitor', group: 'Sales', icon: Icons.Store },
   { key: 'payments', label: 'Payments & Revenue', group: 'Finance', icon: Icons.Card },
   { key: 'users', label: 'Users & Sessions', group: 'Access Control', icon: Icons.Account },
+  { key: 'audit-logs', label: 'Security & Activity Logs', group: 'Access Control', icon: Icons.Shield },
 ];
 
 export const AdminPortalPage = () => {
@@ -125,7 +127,7 @@ export const AdminPortalPage = () => {
               name="email"
               type="email"
               label="Administrator Email"
-              placeholder="admin@cmopol.com"
+              placeholder="support@c.mopol-gh.com"
               value={adminCreds.email}
               onChange={(e) => setAdminCreds((p) => ({ ...p, email: e.target.value }))}
               required
@@ -298,6 +300,7 @@ export const AdminPortalPage = () => {
           {activeTab === 'inventory' && <AdminInventorySection />}
           {activeTab === 'payments' && <AdminPaymentsSection />}
           {activeTab === 'users' && <AdminUsersSection currentAdminId={user._id} />}
+          {activeTab === 'audit-logs' && <AdminAuditLogsSection />}
         </main>
       </div>
 

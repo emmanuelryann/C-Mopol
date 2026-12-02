@@ -31,11 +31,19 @@ export const HomeFooter = () => {
           <div className="footer-contact-list">
             <div className="footer-contact-item">
               <Icons.Phone size="1rem" color="#F57C00" />
-              <span>+233 50 123 4567</span>
+              <a href="tel:+233598225284" style={{ color: 'inherit', textDecoration: 'none' }}>
+                +233 598 225 284
+              </a>
+            </div>
+            <div className="footer-contact-item">
+              <Icons.Mail size="1rem" color="#F57C00" />
+              <a href="mailto:support@c.mopol-gh.com" style={{ color: 'inherit', textDecoration: 'none' }}>
+                support@c.mopol-gh.com
+              </a>
             </div>
             <div className="footer-contact-item">
               <Icons.Rider size="1rem" color="#F57C00" />
-              <span>Accra, Ghana (Nationwide Delivery)</span>
+              <span>Kwame Nkrumah Interchange, Ring Road Central, Accra, Ghana</span>
             </div>
           </div>
         </div>

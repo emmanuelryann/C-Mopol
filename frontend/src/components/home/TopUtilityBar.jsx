@@ -23,9 +23,9 @@ export const TopUtilityBar = () => {
         </div>
 
         <div className="top-utility-right">
-          <a href="tel:+233501234567" className="utility-help-link">
+          <a href="tel:+233598225284" className="utility-help-link">
             <Icons.Phone size="0.9375rem" color="#94A3B8" />
-            <span>Need Help? <strong className="help-phone-number">+233 50 123 4567</strong></span>
+            <span>Need Help? <strong className="help-phone-number">+233 598 225 284</strong></span>
           </a>
         </div>
       </div>
