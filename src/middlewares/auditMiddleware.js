@@ -8,7 +8,7 @@ const ADMIN_PATH_PATTERNS = [
   /^\/api\/v1\/upload\b/,
   /^\/api\/v1\/products\b/,
   /^\/api\/v1\/categories\b/,
-  /^\/api\/v1\/orders\/[^/]+\/status\b/,
+  /^\/api\/v1\/orders\/(?:admin\/)?[^/]+\/status\b/,
   /^\/api\/v1\/payments\/[^/]+\/status\b/,
 ];
 

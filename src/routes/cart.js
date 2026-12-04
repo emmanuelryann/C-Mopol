@@ -185,7 +185,19 @@ router.post('/items', validate(addToCart), async (req, res, next) => {
           (item) => item.product.toString() === productId,
         );
         if (raceItem) {
-          raceItem.quantity = Math.min(product.stock, raceItem.quantity + quantity);
+          const mergedQty = raceItem.quantity + quantity;
+          if (!product.isPreOrder && product.stock < mergedQty) {
+            if (product.stock < 1) {
+              const error = new Error(
+                `Insufficient stock. Only ${product.stock} unit(s) available.`,
+              );
+              error.statusCode = 400;
+              throw error;
+            }
+            raceItem.quantity = product.stock;
+          } else {
+            raceItem.quantity = mergedQty;
+          }
         } else {
           cart.items.push({ product: productId, quantity });
         }
