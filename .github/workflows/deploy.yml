@@ -66,7 +66,7 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
-          rsync -az --delete \
+          rsync -rz --delete \
             frontend/dist/ \
             "$VPS_USER@$VPS_HOST:/home/cmopolhost/public_html/"
 
