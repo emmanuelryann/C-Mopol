@@ -151,14 +151,19 @@ export const AdminProductsSection = () => {
     e.preventDefault();
     setFormError('');
 
-    if (!form.name.trim() || !form.slug.trim() || !form.description.trim() || !form.category) {
-      setFormError('Product name, web URL name, description, and category are required.');
+    const computedSlug =
+      editingProduct && editingProduct.slug
+        ? editingProduct.slug
+        : slugify(form.name);
+
+    if (!form.name.trim() || !form.description.trim() || !form.category) {
+      setFormError('Product name, description, and category are required.');
       return;
     }
 
     const payload = {
       name: form.name.trim(),
-      slug: form.slug.trim().toLowerCase(),
+      slug: computedSlug || `product-${Date.now()}`,
       description: form.description.trim(),
       price: Number(form.price),
       category: form.category,
@@ -166,16 +171,6 @@ export const AdminProductsSection = () => {
       isPreOrder: Boolean(form.isPreOrder),
       images: form.images,
     };
-
-    if (form.compareAtPrice !== '' && !isNaN(Number(form.compareAtPrice))) {
-      payload.compareAtPrice = Number(form.compareAtPrice);
-    } else if (editingProduct) {
-      payload.compareAtPrice = null;
-    }
-
-    if (form.sku.trim()) {
-      payload.sku = form.sku.trim();
-    }
 
     setIsSubmitting(true);
     try {
@@ -267,9 +262,11 @@ export const AdminProductsSection = () => {
           </select>
         </div>
 
-        <button type="button" className="admin-btn-orange" onClick={openCreateModal}>
-          + Add New Product
-        </button>
+        <div className="admin-toolbar-action-wrap">
+          <button type="button" className="admin-btn-orange" onClick={openCreateModal}>
+            Add New Product
+          </button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -415,7 +412,7 @@ export const AdminProductsSection = () => {
 
             <form onSubmit={handleFormSubmit}>
               <div className="admin-form-grid">
-                <div className="account-form-field">
+                <div className="account-form-field admin-form-full">
                   <label className="account-field-label">Product Name *</label>
                   <input
                     type="text"
@@ -429,17 +426,6 @@ export const AdminProductsSection = () => {
                         slug: editingProduct ? prev.slug : slugify(val),
                       }));
                     }}
-                    required
-                  />
-                </div>
-
-                <div className="account-form-field">
-                  <label className="account-field-label">Web URL Name *</label>
-                  <input
-                    type="text"
-                    className="account-text-input"
-                    value={form.slug}
-                    onChange={(e) => setForm((p) => ({ ...p, slug: slugify(e.target.value) }))}
                     required
                   />
                 </div>
@@ -462,17 +448,6 @@ export const AdminProductsSection = () => {
                 </div>
 
                 <div className="account-form-field">
-                  <label className="account-field-label">SKU (Optional)</label>
-                  <input
-                    type="text"
-                    className="account-text-input"
-                    placeholder="e.g. ORA-PB-20K"
-                    value={form.sku}
-                    onChange={(e) => setForm((p) => ({ ...p, sku: e.target.value }))}
-                  />
-                </div>
-
-                <div className="account-form-field">
                   <label className="account-field-label">Selling Price (GH₵) *</label>
                   <input
                     type="number"
@@ -482,19 +457,6 @@ export const AdminProductsSection = () => {
                     value={form.price}
                     onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
                     required
-                  />
-                </div>
-
-                <div className="account-form-field">
-                  <label className="account-field-label">Compare-at Price (GH₵)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    className="account-text-input"
-                    placeholder="Must be > selling price"
-                    value={form.compareAtPrice}
-                    onChange={(e) => setForm((p) => ({ ...p, compareAtPrice: e.target.value }))}
                   />
                 </div>
 

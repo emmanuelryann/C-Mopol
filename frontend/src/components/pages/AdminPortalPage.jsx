@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Link, navigate } from '@reach/router';
+import { Link } from '@reach/router';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import authService from '../../services/authService';
 import { SunLogo } from '../common/SunLogo';
@@ -30,7 +31,8 @@ const ADMIN_NAV_ITEMS = [
 ];
 
 export const AdminPortalPage = () => {
-  const { user, isAuthenticated, isLoading, login, logout } = useAuth();
+  const { user, isAuthenticated, login, logout } = useAuth();
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState('overview');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
@@ -58,6 +60,7 @@ export const AdminPortalPage = () => {
       const res = await authService.login({
         email: adminCreds.email.trim().toLowerCase(),
         password: adminCreds.password,
+        portal: 'admin',
       });
 
       const loggedUser = res?.user;
@@ -68,6 +71,7 @@ export const AdminPortalPage = () => {
       }
 
       login(loggedUser);
+      showToast('Signed in to Admin Portal successfully.', 'success');
       setAdminCreds({ email: '', password: '' });
     } catch (err) {
       setGateError(err?.message || 'Authentication failed.');
@@ -86,23 +90,7 @@ export const AdminPortalPage = () => {
     }
   };
 
-  // 1. Auth loading check
-  if (isLoading) {
-    return (
-      <div className="admin-gate-wrapper">
-        <div className="admin-gate-card" style={{ textAlign: 'center' }}>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <SunLogo size="3rem" />
-          </div>
-          <p style={{ color: '#64748B', fontSize: '0.9375rem', fontWeight: 600 }}>
-            Verifying administrator credentials...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // 2. Unauthenticated Admin Sign-In Gate
+  // 1. Unauthenticated Admin Sign-In Gate (show form immediately without blocking screen)
   if (!isAuthenticated) {
     return (
       <div className="admin-gate-wrapper">
@@ -149,7 +137,7 @@ export const AdminPortalPage = () => {
 
             <div className="form-submit-row">
               <Button type="submit" variant="primary" isLoading={isGateSubmitting} fullWidth>
-                Sign In to Admin Portal
+                {isGateSubmitting ? 'Verifying administrator credentials...' : 'Sign In to Admin Portal'}
               </Button>
             </div>
           </form>
@@ -256,12 +244,6 @@ export const AdminPortalPage = () => {
             </React.Fragment>
           ))}
         </nav>
-
-        <div className="admin-sidebar-footer">
-          <Link to="/" className="admin-store-link">
-            <span>View Live Storefront ↗</span>
-          </Link>
-        </div>
       </aside>
 
       {/* Main Content Area */}

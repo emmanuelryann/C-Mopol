@@ -1,15 +1,51 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Icons } from '../home/HomeSVGs';
 
 export const CategoryHelpBanner = ({ helpText = 'Our team is here to help you find the right accessory for your device.' }) => {
   const [chatOpened, setChatOpened] = useState(false);
+  const resetTimerRef = useRef(null);
+
+  useEffect(() => {
+    const resetChatState = () => {
+      setChatOpened(false);
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        resetChatState();
+      }
+    };
+
+    window.addEventListener('focus', resetChatState);
+    window.addEventListener('pageshow', resetChatState);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener('focus', resetChatState);
+      window.removeEventListener('pageshow', resetChatState);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleChatClick = () => {
     setChatOpened(true);
-    // WhatsApp helpline or chat trigger
     const phone = '+233598225284';
     const message = encodeURIComponent('Hello C-Mopol, I need help choosing the right accessory.');
-    window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${message}`, '_blank');
+    window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${message}`, '_blank', 'noopener,noreferrer');
+
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = setTimeout(() => {
+      setChatOpened(false);
+    }, 2000);
   };
 
   return (

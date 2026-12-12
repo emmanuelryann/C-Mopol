@@ -30,33 +30,6 @@ const ACTION_LABELS = {
   SERVER_ERROR: 'Unexpected System Error',
 };
 
-const formatDetails = (log) => {
-  const parts = [];
-  if (log.path) {
-    parts.push(`${log.method ? `${log.method} ` : ''}${log.path}`);
-  }
-  const meta = log.metadata || {};
-  if (meta.failedAttempts) {
-    parts.push(`Failed attempts: ${meta.failedAttempts}`);
-  }
-  if (meta.lockDurationMinutes) {
-    parts.push(`Locked for ${meta.lockDurationMinutes} mins`);
-  }
-  if (meta.reason) {
-    parts.push(String(meta.reason).replace(/_/g, ' '));
-  }
-  if (meta.reference) {
-    parts.push(`Ref: ${meta.reference}`);
-  }
-  if (Array.isArray(meta.bodyKeys) && meta.bodyKeys.length > 0) {
-    parts.push(`Fields: ${meta.bodyKeys.join(', ')}`);
-  }
-  if (meta.message && parts.length === 0) {
-    parts.push(meta.message);
-  }
-  return parts.join(' • ') || '—';
-};
-
 export const AdminAuditLogsSection = () => {
   const [logs, setLogs] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -135,14 +108,16 @@ export const AdminAuditLogsSection = () => {
           </select>
         </div>
 
-        <button
-          type="button"
-          className="admin-btn-ghost"
-          onClick={loadLogs}
-          disabled={isLoading}
-        >
-          {isLoading ? 'Refreshing...' : 'Refresh Logs'}
-        </button>
+        <div className="admin-toolbar-action-wrap">
+          <button
+            type="button"
+            className="admin-btn-ghost"
+            onClick={loadLogs}
+            disabled={isLoading}
+          >
+            {isLoading ? 'Refreshing...' : 'Refresh Logs'}
+          </button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -165,7 +140,6 @@ export const AdminAuditLogsSection = () => {
                   <th>Outcome</th>
                   <th>Account</th>
                   <th>IP Address</th>
-                  <th>Details</th>
                 </tr>
               </thead>
               <tbody>
@@ -213,9 +187,6 @@ export const AdminAuditLogsSection = () => {
                       </td>
                       <td style={{ fontSize: '0.75rem', color: '#475569' }}>
                         {log.ipAddress || 'Unknown'}
-                      </td>
-                      <td style={{ fontSize: '0.75rem', color: '#475569', maxWidth: '22rem' }}>
-                        {formatDetails(log)}
                       </td>
                     </tr>
                   );

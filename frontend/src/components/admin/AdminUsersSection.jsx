@@ -18,6 +18,7 @@ export const AdminUsersSection = ({ currentAdminId }) => {
   // User Detail / Sessions Modal
   const [selectedUser, setSelectedUser] = useState(null);
   const [userOrderStats, setUserOrderStats] = useState(null);
+  const [isStatsLoading, setIsStatsLoading] = useState(false);
   const [userSessions, setUserSessions] = useState([]);
   const [editRole, setEditRole] = useState('customer');
   const [editStatus, setEditStatus] = useState('active');
@@ -55,6 +56,7 @@ export const AdminUsersSection = ({ currentAdminId }) => {
     setEditStatus(u.status || 'active');
     setUserOrderStats(null);
     setUserSessions([]);
+    setIsStatsLoading(true);
     try {
       const [detailRes, sessRes] = await Promise.all([
         adminService.getUser(u._id),
@@ -63,7 +65,9 @@ export const AdminUsersSection = ({ currentAdminId }) => {
       setUserOrderStats(detailRes?.data?.orderStats || { totalOrders: 0, totalSpent: 0 });
       setUserSessions(sessRes?.data?.sessions || []);
     } catch {
-      // Non-blocking fallback
+      setUserOrderStats({ totalOrders: 0, totalSpent: 0 });
+    } finally {
+      setIsStatsLoading(false);
     }
   };
 
@@ -253,18 +257,24 @@ export const AdminUsersSection = ({ currentAdminId }) => {
               </button>
             </div>
 
-            {userOrderStats && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
-                <div style={{ backgroundColor: '#F8FAFC', borderRadius: '0.5rem', padding: '0.75rem' }}>
-                  <div style={{ fontSize: '0.6875rem', color: '#64748B', fontWeight: 700 }}>TOTAL ORDERS</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
+              <div style={{ backgroundColor: '#F8FAFC', borderRadius: '0.5rem', padding: '0.75rem' }}>
+                <div style={{ fontSize: '0.6875rem', color: '#64748B', fontWeight: 700 }}>TOTAL ORDERS</div>
+                {isStatsLoading || !userOrderStats ? (
+                  <div className="admin-stat-skeleton" aria-label="Loading total orders" />
+                ) : (
                   <div style={{ fontSize: '1.125rem', fontWeight: 800 }}>{userOrderStats.totalOrders}</div>
-                </div>
-                <div style={{ backgroundColor: '#F8FAFC', borderRadius: '0.5rem', padding: '0.75rem' }}>
-                  <div style={{ fontSize: '0.6875rem', color: '#64748B', fontWeight: 700 }}>TOTAL SPENT</div>
-                  <div style={{ fontSize: '1.125rem', fontWeight: 800 }}>GH₵ {formatPrice(userOrderStats.totalSpent)}</div>
-                </div>
+                )}
               </div>
-            )}
+              <div style={{ backgroundColor: '#F8FAFC', borderRadius: '0.5rem', padding: '0.75rem' }}>
+                <div style={{ fontSize: '0.6875rem', color: '#64748B', fontWeight: 700 }}>TOTAL SPENT</div>
+                {isStatsLoading || !userOrderStats ? (
+                  <div className="admin-stat-skeleton" aria-label="Loading total spent" />
+                ) : (
+                  <div style={{ fontSize: '1.125rem', fontWeight: 800 }}>GH₵ {formatPrice(userOrderStats.totalSpent)}</div>
+                )}
+              </div>
+            </div>
 
             {/* Role & Account Status Controls */}
             {String(selectedUser._id) === String(currentAdminId) ? (

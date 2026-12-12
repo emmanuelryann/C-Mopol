@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { navigate } from '@reach/router';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import authService from '../../services/authService';
 import { InputField } from '../common/InputField';
 import { Button } from '../common/Button';
@@ -19,6 +20,7 @@ export const LoginForm = () => {
     setUnverifiedEmail,
   } = useAuth();
 
+  const { showToast } = useToast();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -48,6 +50,10 @@ export const LoginForm = () => {
     onSuccess: (data) => {
       if (data?.user) {
         login(data.user);
+        showToast(
+          `Welcome back${data.user.firstName ? `, ${data.user.firstName}` : ''}! You are signed in.`,
+          'success',
+        );
       }
       if (typeof window !== 'undefined' && window.location.pathname.startsWith('/reset-password')) {
         navigate('/', { replace: true });

@@ -362,6 +362,24 @@ router.post('/login', authLoginLimiter, validate(loginUser), async (req, res, ne
       return next(error);
     }
 
+    // Prevent admin / super_admin accounts from signing into the customer storefront
+    const isAdminAccount = ['admin', 'super_admin'].includes(user.role);
+    if (isAdminAccount && req.body.portal !== 'admin') {
+      logAuditEvent({
+        category: 'security',
+        action: 'LOGIN_FAILED',
+        status: 'failure',
+        req,
+        actor: user._id,
+        actorEmail: user.email,
+        metadata: { reason: 'admin_login_on_storefront_blocked' },
+      });
+
+      const error = new Error('Invalid email or password.');
+      error.statusCode = 401;
+      return next(error);
+    }
+
     if (user.status !== 'active') {
       logAuditEvent({
         category: 'security',

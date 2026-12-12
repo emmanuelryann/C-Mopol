@@ -148,9 +148,11 @@ export const AdminCategoriesSection = () => {
           </select>
         </div>
 
-        <button type="button" className="admin-btn-orange" onClick={openCreateModal}>
-          + Add Category
-        </button>
+        <div className="admin-toolbar-action-wrap">
+          <button type="button" className="admin-btn-orange" onClick={openCreateModal}>
+            Add Category
+          </button>
+        </div>
       </div>
 
       {isLoading ? (

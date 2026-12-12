@@ -47,7 +47,6 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  overflow-x: clip;
 }
 
 body {
@@ -127,4 +126,57 @@ a:focus-visible {
   width: 100%;
   background-color: #FFFFFF;
   box-shadow: 0 0.25rem 1rem rgba(11, 27, 51, 0.08);
+}
+
+/* Global Auto-Dismissing Toast Stack (matches AlertNotice styling) */
+.global-toast-stack {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  width: min(92vw, 24rem);
+  pointer-events: none;
+}
+
+.global-toast-item {
+  margin-bottom: 0;
+  box-shadow: 0 0.75rem 2rem rgba(11, 27, 51, 0.16);
+  pointer-events: auto;
+  animation: toastSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Prevent real mobile browser auto-zoom when focusing inputs */
+@media (max-width: 48rem) {
+  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  select,
+  textarea {
+    font-size: 1rem !important;
+  }
+
+  .sticky-header-container {
+    position: -webkit-sticky;
+    position: sticky;
+    top: env(safe-area-inset-top, 0);
+  }
+
+  .global-toast-stack {
+    top: 0.75rem;
+    right: 50%;
+    transform: translateX(50%);
+    width: min(94vw, 24rem);
+  }
 }

@@ -63,6 +63,7 @@ const updateUser = Joi.object({
 const loginUser = Joi.object({
   email: Joi.string().email().lowercase().trim().required(),
   password: Joi.string().required(),
+  portal: Joi.string().valid('admin', 'storefront').optional(),
 });
 
 const forgotPasswordSchema = Joi.object({

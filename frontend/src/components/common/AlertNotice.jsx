@@ -1,7 +1,21 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AlertCircleIcon, CheckIcon } from './Icons';
 
-export const AlertNotice = ({ type = 'error', message, onClose }) => {
+export const AlertNotice = ({
+  type = 'error',
+  message,
+  onClose,
+  autoDismiss = true,
+  duration = 4500,
+}) => {
+  useEffect(() => {
+    if (!message || !onClose || !autoDismiss || duration <= 0) return;
+    const timer = setTimeout(() => {
+      onClose();
+    }, duration);
+    return () => clearTimeout(timer);
+  }, [message, type, onClose, autoDismiss, duration]);
+
   if (!message) return null;
 
   const isSuccess = type === 'success';

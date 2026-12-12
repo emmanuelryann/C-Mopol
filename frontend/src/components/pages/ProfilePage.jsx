@@ -445,16 +445,18 @@ export const ProfilePage = () => {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="account-btn-primary"
-            onClick={() => {
-              setAddressNotice({ type: '', text: '' });
-              setShowAddAddress((prev) => !prev);
-            }}
-          >
-            {showAddAddress ? 'Close Form' : 'Add New Address'}
-          </button>
+          {!showAddAddress && (
+            <button
+              type="button"
+              className="account-btn-primary"
+              onClick={() => {
+                setAddressNotice({ type: '', text: '' });
+                setShowAddAddress(true);
+              }}
+            >
+              Add New Address
+            </button>
+          )}
         </div>
 
         {addressNotice.text && (

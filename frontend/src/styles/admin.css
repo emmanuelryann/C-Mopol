@@ -77,6 +77,8 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   z-index: 900;
   border-right: 0.0625rem solid #152E52;
 }
@@ -463,6 +465,43 @@
   }
 }
 
+.admin-btn-navy:disabled,
+.admin-btn-orange:disabled,
+.admin-btn-ghost:disabled,
+.admin-btn-danger-sm:disabled {
+  opacity: 0.45;
+  background-color: #E2E8F0;
+  color: #94A3B8;
+  border-color: #E2E8F0;
+  cursor: not-allowed;
+}
+
+.admin-toolbar-action-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.admin-stat-skeleton {
+  height: 1.5rem;
+  width: 5.5rem;
+  margin-top: 0.25rem;
+  border-radius: 0.375rem;
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: adminSkeletonPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes adminSkeletonPulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Responsive Tables
    -------------------------------------------------------------------------- */
@@ -704,17 +743,77 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .admin-topbar {
+    gap: 0.625rem;
+    padding: 0.75rem 0.875rem;
+  }
+
+  .admin-topbar-right {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .admin-role-chip {
+    white-space: nowrap;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.625rem;
+  }
+
+  .admin-logout-btn {
+    white-space: nowrap;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.75rem;
+  }
+
   .admin-user-email-label {
     display: none;
   }
 
+  .admin-toolbar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .admin-toolbar-filters {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .admin-toolbar-filters .admin-input-sm {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0 !important;
+  }
+
+  .admin-toolbar-filters .admin-select-sm {
+    flex: 1 1 calc(50% - 0.25rem);
+    min-width: 0;
+  }
+
+  .admin-toolbar-action-wrap {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .admin-toolbar-action-wrap .admin-btn-orange {
+    width: auto;
+  }
+
+  .admin-inventory-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
     width: 100%;
   }
 
-  .admin-toolbar-filters .admin-input-sm,
-  .admin-toolbar-filters .admin-select-sm {
-    flex: 1 1 100%;
-    min-width: 0;
+  .admin-inventory-filters .admin-btn-navy,
+  .admin-inventory-filters .admin-btn-ghost {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 0.5rem 0.625rem;
   }
 }

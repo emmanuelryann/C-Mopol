@@ -95,7 +95,7 @@ export const AdminInventorySection = () => {
         )}
 
         <div className="admin-toolbar-row">
-          <div className="admin-toolbar-filters">
+          <div className="admin-toolbar-filters admin-inventory-filters">
             {[
               { key: '', label: 'All Stock' },
               { key: 'out', label: 'Out of Stock' },

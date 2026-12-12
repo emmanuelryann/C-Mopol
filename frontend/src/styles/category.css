@@ -700,7 +700,9 @@
 }
 
 .pagination-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
+  color: #94A3B8;
+  background-color: #F1F5F9;
   cursor: not-allowed;
 }
 
