@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, navigate } from '@reach/router';
 import { useAuth } from '../../context/AuthContext';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import authService from '../../services/authService';
 import { SunLogo } from '../common/SunLogo';
 import { InputField } from '../common/InputField';
@@ -34,6 +35,8 @@ export const AdminPortalPage = () => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  useBodyScrollLock(isMobileSidebarOpen);
 
   // Admin gate login state
   const [adminCreds, setAdminCreds] = useState({ email: '', password: '' });
@@ -127,7 +130,7 @@ export const AdminPortalPage = () => {
               name="email"
               type="email"
               label="Administrator Email"
-              placeholder="support@c.mopol-gh.com"
+              placeholder="support@c-mopol-gh.com"
               value={adminCreds.email}
               onChange={(e) => setAdminCreds((p) => ({ ...p, email: e.target.value }))}
               required

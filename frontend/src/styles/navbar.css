@@ -64,9 +64,11 @@
   transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.nav-menu-item:hover {
-  color: var(--color-text-main);
-  background-color: rgba(17, 24, 39, 0.04);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .nav-menu-item:hover {
+    color: var(--color-text-main);
+    background-color: rgba(17, 24, 39, 0.04);
+  }
 }
 
 .nav-menu-item.active {
@@ -121,9 +123,11 @@
   transition: all var(--transition-fast);
 }
 
-.navbar-logout-btn:hover {
-  color: var(--color-error);
-  border-color: var(--color-error);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .navbar-logout-btn:hover {
+    color: var(--color-error);
+    border-color: var(--color-error);
+  }
 }
 
 .navbar-cta-button {
@@ -136,8 +140,10 @@
   transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.navbar-cta-button:hover {
-  background: var(--color-primary-hover);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .navbar-cta-button:hover {
+    background: var(--color-primary-hover);
+  }
 }
 
 /* ==========================================================================
@@ -160,9 +166,11 @@
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.hamburger-toggle-btn:hover {
-  background: #F9FAFB;
-  border-color: var(--color-text-main);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .hamburger-toggle-btn:hover {
+    background: #F9FAFB;
+    border-color: var(--color-text-main);
+  }
 }
 
 .hamburger-bar {
@@ -196,15 +204,14 @@
    ========================================================================== */
 .mobile-backdrop-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   background: rgba(17, 24, 39, 0.45);
   backdrop-filter: blur(0.25rem);
   -webkit-backdrop-filter: blur(0.25rem);
   z-index: 999;
   cursor: pointer;
+  touch-action: none;
+  overscroll-behavior: contain;
   animation: overlayFadeIn 0.25s ease-out forwards;
 }
 
@@ -235,6 +242,9 @@
   transform: translateX(100%);
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   border-left: 0.0625rem solid var(--color-border-subtle);
 }
 
@@ -337,9 +347,11 @@
   transition: all var(--transition-fast);
 }
 
-.side-nav-link:hover {
-  color: var(--color-text-main);
-  background-color: #F3F4F6;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .side-nav-link:hover {
+    color: var(--color-text-main);
+    background-color: #F3F4F6;
+  }
 }
 
 .side-nav-link.is-active {
@@ -394,8 +406,10 @@
   transition: background-color var(--transition-fast);
 }
 
-.side-nav-logout-btn:hover {
-  background: #FDE8E8;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .side-nav-logout-btn:hover {
+    background: #FDE8E8;
+  }
 }
 
 /* ==========================================================================

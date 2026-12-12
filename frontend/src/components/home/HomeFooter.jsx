@@ -37,8 +37,8 @@ export const HomeFooter = () => {
             </div>
             <div className="footer-contact-item">
               <Icons.Mail size="1rem" color="#F57C00" />
-              <a href="mailto:support@c.mopol-gh.com" style={{ color: 'inherit', textDecoration: 'none' }}>
-                support@c.mopol-gh.com
+              <a href="mailto:support@c-mopol-gh.com" style={{ color: 'inherit', textDecoration: 'none' }}>
+                support@c-mopol-gh.com
               </a>
             </div>
             <div className="footer-contact-item">

@@ -1,4 +1,5 @@
 import React from 'react';
+import logoImg from '../../assets/logo.png';
 
 /**
  * High-fidelity vector assets matching the C-Mopol aesthetic in the design screenshot.
@@ -14,8 +15,9 @@ export const LogoBrand = ({ className = '', size = '2.5rem', variant = 'dark' })
   return (
     <div className={`c-mopol-logo-container ${className}`} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', textDecoration: 'none' }}>
       <img
-        src="/logo.png"
+        src={logoImg}
         alt="C.mopol GH Official Logo"
+        className="logo-brand-img"
         style={{
           width: size,
           height: size,
@@ -24,12 +26,12 @@ export const LogoBrand = ({ className = '', size = '2.5rem', variant = 'dark' })
           display: 'block',
         }}
       />
-      <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.25rem' }}>
-          <span style={{ fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)', fontWeight: 800, color: titleColor, letterSpacing: '-0.02rem' }}>C.mopol</span>
-          <span style={{ fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)', fontWeight: 900, color: '#F57C00', letterSpacing: '-0.01rem' }}>GH</span>
+      <div className="logo-brand-text-col" style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1, minWidth: 0 }}>
+        <div className="logo-brand-title-row" style={{ display: 'flex', alignItems: 'baseline', gap: '0.25rem' }}>
+          <span className="logo-brand-word" style={{ fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)', fontWeight: 800, color: titleColor, letterSpacing: '-0.02rem' }}>C.mopol</span>
+          <span className="logo-brand-gh" style={{ fontSize: 'clamp(1.25rem, 1.8vw, 1.5rem)', fontWeight: 900, color: '#F57C00', letterSpacing: '-0.01rem' }}>GH</span>
         </div>
-        <span style={{ fontSize: 'clamp(0.4375rem, 0.6vw, 0.5rem)', fontWeight: 700, color: subColor, letterSpacing: '0.08rem', textTransform: 'uppercase', marginTop: '0.125rem' }}>
+        <span className="logo-brand-tagline" style={{ fontSize: 'clamp(0.4375rem, 0.6vw, 0.5rem)', fontWeight: 700, color: subColor, letterSpacing: '0.08rem', textTransform: 'uppercase', marginTop: '0.125rem' }}>
           — THE MOBILE ACCESSORY HUB —
         </span>
       </div>

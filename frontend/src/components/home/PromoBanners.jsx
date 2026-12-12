@@ -1,5 +1,8 @@
 import React from 'react';
 import { Link } from '@reach/router';
+import catGamingImg from '../../assets/images/cat-gaming.png';
+import catPowerbanksImg from '../../assets/images/cat-powerbanks.png';
+import catAudioImg from '../../assets/images/cat-audio.png';
 
 export const PromoBanners = () => {
   return (
@@ -17,7 +20,7 @@ export const PromoBanners = () => {
           </div>
           <div className="promo-banner-artwork">
             <img
-              src="/images/cat-gaming.png"
+              src={catGamingImg}
               alt="Wireless gaming controller"
               loading="lazy"
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
@@ -37,7 +40,7 @@ export const PromoBanners = () => {
           </div>
           <div className="promo-banner-artwork">
             <img
-              src="/images/cat-powerbanks.png"
+              src={catPowerbanksImg}
               alt="Portable fast charging power bank"
               loading="lazy"
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
@@ -57,7 +60,7 @@ export const PromoBanners = () => {
           </div>
           <div className="promo-banner-artwork">
             <img
-              src="/images/cat-audio.png"
+              src={catAudioImg}
               alt="Wireless headphones and earbuds"
               loading="lazy"
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}

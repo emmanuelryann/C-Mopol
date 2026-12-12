@@ -233,7 +233,15 @@ export const MainHeader = ({
             {user ? (
               <div
                 className={`account-dropdown-wrapper ${isAccountOpen ? 'is-open' : ''}`}
-                onMouseEnter={() => setIsAccountOpen(true)}
+                onMouseEnter={() => {
+                  if (
+                    typeof window !== 'undefined' &&
+                    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+                    window.innerWidth > 768
+                  ) {
+                    setIsAccountOpen(true);
+                  }
+                }}
                 onMouseLeave={() => setIsAccountOpen(false)}
               >
                 <Link

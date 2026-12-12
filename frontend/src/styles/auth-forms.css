@@ -37,10 +37,12 @@
   transition: all var(--transition-fast);
 }
 
-.social-btn:hover {
-  background-color: #F9FAFB;
-  border-color: #D1D5DB;
-  box-shadow: var(--shadow-subtle);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .social-btn:hover {
+    background-color: #F9FAFB;
+    border-color: #D1D5DB;
+    box-shadow: var(--shadow-subtle);
+  }
 }
 
 .social-btn-icon {
@@ -94,6 +96,7 @@
 
 .flex-field-item {
   flex: 1 1 clamp(10rem, 45%, 15rem);
+  min-width: 0;
 }
 
 .form-field-group {
@@ -127,14 +130,17 @@
   transition: color var(--transition-fast);
 }
 
-.forgot-password-link:hover {
-  color: var(--color-text-main);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .forgot-password-link:hover {
+    color: var(--color-text-main);
+    text-decoration: underline;
+  }
 }
 
 .input-box-wrapper {
   position: relative;
   width: 100%;
+  min-width: 0;
   height: clamp(2.75rem, 5vh, 3.125rem);
   background: var(--color-input-bg);
   border: 0.0625rem solid var(--color-border-subtle);
@@ -167,6 +173,7 @@
 .input-base-control {
   flex: 1 1 auto;
   width: 100%;
+  min-width: 0;
   height: 100%;
   border: none;
   background: transparent;
@@ -190,8 +197,10 @@
   transition: color var(--transition-fast);
 }
 
-.password-toggle-btn:hover {
-  color: var(--color-text-main);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .password-toggle-btn:hover {
+    color: var(--color-text-main);
+  }
 }
 
 .field-error-text {
@@ -237,9 +246,11 @@
   color: #FFFFFF;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.12);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.12);
+  }
 }
 
 .btn-primary:disabled {
@@ -253,9 +264,11 @@
   border: 0.0625rem solid var(--color-border-subtle);
 }
 
-.btn-outline:hover:not(:disabled) {
-  background: #F9FAFB;
-  border-color: #D1D5DB;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .btn-outline:hover:not(:disabled) {
+    background: #F9FAFB;
+    border-color: #D1D5DB;
+  }
 }
 
 .btn-inner-content,
@@ -332,8 +345,10 @@
   transition: color var(--transition-fast);
 }
 
-.verify-text-action-link:hover {
-  color: var(--color-brand-orange);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .verify-text-action-link:hover {
+    color: var(--color-brand-orange);
+  }
 }
 
 .verify-text-action-link:disabled {
@@ -343,8 +358,10 @@
   opacity: 0.7;
 }
 
-.verify-text-action-link:disabled:hover {
-  color: var(--color-text-muted);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .verify-text-action-link:disabled:hover {
+    color: var(--color-text-muted);
+  }
 }
 
 /* ==========================================================================
@@ -365,8 +382,10 @@
   transition: color var(--transition-fast);
 }
 
-.auth-switch-link:hover {
-  color: var(--color-brand-orange);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .auth-switch-link:hover {
+    color: var(--color-brand-orange);
+  }
 }
 
 .auth-legal-footer {
@@ -387,8 +406,10 @@
   transition: color var(--transition-fast);
 }
 
-.legal-link:hover {
-  color: var(--color-text-main);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .legal-link:hover {
+    color: var(--color-text-main);
+  }
 }
 
 /* ==========================================================================
@@ -436,6 +457,8 @@
   opacity: 0.7;
 }
 
-.alert-close-btn:hover {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .alert-close-btn:hover {
+    opacity: 1;
+  }
 }

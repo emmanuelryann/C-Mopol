@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { SunLogo } from '../common/SunLogo';
 import { Icons } from '../home/HomeSVGs';
 import { LoginForm } from './LoginForm';
@@ -16,19 +17,10 @@ export const AuthModal = () => {
     unverifiedEmail,
   } = useAuth();
 
-  // Lock background scrolling across both html & body while modal is open
+  useBodyScrollLock(isAuthModalOpen);
+
   useEffect(() => {
-    if (!isAuthModalOpen || typeof document === 'undefined') return;
-
-    const htmlEl = document.documentElement;
-    const bodyEl = document.body;
-    const prevHtmlOverflow = htmlEl.style.overflow;
-    const prevBodyOverflow = bodyEl.style.overflow;
-    const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
-
-    htmlEl.style.overflow = 'hidden';
-    bodyEl.style.overflow = 'hidden';
-    htmlEl.style.overscrollBehavior = 'none';
+    if (!isAuthModalOpen || typeof document === 'undefined') return undefined;
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -38,9 +30,6 @@ export const AuthModal = () => {
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      htmlEl.style.overflow = prevHtmlOverflow;
-      bodyEl.style.overflow = prevBodyOverflow;
-      htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isAuthModalOpen, closeAuthModal]);

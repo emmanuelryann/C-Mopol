@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, navigate } from '@reach/router';
 import { useAuth } from '../../context/AuthContext';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { ConfirmLogoutModal } from '../common/ConfirmLogoutModal';
 import { LogoBrand, Icons } from './HomeSVGs';
 
@@ -8,6 +9,19 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
   const { user, logout, openAuthModal } = useAuth();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  useBodyScrollLock(isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen && !isLogoutModalOpen) return null;
 
@@ -37,7 +51,13 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
   return (
     <>
       {isOpen && (
-        <div className="mobile-drawer-overlay" onClick={onClose}>
+        <div
+          className="mobile-drawer-overlay"
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile Navigation Menu"
+        >
           <aside className="mobile-drawer-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="mobile-drawer-header">
               <LogoBrand size="2rem" />

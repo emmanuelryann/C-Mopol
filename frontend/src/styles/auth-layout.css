@@ -64,9 +64,11 @@
   transition: all var(--transition-fast);
 }
 
-.auth-back-nav-btn:hover {
-  color: var(--color-text-main);
-  background-color: #F3F4F6;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .auth-back-nav-btn:hover {
+    color: var(--color-text-main);
+    background-color: #F3F4F6;
+  }
 }
 
 /* Centered Sunburst Logo */
@@ -127,6 +129,8 @@
   justify-content: center;
   padding: clamp(1rem, 3vh, 2rem) 1rem;
   overflow-y: auto;
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 
 .auth-modal-dialog {
@@ -134,6 +138,9 @@
   width: min(94vw, 29.5rem);
   max-height: 92vh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   background-color: #FFFFFF;
   border-radius: 1.125rem;
   border: 0.0625rem solid #E2E8F0;
@@ -160,7 +167,9 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.auth-modal-close-btn:hover {
-  background-color: #E2E8F0;
-  color: #0B1B33;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .auth-modal-close-btn:hover {
+    background-color: #E2E8F0;
+    color: #0B1B33;
+  }
 }

@@ -8,6 +8,7 @@
   display: flex;
   flex-direction: column;
   background-color: #F4F6F9;
+  overflow-x: clip;
 }
 
 .account-shell-main {
@@ -106,9 +107,11 @@
   border-left: 0.1875rem solid transparent;
 }
 
-.account-sidebar-link:hover {
-  background-color: #F8FAFC;
-  color: #0B1B33;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .account-sidebar-link:hover {
+    background-color: #F8FAFC;
+    color: #0B1B33;
+  }
 }
 
 .account-sidebar-link.is-active {
@@ -134,8 +137,10 @@
   transition: color 0.15s ease;
 }
 
-.account-back-shop-link:hover {
-  color: #F57C00;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .account-back-shop-link:hover {
+    color: #F57C00;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -299,8 +304,10 @@
   transition: background-color 0.15s ease;
 }
 
-.account-btn-primary:hover {
-  background-color: #E65100;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .account-btn-primary:hover {
+    background-color: #E65100;
+  }
 }
 
 .account-btn-secondary {
@@ -319,9 +326,11 @@
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.account-btn-secondary:hover {
-  border-color: #0B1B33;
-  background-color: #F8FAFC;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .account-btn-secondary:hover {
+    border-color: #0B1B33;
+    background-color: #F8FAFC;
+  }
 }
 
 .account-btn-danger {
@@ -340,14 +349,16 @@
   transition: background-color 0.15s ease;
 }
 
-.account-btn-danger:hover {
-  background-color: #B91C1C;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .account-btn-danger:hover {
+    background-color: #B91C1C;
+  }
 }
 
 /* Address Cards Grid */
 .address-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: 1rem;
 }
 
@@ -426,8 +437,10 @@
   padding: 0;
 }
 
-.address-set-default-btn:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .address-set-default-btn:hover {
+    text-decoration: underline;
+  }
 }
 
 .address-delete-btn {
@@ -443,7 +456,7 @@
 /* Security Split Grid inside Profile */
 .profile-security-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: 1.5rem;
 }
 
@@ -494,9 +507,11 @@
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.pref-checkbox-row:hover {
-  border-color: #CBD5E1;
-  background-color: #F8FAFC;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .pref-checkbox-row:hover {
+    border-color: #CBD5E1;
+    background-color: #F8FAFC;
+  }
 }
 
 .pref-checkbox-row.is-checked {
@@ -558,9 +573,11 @@
   transition: all 0.15s ease;
 }
 
-.order-filter-tab:hover {
-  border-color: #0B1B33;
-  color: #0B1B33;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .order-filter-tab:hover {
+    border-color: #0B1B33;
+    color: #0B1B33;
+  }
 }
 
 .order-filter-tab.active {
@@ -705,7 +722,7 @@
    -------------------------------------------------------------------------- */
 @media (max-width: 56rem) {
   .account-shell-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .account-sidebar-card {
@@ -730,6 +747,25 @@
   }
 
   .account-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 36rem) {
+  .account-page-header .account-btn-primary {
+    width: 100%;
+  }
+
+  .order-meta-group {
+    gap: 0.875rem;
+  }
+
+  .order-item-row {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .order-item-price {
+    margin-left: auto;
   }
 }

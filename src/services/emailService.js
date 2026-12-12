@@ -343,7 +343,7 @@ class EmailService {
       </div>
 
       <p style="font-size: 13px; color: #EF4444; margin-top: 24px; font-weight: 500;">
-        ⚠️ If you did NOT initiate this password change, your account may have been compromised. Please contact support immediately at support@c.mopol-gh.com or +233 598 225 284.
+        ⚠️ If you did NOT initiate this password change, your account may have been compromised. Please contact support immediately at support@c-mopol-gh.com or +233 598 225 284.
       </p>
     `;
 
@@ -355,7 +355,7 @@ class EmailService {
         preheader: 'Your C-Mopol password was recently changed',
         content,
       }),
-      text: `Hello ${firstName},\n\nYour C-Mopol password has been changed successfully. All active sessions have been revoked.\n\nIf you did not make this change, please contact support immediately at support@c.mopol-gh.com or +233 598 225 284.`,
+      text: `Hello ${firstName},\n\nYour C-Mopol password has been changed successfully. All active sessions have been revoked.\n\nIf you did not make this change, please contact support immediately at support@c-mopol-gh.com or +233 598 225 284.`,
     });
   }
 

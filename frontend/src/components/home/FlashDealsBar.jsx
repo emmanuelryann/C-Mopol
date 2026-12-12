@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from '@reach/router';
 import { Icons } from './HomeSVGs';
+import catAudioImg from '../../assets/images/cat-audio.png';
 
 export const FlashDealsBar = () => {
   // Initial countdown values matching screenshot: 03 Days, 15 Hrs, 42 Mins, 18 Secs
@@ -85,7 +86,7 @@ export const FlashDealsBar = () => {
           </Link>
           <div className="flash-deals-mini-preview">
             <img
-              src="/images/cat-audio.png"
+              src={catAudioImg}
               alt="Featured Audio Deals"
               loading="lazy"
               style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}

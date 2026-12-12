@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from '@reach/router';
 import { useAuth } from '../../context/AuthContext';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { SunLogo } from './SunLogo';
 import { SideNav } from './SideNav';
 import { Overlay } from './Overlay';
@@ -8,6 +9,8 @@ import { Overlay } from './Overlay';
 export const Navbar = () => {
   const [isSideNavOpen, setIsSideNavOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
+
+  useBodyScrollLock(isSideNavOpen);
 
   let location = {};
   try {

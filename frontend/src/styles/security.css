@@ -33,7 +33,7 @@
 
 .security-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(clamp(18rem, 45vw, 32rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(18rem, 45vw, 32rem)), 1fr));
   gap: clamp(1.25rem, 2.5vw, 2rem);
   width: 100%;
 }
@@ -151,8 +151,10 @@
   flex-shrink: 0;
 }
 
-.session-revoke-btn:hover {
-  background: #FEF2F2 !important;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .session-revoke-btn:hover {
+    background: #FEF2F2 !important;
+  }
 }
 
 .security-sessions-loading,

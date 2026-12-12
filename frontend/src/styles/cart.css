@@ -86,9 +86,11 @@
   transition: color 0.15s ease;
 }
 
-.cart-continue-shopping-link:hover {
-  color: #F57C00;
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .cart-continue-shopping-link:hover {
+    color: #F57C00;
+    text-decoration: underline;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -96,7 +98,7 @@
    -------------------------------------------------------------------------- */
 .cart-layout-grid {
   display: grid;
-  grid-template-columns: 1.75fr 1fr;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
   gap: clamp(1.25rem, 2vw, 2rem);
   align-items: start;
 }
@@ -106,10 +108,12 @@
   flex-direction: column;
   gap: clamp(1rem, 1.5vw, 1.25rem);
   width: 100%;
+  min-width: 0;
 }
 
 .cart-summary-column {
   width: 100%;
+  min-width: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -195,6 +199,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-width: 0;
 }
 
 .cart-product-name {
@@ -204,10 +209,13 @@
   margin: 0 0 0.1875rem 0;
   text-decoration: none;
   transition: color 0.15s ease;
+  word-break: break-word;
 }
 
-.cart-product-name:hover {
-  color: #F57C00;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .cart-product-name:hover {
+    color: #F57C00;
+  }
 }
 
 .cart-product-variant {
@@ -276,9 +284,11 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.stepper-btn:hover:not(:disabled) {
-  background-color: #F1F5F9;
-  color: #0B1B33;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .stepper-btn:hover:not(:disabled) {
+    background-color: #F1F5F9;
+    color: #0B1B33;
+  }
 }
 
 .stepper-btn:disabled {
@@ -322,9 +332,11 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.cart-item-remove-btn:hover {
-  color: #EF4444;
-  background-color: #FEE2E2;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .cart-item-remove-btn:hover {
+    color: #EF4444;
+    background-color: #FEE2E2;
+  }
 }
 
 /* Empty Cart State */
@@ -376,8 +388,10 @@
   transition: background-color 0.15s ease;
 }
 
-.empty-cart-shop-btn:hover {
-  background-color: #EA580C;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .empty-cart-shop-btn:hover {
+    background-color: #EA580C;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -394,10 +408,12 @@
   align-items: center;
   gap: 0.5rem;
   max-width: 22rem;
+  flex-wrap: wrap;
 }
 
 .cart-coupon-input {
-  flex: 1;
+  flex: 1 1 10rem;
+  min-width: 0;
   background-color: #FFFFFF;
   border: 0.0625rem solid #CBD5E1;
   border-radius: 0.375rem;
@@ -424,9 +440,11 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.cart-coupon-apply-btn:hover {
-  background-color: #CBD5E1;
-  color: #0B1B33;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .cart-coupon-apply-btn:hover {
+    background-color: #CBD5E1;
+    color: #0B1B33;
+  }
 }
 
 .coupon-feedback-message {
@@ -597,6 +615,8 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .address-section-title {
@@ -614,8 +634,10 @@
   cursor: pointer;
 }
 
-.address-add-link:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .address-add-link:hover {
+    text-decoration: underline;
+  }
 }
 
 .address-select-wrap {
@@ -680,10 +702,12 @@
   transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.btn-proceed-checkout:hover:not(:disabled) {
-  background-color: #EA580C;
-  transform: translateY(-0.0625rem);
-  box-shadow: 0 0.375rem 1rem rgba(245, 124, 0, 0.3);
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .btn-proceed-checkout:hover:not(:disabled) {
+    background-color: #EA580C;
+    transform: translateY(-0.0625rem);
+    box-shadow: 0 0.375rem 1rem rgba(245, 124, 0, 0.3);
+  }
 }
 
 .btn-proceed-checkout:disabled {
@@ -707,7 +731,7 @@
 /* Tablet Breakpoint */
 @media (max-width: 60rem) {
   .cart-layout-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 }
@@ -719,7 +743,7 @@
   }
 
   .cart-item-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.875rem;
     position: relative;
     padding-bottom: 1.25rem;
@@ -755,5 +779,11 @@
 
   .cart-coupon-form {
     max-width: 100%;
+  }
+}
+
+@media (max-width: 24rem) {
+  .delivery-toggle-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
