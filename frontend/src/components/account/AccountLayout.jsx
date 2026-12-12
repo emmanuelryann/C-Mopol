@@ -32,8 +32,15 @@ export const AccountLayout = ({ activeTab = 'profile', children }) => {
       </div>
 
       <main className="account-shell-main">
+        <div className="account-topbar-row">
+          <Link to="/" className="account-back-shop-link">
+            <span aria-hidden="true">←</span>
+            <span>Back to Store</span>
+          </Link>
+        </div>
+
         <div className="account-shell-grid">
-          {/* Left Sidebar matching Account Dropdown Links */}
+          {/* Account Header & Horizontal Navigation Tabs across all screens */}
           <aside className="account-sidebar-card" aria-label="Account Navigation">
             <div className="account-sidebar-user">
               <div className="account-user-avatar">{initials}</div>
@@ -43,7 +50,7 @@ export const AccountLayout = ({ activeTab = 'profile', children }) => {
               </div>
             </div>
 
-            <nav className="account-sidebar-nav">
+            <nav className="account-sidebar-nav" role="tablist" aria-label="Account Sections">
               {sidebarItems.map((item) => {
                 const IconComponent = item.icon;
                 const isActive = activeTab === item.key;
@@ -55,7 +62,7 @@ export const AccountLayout = ({ activeTab = 'profile', children }) => {
                     aria-current={isActive ? 'page' : undefined}
                   >
                     <IconComponent
-                      size="1.125rem"
+                      size="1.0625rem"
                       color={isActive ? '#F57C00' : '#475569'}
                     />
                     <span>{item.label}</span>
@@ -63,15 +70,9 @@ export const AccountLayout = ({ activeTab = 'profile', children }) => {
                 );
               })}
             </nav>
-
-            <div className="account-sidebar-footer">
-              <Link to="/" className="account-back-shop-link">
-                <span>← Back to Store</span>
-              </Link>
-            </div>
           </aside>
 
-          {/* Right Main Content Panel */}
+          {/* Main Content Panel */}
           <section className="account-content-col">{children}</section>
         </div>
       </main>

@@ -453,7 +453,7 @@ export const ProfilePage = () => {
               setShowAddAddress((prev) => !prev);
             }}
           >
-            {showAddAddress ? 'Close Form' : '+ Add New Address'}
+            {showAddAddress ? 'Close Form' : 'Add New Address'}
           </button>
         </div>
 
@@ -618,7 +618,7 @@ export const ProfilePage = () => {
               fontSize: '0.875rem',
             }}
           >
-            No delivery addresses saved yet. Click <strong>+ Add New Address</strong> to add one.
+            No delivery addresses saved yet. Click <strong>Add New Address</strong> to add one.
           </div>
         ) : (
           <div className="address-cards-grid">

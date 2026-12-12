@@ -29,7 +29,7 @@ export const ConfirmLogoutModal = ({ isOpen, onClose, onConfirm, isLoading = fal
         </h2>
 
         <p className="modal-dialog-desc">
-          Are you sure you want to sign out of your account? You will need to sign in again to access your profile and saved preferences.
+          Are you sure you want to sign out of your account?
         </p>
 
         <div className="modal-actions-row">

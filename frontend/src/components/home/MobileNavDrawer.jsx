@@ -66,7 +66,20 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
               </button>
             </div>
 
-            {/* User Auth Card */}
+            {/* Navigation Links */}
+            <nav className="mobile-drawer-nav">
+              <span className="mobile-drawer-nav-title">Categories & Explore</span>
+              <div className="mobile-drawer-links-list">
+                {navLinks.map((item, idx) => (
+                  <Link key={idx} to={item.path} className="mobile-drawer-link" onClick={onClose}>
+                    <span>{item.label}</span>
+                    <span className="mobile-link-arrow">→</span>
+                  </Link>
+                ))}
+              </div>
+            </nav>
+
+            {/* User Auth Card (positioned below links at the bottom) */}
             <div className="mobile-drawer-auth-card">
               {user ? (
                 <Link to="/profile" className="mobile-drawer-auth-btn" onClick={onClose}>
@@ -134,19 +147,6 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
                 </button>
               )}
             </div>
-
-            {/* Navigation Links */}
-            <nav className="mobile-drawer-nav">
-              <span className="mobile-drawer-nav-title">Categories & Explore</span>
-              <div className="mobile-drawer-links-list">
-                {navLinks.map((item, idx) => (
-                  <Link key={idx} to={item.path} className="mobile-drawer-link" onClick={onClose}>
-                    <span>{item.label}</span>
-                    <span className="mobile-link-arrow">→</span>
-                  </Link>
-                ))}
-              </div>
-            </nav>
 
             {/* Help Contact */}
             <div className="mobile-drawer-footer">
