@@ -48,7 +48,7 @@ jobs:
         run: |
           rsync -az \
             --exclude='.env' \
-            --exclude='.env.*'
+            --exclude='.env.*' \
             --exclude='node_modules/' \
             --exclude='.git/' \
             --exclude='frontend/dist/' \
