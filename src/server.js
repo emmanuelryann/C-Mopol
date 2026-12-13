@@ -40,8 +40,12 @@ app.disable('x-powered-by');
 // Trust reverse proxy (enables proper client IP resolution for rate limiters behind Nginx/Render/Heroku)
 app.set('trust proxy', 1);
 
-// Security headers
-app.use(helmet());
+// Security headers (allow Google OAuth popups to communicate back via postMessage)
+app.use(
+  helmet({
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+  }),
+);
 
 // CORS configuration (supports comma-separated allowlist for root + www subdomains)
 app.use(
