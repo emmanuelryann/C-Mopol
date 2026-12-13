@@ -102,16 +102,15 @@ export const AdminOverviewSection = ({ onNavigateTab }) => {
           </button>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem' }}>
+        <div className="admin-fulfillment-pills">
           {['pending', 'processing', 'shipped', 'delivered', 'cancelled', 'failed'].map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => onNavigateTab('orders')}
-              className="admin-pill pill-gray"
-              style={{ cursor: 'pointer', padding: '0.375rem 0.875rem', fontSize: '0.75rem', border: '0.0625rem solid #CBD5E1' }}
+              className="admin-pill pill-gray admin-fulfillment-pill-btn"
             >
-              {st}: <strong style={{ marginLeft: '0.25rem' }}>{breakdown[st] || 0}</strong>
+              {st}: <strong>{breakdown[st] || 0}</strong>
             </button>
           ))}
         </div>

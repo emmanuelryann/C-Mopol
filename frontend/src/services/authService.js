@@ -17,6 +17,21 @@ export const authService = {
     });
   },
 
+  // Fetch public Google Client ID from server if not baked into Vite env
+  getGoogleConfig: async () => {
+    return request('/api/v1/auth/google/config', {
+      method: 'GET',
+    });
+  },
+
+  // Sign in or sign up with Google OAuth token/credential
+  loginWithGoogle: async (payload) => {
+    return request('/api/v1/auth/google', {
+      method: 'POST',
+      body: payload,
+    });
+  },
+
   // Log out current session
   logout: async () => {
     try {

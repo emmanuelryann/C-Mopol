@@ -8,15 +8,22 @@ export const CategoryPagination = ({ currentPage = 1, totalPages = 5, onPageChan
     pages.push(i);
   }
 
+  const changePage = (nextPage) => {
+    onPageChange(nextPage);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+    }
+  };
+
   const handlePrev = () => {
     if (currentPage > 1) {
-      onPageChange(currentPage - 1);
+      changePage(currentPage - 1);
     }
   };
 
   const handleNext = () => {
     if (currentPage < totalPages) {
-      onPageChange(currentPage + 1);
+      changePage(currentPage + 1);
     }
   };
 
@@ -42,7 +49,7 @@ export const CategoryPagination = ({ currentPage = 1, totalPages = 5, onPageChan
             <button
               type="button"
               className={`pagination-btn pagination-num ${currentPage === p ? 'active' : ''}`}
-              onClick={() => onPageChange(p)}
+              onClick={() => changePage(p)}
               aria-current={currentPage === p ? 'page' : undefined}
             >
               {p}

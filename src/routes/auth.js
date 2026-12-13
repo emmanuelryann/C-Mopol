@@ -25,6 +25,7 @@ import {
   validate,
   createUser,
   loginUser,
+  googleAuthSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,
@@ -425,6 +426,137 @@ router.post('/login', authLoginLimiter, validate(loginUser), async (req, res, ne
     res.status(200).json({
       success: true,
       message: 'Login successful.',
+      user: {
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        isEmailVerified: Boolean(user.isEmailVerified),
+        preferences: normalizePreferences(user.preferences),
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Google OAuth Config (exposes public Google Client ID to frontend)
+router.get('/google/config', (req, res) => {
+  res.status(200).json({
+    success: true,
+    clientId: process.env.GOOGLE_CLIENT_ID?.trim() || '',
+  });
+});
+
+// Google OAuth Sign-In / Sign-Up
+router.post('/google', authLoginLimiter, validate(googleAuthSchema), async (req, res, next) => {
+  try {
+    const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+    if (!googleClientId) {
+      const error = new Error(
+        'Google Sign-In is not configured on the server yet. Please set GOOGLE_CLIENT_ID.',
+      );
+      error.statusCode = 503;
+      return next(error);
+    }
+
+    const { accessToken: googleAccessToken, credential } = req.body;
+    let googleProfile = null;
+
+    if (credential) {
+      const tokenRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`,
+      );
+      if (!tokenRes.ok) {
+        const error = new Error('Invalid or expired Google credential.');
+        error.statusCode = 401;
+        return next(error);
+      }
+      const tokenData = await tokenRes.json();
+      if (tokenData.aud !== googleClientId) {
+        const error = new Error('Google credential audience mismatch.');
+        error.statusCode = 401;
+        return next(error);
+      }
+      googleProfile = {
+        email: tokenData.email,
+        emailVerified: tokenData.email_verified === 'true' || tokenData.email_verified === true,
+        firstName: tokenData.given_name || tokenData.name?.split(' ')[0] || 'Customer',
+        lastName: tokenData.family_name || tokenData.name?.split(' ').slice(1).join(' ') || 'User',
+      };
+    } else if (googleAccessToken) {
+      const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${googleAccessToken}` },
+      });
+      if (!userInfoRes.ok) {
+        const error = new Error('Invalid or expired Google access token.');
+        error.statusCode = 401;
+        return next(error);
+      }
+      const userInfo = await userInfoRes.json();
+      googleProfile = {
+        email: userInfo.email,
+        emailVerified: Boolean(userInfo.email_verified),
+        firstName: userInfo.given_name || userInfo.name?.split(' ')[0] || 'Customer',
+        lastName: userInfo.family_name || userInfo.name?.split(' ').slice(1).join(' ') || 'User',
+      };
+    }
+
+    if (!googleProfile?.email || !googleProfile.emailVerified) {
+      const error = new Error('Your Google account email must be verified to sign in.');
+      error.statusCode = 400;
+      return next(error);
+    }
+
+    const normalizedEmail = googleProfile.email.trim().toLowerCase();
+    let user = await User.findOne({ email: normalizedEmail });
+
+    if (user) {
+      if (['admin', 'super_admin'].includes(user.role)) {
+        const error = new Error('Administrator accounts must sign in through the Admin Portal.');
+        error.statusCode = 403;
+        return next(error);
+      }
+
+      if (user.status !== 'active') {
+        const error = new Error('Your account has been suspended or deleted.');
+        error.statusCode = 403;
+        return next(error);
+      }
+
+      if (!user.isEmailVerified) {
+        user.isEmailVerified = true;
+      }
+    } else {
+      const randomPassword = crypto.randomBytes(32).toString('hex') + 'A1!';
+      user = await User.create({
+        firstName: googleProfile.firstName.trim(),
+        lastName: googleProfile.lastName.trim() || 'User',
+        email: normalizedEmail,
+        password: randomPassword,
+        role: 'customer',
+        isEmailVerified: true,
+        status: 'active',
+      });
+      await PendingRegistration.deleteMany({ email: normalizedEmail });
+    }
+
+    const refreshToken = generateRefreshToken(user._id);
+    const session = await createOrUpdateSession(user._id, hashToken(refreshToken), req);
+    const accessToken = generateAccessToken(user._id, session._id);
+
+    user.lastLogin = new Date();
+    user.failedLoginAttempts = 0;
+    user.lockUntil = null;
+    await user.save();
+
+    setCookies(res, accessToken, refreshToken);
+
+    res.status(200).json({
+      success: true,
+      message: 'Signed in with Google successfully.',
       user: {
         _id: user._id,
         firstName: user.firstName,

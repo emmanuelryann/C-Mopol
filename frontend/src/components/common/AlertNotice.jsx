@@ -6,7 +6,7 @@ export const AlertNotice = ({
   message,
   onClose,
   autoDismiss = true,
-  duration = 4500,
+  duration = 2500,
 }) => {
   useEffect(() => {
     if (!message || !onClose || !autoDismiss || duration <= 0) return;

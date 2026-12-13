@@ -66,6 +66,11 @@ const loginUser = Joi.object({
   portal: Joi.string().valid('admin', 'storefront').optional(),
 });
 
+const googleAuthSchema = Joi.object({
+  accessToken: Joi.string().trim().optional(),
+  credential: Joi.string().trim().optional(),
+}).or('accessToken', 'credential');
+
 const forgotPasswordSchema = Joi.object({
   email: Joi.string().email().lowercase().trim().required(),
 });
@@ -286,6 +291,7 @@ export {
   createUser,
   updateUser,
   loginUser,
+  googleAuthSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,

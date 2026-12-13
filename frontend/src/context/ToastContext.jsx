@@ -16,7 +16,7 @@ export const ToastProvider = ({ children }) => {
   }, []);
 
   const showToast = useCallback(
-    (message, type = 'success', duration = 4000) => {
+    (message, type = 'success', duration = 2500) => {
       if (!message) return;
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       setToasts((prev) => [...prev.slice(-2), { id, message, type }]);
