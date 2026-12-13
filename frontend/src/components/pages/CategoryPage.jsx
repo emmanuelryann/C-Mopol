@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useCart } from '../../context/CartContext';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import productService from '../../services/productService';
 import { TopUtilityBar } from '../home/TopUtilityBar';
 import { MainHeader } from '../home/MainHeader';
@@ -68,6 +69,9 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug, location 
   // Cart & mobile drawer states
   const { addToCart, cartCount } = useCart();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+
+  useBodyScrollLock(isMobileFilterOpen);
 
   // Search & Filter & Sort states
   const [searchQuery, setSearchQuery] = useState(() => {
@@ -207,6 +211,12 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug, location 
     return result;
   }, [backendProducts, searchQuery, priceRange, selectedBrands, sortBy]);
 
+  const activeFilterCount =
+    (priceRange !== 'all' ? 1 : 0) +
+    selectedBrands.length +
+    selectedTypes.length +
+    selectedSpecs.length;
+
   // Pagination calculation
   const itemsPerPage = 9;
   const totalPages = Math.max(1, Math.ceil(filteredAndSortedProducts.length / itemsPerPage));
@@ -250,27 +260,31 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug, location 
             subtitle={categoryConfig.subtitle}
             sortBy={sortBy}
             onSortChange={setSortBy}
+            activeFilterCount={activeFilterCount}
+            onOpenMobileFilters={() => setIsMobileFilterOpen(true)}
           />
 
           {/* Main 2-Column Catalog Grid */}
           <div className="category-catalog-layout">
-            {/* Left Column: Filter Sidebar */}
-            <CategoryFilterSidebar
-              priceRange={priceRange}
-              onPriceRangeChange={setPriceRange}
-              brandsList={categoryConfig.brands}
-              selectedBrands={selectedBrands}
-              onBrandToggle={handleBrandToggle}
-              typeFilterLabel={categoryConfig.typeFilterLabel}
-              typesList={categoryConfig.types}
-              selectedTypes={selectedTypes}
-              onTypeToggle={handleTypeToggle}
-              specFilterLabel={categoryConfig.specFilterLabel}
-              specsList={categoryConfig.specs}
-              selectedSpecs={selectedSpecs}
-              onSpecToggle={handleSpecToggle}
-              onClearAll={handleClearAll}
-            />
+            {/* Left Column: Desktop Filter Sidebar */}
+            <div className="category-desktop-sidebar-wrap">
+              <CategoryFilterSidebar
+                priceRange={priceRange}
+                onPriceRangeChange={setPriceRange}
+                brandsList={categoryConfig.brands}
+                selectedBrands={selectedBrands}
+                onBrandToggle={handleBrandToggle}
+                typeFilterLabel={categoryConfig.typeFilterLabel}
+                typesList={categoryConfig.types}
+                selectedTypes={selectedTypes}
+                onTypeToggle={handleTypeToggle}
+                specFilterLabel={categoryConfig.specFilterLabel}
+                specsList={categoryConfig.specs}
+                selectedSpecs={selectedSpecs}
+                onSpecToggle={handleSpecToggle}
+                onClearAll={handleClearAll}
+              />
+            </div>
 
             {/* Right Column: Products Display (Always Grid) */}
             <section className="category-products-column" aria-label="Products Collection">
@@ -330,6 +344,68 @@ export const CategoryPage = ({ categoryKey = 'chargers', categorySlug, location 
         isOpen={isMobileNavOpen}
         onClose={() => setIsMobileNavOpen(false)}
       />
+
+      {/* Mobile Filters Bottom Sheet */}
+      <div
+        className={`mobile-filter-backdrop ${isMobileFilterOpen ? 'is-open' : ''}`}
+        onClick={() => setIsMobileFilterOpen(false)}
+        aria-hidden={!isMobileFilterOpen}
+      />
+      <div
+        className={`mobile-filter-sheet ${isMobileFilterOpen ? 'is-open' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Product Filters"
+      >
+        <div className="mobile-filter-sheet-head">
+          <h2 className="mobile-filter-sheet-title">Filters ({activeFilterCount})</h2>
+          <button
+            type="button"
+            className="mobile-filter-sheet-close"
+            onClick={() => setIsMobileFilterOpen(false)}
+            aria-label="Close filters"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div className="mobile-filter-sheet-body">
+          <CategoryFilterSidebar
+            inSheet
+            priceRange={priceRange}
+            onPriceRangeChange={setPriceRange}
+            brandsList={categoryConfig.brands}
+            selectedBrands={selectedBrands}
+            onBrandToggle={handleBrandToggle}
+            typeFilterLabel={categoryConfig.typeFilterLabel}
+            typesList={categoryConfig.types}
+            selectedTypes={selectedTypes}
+            onTypeToggle={handleTypeToggle}
+            specFilterLabel={categoryConfig.specFilterLabel}
+            specsList={categoryConfig.specs}
+            selectedSpecs={selectedSpecs}
+            onSpecToggle={handleSpecToggle}
+            onClearAll={handleClearAll}
+          />
+        </div>
+
+        <div className="mobile-filter-sheet-footer">
+          <button
+            type="button"
+            className="mobile-filter-clear-btn"
+            onClick={handleClearAll}
+          >
+            Clear All
+          </button>
+          <button
+            type="button"
+            className="mobile-filter-apply-btn"
+            onClick={() => setIsMobileFilterOpen(false)}
+          >
+            Apply Filters
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

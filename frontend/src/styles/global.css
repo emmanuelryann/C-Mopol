@@ -159,12 +159,18 @@ a:focus-visible {
   }
 }
 
-/* Prevent real mobile browser auto-zoom when focusing inputs */
+/* Prevent real mobile browser auto-zoom when focusing inputs, while keeping placeholders crisp */
 @media (max-width: 48rem) {
   input:not([type='checkbox']):not([type='radio']):not([type='file']),
   select,
   textarea {
     font-size: 1rem !important;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    font-size: 0.8125rem !important;
+    line-height: normal;
   }
 
   .sticky-header-container {

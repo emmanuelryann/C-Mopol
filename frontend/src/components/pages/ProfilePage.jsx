@@ -17,6 +17,7 @@ export const ProfilePage = () => {
 
   // ── 1. Editable Profile Info State (Connected to PATCH /api/v1/auth/profile) ──
   const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [isPasswordExpanded, setIsPasswordExpanded] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || '',
@@ -696,72 +697,111 @@ export const ProfilePage = () => {
         </div>
 
         <div className="profile-security-grid">
-          {/* Change Password Form */}
-          <div>
-            <h3 style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0B1B33', margin: '0 0 0.75rem 0' }}>
-              Change Password
-            </h3>
-
-            {passwordStatus.text && (
-              <div style={{ marginBottom: '0.75rem' }}>
-                <AlertNotice
-                  type={passwordStatus.type}
-                  message={passwordStatus.text}
-                  onClose={() => setPasswordStatus({ type: '', text: '' })}
-                />
+          {/* Collapsible Change Password Accordion */}
+          <div className="password-accordion-card">
+            <button
+              type="button"
+              className="password-accordion-trigger"
+              onClick={() => setIsPasswordExpanded((prev) => !prev)}
+              aria-expanded={isPasswordExpanded}
+              aria-controls="change-password-accordion-panel"
+            >
+              <div className="password-accordion-trigger-left">
+                <span className="password-accordion-lock-badge" aria-hidden="true">
+                  <svg
+                    width="1.125rem"
+                    height="1.125rem"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0B1B33"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </span>
+                <div className="password-accordion-text">
+                  <h3 className="password-accordion-title">Change Password</h3>
+                  <p className="password-accordion-sub">Update your account password</p>
+                </div>
               </div>
-            )}
-
-            <form onSubmit={handlePasswordSubmit} className="security-form">
-              <InputField
-                id="currentPassword"
-                name="currentPassword"
-                type="password"
-                label="Current Password"
-                placeholder="Enter current password"
-                value={passwordData.currentPassword}
-                onChange={(e) =>
-                  setPasswordData((prev) => ({ ...prev, currentPassword: e.target.value }))
-                }
-                required
-              />
-
-              <InputField
-                id="newPassword"
-                name="newPassword"
-                type="password"
-                label="New Password"
-                placeholder="Min 8 chars, uppercase, number & symbol"
-                value={passwordData.newPassword}
-                onChange={(e) =>
-                  setPasswordData((prev) => ({ ...prev, newPassword: e.target.value }))
-                }
-                required
-                helperText="Must contain at least 8 characters, an uppercase letter, a number, and a symbol"
-              />
-
-              <InputField
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                label="Confirm New Password"
-                placeholder="Repeat new password"
-                value={passwordData.confirmPassword}
-                onChange={(e) =>
-                  setPasswordData((prev) => ({ ...prev, confirmPassword: e.target.value }))
-                }
-                required
-              />
-
-              <Button
-                type="submit"
-                variant="primary"
-                isLoading={changePasswordMutation.isPending}
-                disabled={!isAuthenticated}
+              <span
+                className={`password-accordion-chevron ${isPasswordExpanded ? 'is-expanded' : ''}`}
+                aria-hidden="true"
               >
-                {isAuthenticated ? 'Update Password' : 'Sign in to Change Password'}
-              </Button>
-            </form>
+                <Icons.ChevronDown size="1rem" color="#475569" />
+              </span>
+            </button>
+
+            <div
+              id="change-password-accordion-panel"
+              className={`password-accordion-body ${isPasswordExpanded ? 'is-open' : ''}`}
+            >
+              <div className="password-accordion-inner">
+                {passwordStatus.text && (
+                  <div style={{ marginBottom: '0.75rem' }}>
+                    <AlertNotice
+                      type={passwordStatus.type}
+                      message={passwordStatus.text}
+                      onClose={() => setPasswordStatus({ type: '', text: '' })}
+                    />
+                  </div>
+                )}
+
+                <form onSubmit={handlePasswordSubmit} className="security-form">
+                  <InputField
+                    id="currentPassword"
+                    name="currentPassword"
+                    type="password"
+                    label="Current Password"
+                    placeholder="Enter current password"
+                    value={passwordData.currentPassword}
+                    onChange={(e) =>
+                      setPasswordData((prev) => ({ ...prev, currentPassword: e.target.value }))
+                    }
+                    required
+                  />
+
+                  <InputField
+                    id="newPassword"
+                    name="newPassword"
+                    type="password"
+                    label="New Password"
+                    placeholder="Min 8 chars, uppercase, number & symbol"
+                    value={passwordData.newPassword}
+                    onChange={(e) =>
+                      setPasswordData((prev) => ({ ...prev, newPassword: e.target.value }))
+                    }
+                    required
+                    helperText="Must contain at least 8 characters, an uppercase letter, a number, and a symbol"
+                  />
+
+                  <InputField
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    type="password"
+                    label="Confirm New Password"
+                    placeholder="Repeat new password"
+                    value={passwordData.confirmPassword}
+                    onChange={(e) =>
+                      setPasswordData((prev) => ({ ...prev, confirmPassword: e.target.value }))
+                    }
+                    required
+                  />
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    isLoading={changePasswordMutation.isPending}
+                    disabled={!isAuthenticated}
+                  >
+                    {isAuthenticated ? 'Update Password' : 'Sign in to Change Password'}
+                  </Button>
+                </form>
+              </div>
+            </div>
           </div>
 
           {/* Active Sessions List */}

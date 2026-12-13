@@ -1,7 +1,18 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { AlertCircleIcon, CheckIcon } from '../components/common/Icons';
 
-const ToastContext = createContext(null);
+// Reuse the same Context instance across Vite HMR reloads so mounted consumers never lose the provider
+const CONTEXT_KEY = '__CMOPOL_TOAST_CONTEXT__';
+const ToastContext =
+  (typeof globalThis !== 'undefined' && globalThis[CONTEXT_KEY]) || createContext(null);
+if (typeof globalThis !== 'undefined' && !globalThis[CONTEXT_KEY]) {
+  globalThis[CONTEXT_KEY] = ToastContext;
+}
+
+const NOOP_TOAST = {
+  showToast: () => {},
+  dismissToast: () => {},
+};
 
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
@@ -73,10 +84,7 @@ export const ToastProvider = ({ children }) => {
 
 export const useToast = () => {
   const ctx = useContext(ToastContext);
-  if (!ctx) {
-    throw new Error('useToast must be used within a ToastProvider');
-  }
-  return ctx;
+  return ctx || NOOP_TOAST;
 };
 
 export default ToastContext;

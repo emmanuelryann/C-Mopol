@@ -466,6 +466,94 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: 1.5rem;
+  align-items: start;
+}
+
+/* Collapsible Change Password Accordion */
+.password-accordion-card {
+  border: 0.0625rem solid #E2E8F0;
+  border-radius: 0.625rem;
+  background-color: #F8FAFC;
+  overflow: hidden;
+}
+
+.password-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  background-color: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+}
+
+.password-accordion-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.password-accordion-lock-badge {
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.5rem;
+  background-color: #F1F5F9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.password-accordion-text {
+  min-width: 0;
+}
+
+.password-accordion-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #0B1B33;
+  margin: 0;
+}
+
+.password-accordion-sub {
+  font-size: 0.75rem;
+  color: #64748B;
+  margin: 0.125rem 0 0 0;
+}
+
+.password-accordion-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.password-accordion-chevron.is-expanded {
+  transform: rotate(180deg);
+}
+
+.password-accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.password-accordion-body.is-open {
+  grid-template-rows: 1fr;
+}
+
+.password-accordion-inner {
+  overflow: hidden;
+  padding: 0 1rem;
+}
+
+.password-accordion-body.is-open .password-accordion-inner {
+  padding: 1rem;
+  border-top: 0.0625rem solid #E2E8F0;
 }
 
 /* Danger Zone Card */

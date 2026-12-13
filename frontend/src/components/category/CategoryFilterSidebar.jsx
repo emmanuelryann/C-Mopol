@@ -15,6 +15,7 @@ export const CategoryFilterSidebar = ({
   selectedSpecs = [],
   onSpecToggle,
   onClearAll,
+  inSheet = false,
 }) => {
   const priceOptions = [
     { id: 'all', label: 'All Prices' },
@@ -25,10 +26,15 @@ export const CategoryFilterSidebar = ({
   ];
 
   return (
-    <aside className="category-filter-sidebar" aria-label="Product Filters">
-      <div className="filter-sidebar-header">
-        <h2 className="filter-sidebar-title">Filters</h2>
-      </div>
+    <aside
+      className={inSheet ? 'category-filter-sheet-content' : 'category-filter-sidebar'}
+      aria-label="Product Filters"
+    >
+      {!inSheet && (
+        <div className="filter-sidebar-header">
+          <h2 className="filter-sidebar-title">Filters</h2>
+        </div>
+      )}
 
       {/* 1. Price Range (Radio Group) */}
       <div className="filter-group">
@@ -114,17 +120,19 @@ export const CategoryFilterSidebar = ({
         </div>
       )}
 
-      {/* Clear All Action */}
-      <div className="filter-clear-wrap">
-        <button
-          type="button"
-          className="filter-clear-all-btn"
-          onClick={onClearAll}
-          aria-label="Clear all applied filters"
-        >
-          Clear All
-        </button>
-      </div>
+      {/* Clear All Action (desktop sidebar only; bottom sheet has sticky footer) */}
+      {!inSheet && (
+        <div className="filter-clear-wrap">
+          <button
+            type="button"
+            className="filter-clear-all-btn"
+            onClick={onClearAll}
+            aria-label="Clear all applied filters"
+          >
+            Clear All
+          </button>
+        </div>
+      )}
     </aside>
   );
 };
