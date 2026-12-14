@@ -1,6 +1,32 @@
 import dotenv from 'dotenv';
 dotenv.config();
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { Resend } from 'resend';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '../..');
+
+const loadLogoBuffer = () => {
+  const candidates = [
+    path.join(ROOT_DIR, 'frontend/public/logo.png'),
+    path.join(ROOT_DIR, 'frontend/src/assets/logo.png'),
+  ];
+  for (const filePath of candidates) {
+    try {
+      if (fs.existsSync(filePath)) {
+        return fs.readFileSync(filePath);
+      }
+    } catch {
+      // Try next path
+    }
+  }
+  return null;
+};
+
+const LOGO_BUFFER = loadLogoBuffer();
 
 // Default sender address (Resend provides onboarding@resend.dev for testing before domain verification)
 const DEFAULT_FROM = process.env.EMAIL_FROM || 'C-Mopol <onboarding@resend.dev>';
@@ -65,13 +91,25 @@ class EmailService {
       const fromAddress = process.env.EMAIL_FROM || from || DEFAULT_FROM;
       const recipientList = Array.isArray(to) ? to : [to];
 
-      const response = await client.emails.send({
+      const emailPayload = {
         from: fromAddress,
         to: recipientList,
         subject,
         html,
         text,
-      });
+      };
+
+      if (LOGO_BUFFER) {
+        emailPayload.attachments = [
+          {
+            filename: 'logo.png',
+            content: LOGO_BUFFER,
+            contentId: 'cmopol-logo',
+          },
+        ];
+      }
+
+      const response = await client.emails.send(emailPayload);
 
       if (response.error) {
         console.error('❌ Resend API Error:', response.error);
@@ -234,7 +272,7 @@ class EmailService {
   <div class="wrapper">
     <div class="container">
       <div class="header">
-        <img class="logo-badge" src="${FRONTEND_URL}/logo.png" alt="C.mopol GH Logo" style="object-fit: contain;" />
+        <img class="logo-badge" src="${LOGO_BUFFER ? 'cid:cmopol-logo' : `${FRONTEND_URL}/logo.png`}" alt="C.mopol GH Logo" style="object-fit: contain;" />
         <h2 class="brand-title">C-Mopol</h2>
       </div>
       <div class="body-content">
@@ -339,7 +377,7 @@ class EmailService {
       </div>
 
       <div class="btn-container">
-        <a href="${FRONTEND_URL}/login" class="btn">Sign In to Your Account</a>
+        <a href="${FRONTEND_URL}" class="btn">Sign In to Your Account</a>
       </div>
 
       <p style="font-size: 13px; color: #EF4444; margin-top: 24px; font-weight: 500;">
@@ -364,31 +402,33 @@ class EmailService {
    */
   async sendWelcomeEmail({ to, firstName = 'there' }) {
     const content = `
-      <h1 class="h1">Welcome to C-Mopol!</h1>
-      <p class="subtitle">Hello ${firstName}, we're thrilled to have you join our platform.</p>
+      <h1 class="h1">Welcome to C-Mopol GH!</h1>
+      <p style="font-size: 15px; color: #111827; text-align: center; line-height: 1.6; margin: 0 0 14px 0;">
+        Hello ${firstName}, we're thrilled to have you join C-Mopol GH — your trusted hub for authentic mobile accessories and tech gadgets in Ghana.
+      </p>
 
-      <p style="font-size: 15px; color: #4B5563; line-height: 1.6;">
-        Explore carefully curated collections, streamlined shopping, and hardened account security built for the modern lifestyle.
+      <p style="font-size: 15px; color: #111827; text-align: center; line-height: 1.6; margin: 0 0 24px 0;">
+        Shop genuine fast chargers, high-capacity power banks, wireless audio, gaming gear, and durable cables with fast nationwide delivery.
       </p>
 
       <div class="btn-container">
-        <a href="${FRONTEND_URL}/profile" class="btn">Explore Your Profile</a>
+        <a href="${FRONTEND_URL}" class="btn">Start Shopping</a>
       </div>
 
-      <p style="font-size: 13px; color: #6B7280; text-align: center;">
-        Need help? Reply directly to this email or visit our help center anytime.
+      <p style="font-size: 13px; color: #6B7280; text-align: center; margin-top: 20px;">
+        Need help choosing an accessory? Reply to this email or call +233 598 225 284 anytime.
       </p>
     `;
 
     return this.send({
       to,
-      subject: 'Welcome to C-Mopol!',
+      subject: 'Welcome to C-Mopol GH!',
       html: this._wrapTemplate({
-        title: 'Welcome to C-Mopol',
-        preheader: 'Welcome to your new C-Mopol account',
+        title: 'Welcome to C-Mopol GH',
+        preheader: 'Welcome to C-Mopol GH — your mobile accessory hub',
         content,
       }),
-      text: `Hello ${firstName},\n\nWelcome to C-Mopol! We are thrilled to have you with us.\n\nVisit your account: ${FRONTEND_URL}/dashboard`,
+      text: `Hello ${firstName},\n\nWelcome to C-Mopol GH — your trusted hub for authentic mobile accessories and tech gadgets in Ghana.\n\nShop genuine fast chargers, power banks, wireless audio, gaming gear, and cables with fast nationwide delivery: ${FRONTEND_URL}\n\nNeed help? Reply to this email or call +233 598 225 284.`,
     });
   }
 

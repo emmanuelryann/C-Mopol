@@ -843,6 +843,21 @@
     width: 100%;
   }
 
+  .orders-filter-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .order-filter-tab {
+    width: 100%;
+    text-align: center;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
   .order-meta-group {
     gap: 0.875rem;
   }

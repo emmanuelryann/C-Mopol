@@ -15,8 +15,23 @@ export const VerifyEmailForm = ({ showUseAnotherAccount = true, onVerified = nul
     setUnverifiedEmail,
     setAuthModalView,
   } = useAuth();
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const urlCode = new URLSearchParams(window.location.search).get('code');
+      return urlCode ? urlCode.trim().toUpperCase().slice(0, 6) : '';
+    }
+    return '';
+  });
   const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const urlEmail = params.get('email');
+    if (urlEmail && !unverifiedEmail) {
+      setUnverifiedEmail(urlEmail.trim().toLowerCase());
+    }
+  }, [unverifiedEmail, setUnverifiedEmail]);
 
   const storageKey = `c_mopol_resend_cooldown_${(unverifiedEmail || 'default').toLowerCase()}`;
 

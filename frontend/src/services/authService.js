@@ -51,11 +51,11 @@ export const authService = {
     });
   },
 
-  // Update logged-in user's profile information (firstName, lastName, phone)
-  updateProfile: async ({ firstName, lastName, phone }) => {
+  // Update logged-in user's profile information (firstName, lastName, email, phone)
+  updateProfile: async ({ firstName, lastName, email, phone }) => {
     return request('/api/v1/auth/profile', {
       method: 'PATCH',
-      body: { firstName, lastName, phone },
+      body: { firstName, lastName, email, phone },
     });
   },
 

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import authService from '../../services/authService';
+import { SUPPORTED_LANGUAGES, applyGoogleTranslateLanguage } from '../../utils/googleTranslate';
 import { AccountLayout } from '../account/AccountLayout';
 import { AlertNotice } from '../common/AlertNotice';
 import { Icons } from '../home/HomeSVGs';
@@ -23,6 +25,7 @@ const DEFAULT_PREFERENCES = {
 
 export const PreferencesPage = () => {
   const { user, setUser, isAuthenticated } = useAuth();
+  const { showToast } = useToast();
   const [isLoadingPrefs, setIsLoadingPrefs] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -149,10 +152,10 @@ export const PreferencesPage = () => {
       if (user && setUser) {
         setUser({ ...user, preferences: updatedPrefs });
       }
-      setSaveNotice({
-        type: 'success',
-        text: res?.message || 'Your preferences have been saved.',
-      });
+      applyGoogleTranslateLanguage(updatedPrefs.language);
+      const msg = res?.message || 'Your preferences have been saved.';
+      setSaveNotice({ type: 'success', text: msg });
+      showToast(msg, 'success');
     } catch (err) {
       setSaveNotice({
         type: 'error',
@@ -210,12 +213,17 @@ export const PreferencesPage = () => {
                 id="pref-language"
                 className="account-select-input"
                 value={prefs.language}
-                onChange={(e) => setPrefs((p) => ({ ...p, language: e.target.value }))}
+                onChange={(e) => {
+                  const nextLang = e.target.value;
+                  setPrefs((p) => ({ ...p, language: nextLang }));
+                  applyGoogleTranslateLanguage(nextLang);
+                }}
               >
-                <option value="en-GH">English (Ghana)</option>
-                <option value="en-US">English (International)</option>
-                <option value="fr">French (Français)</option>
-                <option value="tw">Twi (Akan)</option>
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.label}
+                  </option>
+                ))}
               </select>
             </div>
 

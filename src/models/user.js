@@ -86,7 +86,7 @@ const userSchema = new mongoose.Schema(
     preferences: {
       language: {
         type: String,
-        enum: ['en-GH', 'en-US', 'fr', 'tw'],
+        trim: true,
         default: 'en-GH',
       },
       notifications: {

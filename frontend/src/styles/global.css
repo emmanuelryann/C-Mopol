@@ -106,12 +106,32 @@ input {
   outline: none;
 }
 
-/* Accessible focus ring */
+/* Accessible focus ring (buttons & links only; inputs use border-color so no double border appears) */
 button:focus-visible,
-input:focus-visible,
 a:focus-visible {
   outline: 0.125rem solid var(--color-brand-orange);
   outline-offset: 0.125rem;
+}
+
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none !important;
+  border-color: var(--color-brand-orange) !important;
+}
+
+/* Hide Google Translate top banner bar so it never shifts the sticky header */
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+body > .skiptranslate {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
 }
 
 /* ==========================================================================

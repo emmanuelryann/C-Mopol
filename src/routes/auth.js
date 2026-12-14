@@ -512,6 +512,7 @@ router.post('/google', authLoginLimiter, validate(googleAuthSchema), async (req,
 
     const normalizedEmail = googleProfile.email.trim().toLowerCase();
     let user = await User.findOne({ email: normalizedEmail });
+    let isNewGoogleUser = false;
 
     if (user) {
       if (['admin', 'super_admin'].includes(user.role)) {
@@ -541,6 +542,7 @@ router.post('/google', authLoginLimiter, validate(googleAuthSchema), async (req,
         status: 'active',
       });
       await PendingRegistration.deleteMany({ email: normalizedEmail });
+      isNewGoogleUser = true;
     }
 
     const refreshToken = generateRefreshToken(user._id);
@@ -553,6 +555,15 @@ router.post('/google', authLoginLimiter, validate(googleAuthSchema), async (req,
     await user.save();
 
     setCookies(res, accessToken, refreshToken);
+
+    if (isNewGoogleUser) {
+      emailService
+        .sendWelcomeEmail({
+          to: user.email,
+          firstName: user.firstName,
+        })
+        .catch((err) => console.error('Google welcome email error:', err.message));
+    }
 
     res.status(200).json({
       success: true,
@@ -698,22 +709,42 @@ router.get('/me', authenticate, async (req, res, next) => {
   }
 });
 
-// Edit Profile Information (firstName, lastName, phone)
+// Edit Profile Information (firstName, lastName, email, phone)
 router.patch(
   '/profile',
   authenticate,
   validate(updateProfileSchema),
   async (req, res, next) => {
     try {
-      const { firstName, lastName, phone } = req.body;
+      const { firstName, lastName, email, phone } = req.body;
+      const updatePayload = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phone: phone ? phone.trim() : null,
+      };
+
+      let emailChanged = false;
+      if (email) {
+        const normalizedEmail = email.trim().toLowerCase();
+        if (normalizedEmail !== req.user.email) {
+          const existing = await User.findOne({
+            email: normalizedEmail,
+            _id: { $ne: req.user._id },
+          });
+          if (existing) {
+            const error = new Error('This email address is already in use by another account.');
+            error.statusCode = 409;
+            return next(error);
+          }
+          updatePayload.email = normalizedEmail;
+          updatePayload.isEmailVerified = false;
+          emailChanged = true;
+        }
+      }
 
       const updatedUser = await User.findByIdAndUpdate(
         req.user._id,
-        {
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          phone: phone ? phone.trim() : null,
-        },
+        updatePayload,
         { new: true, runValidators: true },
       );
 
@@ -725,7 +756,9 @@ router.patch(
 
       res.status(200).json({
         success: true,
-        message: 'Profile information updated successfully.',
+        message: emailChanged
+          ? 'Profile updated. Please verify your new email address.'
+          : 'Profile information updated successfully.',
         user: {
           _id: updatedUser._id,
           firstName: updatedUser.firstName,

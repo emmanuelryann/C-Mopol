@@ -265,11 +265,14 @@ const updateProfileSchema = Joi.object({
   lastName: Joi.string().trim().min(1).max(50).required().messages({
     'string.empty': 'Last name is required.',
   }),
+  email: Joi.string().email().lowercase().trim().optional().messages({
+    'string.email': 'Please provide a valid email address.',
+  }),
   phone: Joi.string().trim().max(25).allow('', null),
 });
 
 const updatePreferencesSchema = Joi.object({
-  language: Joi.string().valid('en-GH', 'en-US', 'fr', 'tw'),
+  language: Joi.string().trim().min(2).max(15),
   notifications: Joi.object({
     orderUpdates: Joi.boolean(),
     priceDrops: Joi.boolean(),

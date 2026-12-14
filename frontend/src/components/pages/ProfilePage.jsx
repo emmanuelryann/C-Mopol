@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, navigate } from '@reach/router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import authService from '../../services/authService';
 import addressService from '../../services/addressService';
 import { AccountLayout } from '../account/AccountLayout';
@@ -13,6 +14,7 @@ import { ShieldCheckIcon, MonitorIcon, UserIcon, MailIcon } from '../common/Icon
 
 export const ProfilePage = () => {
   const { user, setUser, isAuthenticated, logout, openAuthModal } = useAuth();
+  const { showToast } = useToast();
   const queryClient = useQueryClient();
 
   // ── 1. Editable Profile Info State (Connected to PATCH /api/v1/auth/profile) ──
@@ -22,6 +24,7 @@ export const ProfilePage = () => {
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
+    email: user?.email || '',
     phone: user?.phone || '',
   });
   const [profileNotice, setProfileNotice] = useState({ type: '', text: '' });
@@ -31,6 +34,7 @@ export const ProfilePage = () => {
       setProfileForm({
         firstName: user.firstName || '',
         lastName: user.lastName || '',
+        email: user.email || '',
         phone: user.phone || '',
       });
     }
@@ -42,12 +46,17 @@ export const ProfilePage = () => {
       setProfileNotice({ type: 'error', text: 'First name and last name cannot be empty.' });
       return;
     }
+    if (!profileForm.email.trim() || !/\S+@\S+\.\S+/.test(profileForm.email.trim())) {
+      setProfileNotice({ type: 'error', text: 'Please enter a valid email address.' });
+      return;
+    }
 
     setIsSavingProfile(true);
     try {
       const res = await authService.updateProfile({
         firstName: profileForm.firstName.trim(),
         lastName: profileForm.lastName.trim(),
+        email: profileForm.email.trim().toLowerCase(),
         phone: profileForm.phone.trim(),
       });
 
@@ -56,10 +65,12 @@ export const ProfilePage = () => {
       }
 
       setIsEditingProfile(false);
+      const msg = res?.message || 'Profile information updated successfully.';
       setProfileNotice({
         type: 'success',
-        text: res?.message || 'Profile information updated successfully.',
+        text: msg,
       });
+      showToast(msg, 'success');
     } catch (err) {
       setProfileNotice({
         type: 'error',
@@ -388,9 +399,16 @@ export const ProfilePage = () => {
                 id="prof-email"
                 type="email"
                 className="account-text-input"
-                value={user?.email || ''}
-                disabled
+                value={isEditingProfile ? profileForm.email : (user?.email || '')}
+                onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))}
+                disabled={!isEditingProfile}
+                required
               />
+              {isEditingProfile && (
+                <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
+                  Changing your email will require re-verifying the new address.
+                </span>
+              )}
             </div>
 
             <div className="account-form-field">
@@ -417,6 +435,7 @@ export const ProfilePage = () => {
                   setProfileForm({
                     firstName: user?.firstName || '',
                     lastName: user?.lastName || '',
+                    email: user?.email || '',
                     phone: user?.phone || '',
                   });
                 }}

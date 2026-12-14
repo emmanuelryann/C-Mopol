@@ -7,6 +7,7 @@ import { FavoriteProvider } from './context/FavoriteContext';
 import { CartProvider } from './context/CartContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { AuthModal } from './components/auth/AuthModal';
+import { applyGoogleTranslateLanguage } from './utils/googleTranslate';
 
 const ScrollToTop = () => (
   <Location>
@@ -18,6 +19,23 @@ const ScrollToTopEffect = ({ pathname }) => {
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [pathname]);
+  return null;
+};
+
+const LanguageSync = () => {
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('c_mopol_preferences');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.language) {
+          applyGoogleTranslateLanguage(parsed.language);
+        }
+      }
+    } catch {
+      // Ignore storage error
+    }
+  }, []);
   return null;
 };
 
@@ -66,6 +84,7 @@ export const App = () => {
             <FavoriteProvider>
               <CartProvider>
                 <ScrollToTop />
+                <LanguageSync />
                 <div className="app-root-shell">
                   <div className="app-main-viewport">
                     <Router className="router-outlet-container">
@@ -82,6 +101,7 @@ export const App = () => {
                       <ProductDetailsPage path="/product" />
                       <ProductDetailsPage path="/product/:productId" />
                       <CartPage path="/cart" />
+                      <ProfileVerifyEmailPage path="/verify-email" />
                       <ProfileVerifyEmailPage path="/profile/verify-email" />
                       <ResetPasswordPage path="/reset-password" />
                       <ResetPasswordPage path="/reset-password/:token" />
