@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { Router, Location } from '@reach/router';
+import { Router, Location, navigate } from '@reach/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import { FavoriteProvider } from './context/FavoriteContext';
 import { CartProvider } from './context/CartContext';
@@ -72,7 +72,26 @@ import { OrdersPage } from './components/pages/OrdersPage';
 import { PreferencesPage } from './components/pages/PreferencesPage';
 import { FavoritesPage } from './components/pages/FavoritesPage';
 import { AdminPortalPage } from './components/pages/AdminPortalPage';
+import { TermsPage } from './components/pages/TermsPage';
+import { PrivacyPage } from './components/pages/PrivacyPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
+
+const ProtectedRoute = ({ component: Component, ...rest }) => {
+  const { isAuthenticated, isLoading, openAuthModal } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/', { replace: true });
+      openAuthModal('signup', 'Please create an account or sign in to access this page.');
+    }
+  }, [isLoading, isAuthenticated, openAuthModal]);
+
+  if (isLoading || !isAuthenticated) {
+    return null;
+  }
+
+  return <Component {...rest} />;
+};
 
 // Import CSS Styles from separate styles directory
 import './styles/global.css';
@@ -124,13 +143,15 @@ export const App = () => {
                       <ProductDetailsPage path="/product/:productId" />
                       <CartPage path="/cart" />
                       <ProfileVerifyEmailPage path="/verify-email" />
-                      <ProfileVerifyEmailPage path="/profile/verify-email" />
+                      <ProtectedRoute path="/profile/verify-email" component={ProfileVerifyEmailPage} />
                       <ResetPasswordPage path="/reset-password" />
                       <ResetPasswordPage path="/reset-password/:token" />
-                      <ProfilePage path="/profile" />
-                      <OrdersPage path="/orders" />
-                      <PreferencesPage path="/preferences" />
-                      <FavoritesPage path="/favorites" />
+                      <ProtectedRoute path="/profile" component={ProfilePage} />
+                      <ProtectedRoute path="/orders" component={OrdersPage} />
+                      <ProtectedRoute path="/preferences" component={PreferencesPage} />
+                      <ProtectedRoute path="/favorites" component={FavoritesPage} />
+                      <TermsPage path="/terms" />
+                      <PrivacyPage path="/privacy" />
                       <AdminPortalPage path="/admin-portal" />
                       <NotFoundPage default />
                     </Router>

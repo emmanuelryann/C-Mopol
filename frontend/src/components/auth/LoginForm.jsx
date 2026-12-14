@@ -24,8 +24,17 @@ export const LoginForm = () => {
   } = useAuth();
 
   const { showToast } = useToast();
-  const formData = loginDraft;
-  const setFormData = setLoginDraft;
+  const [password, setPassword] = useState('');
+  const formData = { email: loginDraft.email || '', password };
+  const setFormData = (updater) => {
+    const next = typeof updater === 'function' ? updater(formData) : updater;
+    if (next.email !== undefined) {
+      setLoginDraft({ email: next.email });
+    }
+    if (next.password !== undefined) {
+      setPassword(next.password);
+    }
+  };
   const [clientErrors, setClientErrors] = useState({});
   const [successNotice, setSuccessNotice] = useState(() => {
     try {

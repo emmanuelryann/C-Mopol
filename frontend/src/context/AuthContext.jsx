@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { navigate } from '@reach/router';
 import authService from '../services/authService';
 import { useToast } from './ToastContext';
 
@@ -64,15 +65,13 @@ export const AuthProvider = ({ children }) => {
 
   const [authModalNotice, setAuthModalNotice] = useState('');
 
-  // In-memory form drafts (preserved when closing/reopening modal; cleared on page reload)
-  const [loginDraft, setLoginDraft] = useState({ email: '', password: '' });
+  // In-memory form drafts (preserved when closing/reopening modal; passwords excluded; cleared on reload)
+  const [loginDraft, setLoginDraft] = useState({ email: '' });
   const [signupDraft, setSignupDraft] = useState({
     firstName: '',
     lastName: '',
     email: '',
     phone: '',
-    password: '',
-    confirmPassword: '',
   });
 
   const saveUnverifiedEmail = useCallback((email) => {
@@ -171,6 +170,9 @@ export const AuthProvider = ({ children }) => {
             'error',
             4000,
           );
+          if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin-portal')) {
+            navigate('/', { replace: true });
+          }
         }
         return null;
       });
@@ -191,13 +193,21 @@ export const AuthProvider = ({ children }) => {
         const data = await authService.getProfile();
         if (!data?.user) {
           setUser(null);
+          showToast('Your session has ended. Please sign in again.', 'error', 4000);
+          if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin-portal')) {
+            navigate('/', { replace: true });
+          }
         }
       } catch {
         setUser(null);
+        showToast('Your account session is no longer active.', 'error', 4000);
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin-portal')) {
+          navigate('/', { replace: true });
+        }
       }
     };
 
-    const intervalId = setInterval(verifyActiveSession, 10000);
+    const intervalId = setInterval(verifyActiveSession, 8000);
     const handleFocus = () => verifyActiveSession();
     window.addEventListener('focus', handleFocus);
 
@@ -205,14 +215,14 @@ export const AuthProvider = ({ children }) => {
       clearInterval(intervalId);
       window.removeEventListener('focus', handleFocus);
     };
-  }, [user]);
+  }, [user, showToast]);
 
   const login = useCallback(
     (userData) => {
       setUser(userData);
       setIsAuthModalOpen(false);
       setAuthModalNotice('');
-      setLoginDraft({ email: '', password: '' });
+      setLoginDraft({ email: '' });
       if (
         userData?.isEmailVerified ||
         (userData?.email &&

@@ -211,7 +211,8 @@ export const PreferencesPage = () => {
               </label>
               <select
                 id="pref-language"
-                className="account-select-input"
+                className="account-select-input notranslate"
+                translate="no"
                 value={prefs.language}
                 onChange={(e) => {
                   const nextLang = e.target.value;

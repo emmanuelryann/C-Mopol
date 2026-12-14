@@ -18,42 +18,29 @@ export const RegisterForm = () => {
     setSignupDraft,
   } = useAuth();
 
-  // Preserve draft across modal close/reopen; pre-fill from registrationFormData if returning from "use another account"
-  const formData =
-    signupDraft.firstName ||
-    signupDraft.lastName ||
-    signupDraft.email ||
-    signupDraft.phone ||
-    signupDraft.password ||
-    signupDraft.confirmPassword
+  // Preserve non-password draft fields across modal close/reopen; exclude passwords
+  const [passwords, setPasswords] = useState({ password: '', confirmPassword: '' });
+  const baseFields =
+    signupDraft.firstName || signupDraft.lastName || signupDraft.email || signupDraft.phone
       ? signupDraft
       : {
           firstName: registrationFormData?.firstName || '',
           lastName: registrationFormData?.lastName || '',
           email: registrationFormData?.email || '',
           phone: registrationFormData?.phone || '',
-          password: '',
-          confirmPassword: '',
         };
+  const formData = { ...baseFields, ...passwords };
   const setFormData = (updater) => {
-    setSignupDraft((prev) => {
-      const base =
-        prev.firstName ||
-        prev.lastName ||
-        prev.email ||
-        prev.phone ||
-        prev.password ||
-        prev.confirmPassword
-          ? prev
-          : {
-              firstName: registrationFormData?.firstName || '',
-              lastName: registrationFormData?.lastName || '',
-              email: registrationFormData?.email || '',
-              phone: registrationFormData?.phone || '',
-              password: '',
-              confirmPassword: '',
-            };
-      return typeof updater === 'function' ? updater(base) : updater;
+    const next = typeof updater === 'function' ? updater(formData) : updater;
+    setSignupDraft({
+      firstName: next.firstName || '',
+      lastName: next.lastName || '',
+      email: next.email || '',
+      phone: next.phone || '',
+    });
+    setPasswords({
+      password: next.password || '',
+      confirmPassword: next.confirmPassword || '',
     });
   };
   const [clientErrors, setClientErrors] = useState({});

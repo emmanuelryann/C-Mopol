@@ -66,12 +66,10 @@ export const HomeFooter = () => {
         <div className="footer-col">
           <h4 className="footer-col-heading">Customer Care</h4>
           <ul className="footer-nav-list">
-            <li><Link to="/track-order">Track My Order</Link></li>
             <li><Link to="/shipping-delivery">Ghana-Wide Shipping</Link></li>
             <li><Link to="/returns-policy">Returns & Exchange</Link></li>
-            <li><Link to="/warranty">Genuine Brand Warranty</Link></li>
-            <li><Link to="/faq">Frequently Asked Questions</Link></li>
-            <li><Link to="/profile">Payment & Account Security</Link></li>
+            <li><Link to="/privacy">Privacy Policy</Link></li>
+            <li><Link to="/terms">Terms of Service</Link></li>
           </ul>
         </div>
 

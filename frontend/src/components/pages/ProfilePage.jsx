@@ -50,7 +50,17 @@ export const ProfilePage = () => {
   useEffect(() => {
     if (emailVerifyCooldown <= 0) return undefined;
     const timer = setInterval(() => {
-      setEmailVerifyCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+      setEmailVerifyCooldown((prev) => {
+        if (prev <= 1) {
+          setProfileNotice((notice) =>
+            notice.type === 'error' && notice.text?.toLowerCase().includes('countdown')
+              ? { type: '', text: '' }
+              : notice,
+          );
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
     return () => clearInterval(timer);
   }, [emailVerifyCooldown]);
@@ -1168,7 +1178,7 @@ export const ProfilePage = () => {
                 type="text"
                 className="account-text-input"
                 maxLength={6}
-                placeholder="6-character code"
+                placeholder="Enter code"
                 value={profileOtpCode}
                 onChange={(e) => {
                   setProfileOtpCode(e.target.value.toUpperCase());
