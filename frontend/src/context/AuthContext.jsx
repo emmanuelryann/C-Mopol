@@ -1,11 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import authService from '../services/authService';
+import { useToast } from './ToastContext';
 
 const AuthContext = createContext(null);
 
 const MODAL_VIEW_KEY = 'c_mopol_auth_modal_view';
 
 export const AuthProvider = ({ children }) => {
+  const { showToast } = useToast();
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -61,6 +63,17 @@ export const AuthProvider = ({ children }) => {
   });
 
   const [authModalNotice, setAuthModalNotice] = useState('');
+
+  // In-memory form drafts (preserved when closing/reopening modal; cleared on page reload)
+  const [loginDraft, setLoginDraft] = useState({ email: '', password: '' });
+  const [signupDraft, setSignupDraft] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+  });
 
   const saveUnverifiedEmail = useCallback((email) => {
     setUnverifiedEmail(email);
@@ -148,18 +161,77 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  const login = useCallback((userData) => {
-    setUser(userData);
-    setIsAuthModalOpen(false);
-    setAuthModalNotice('');
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem(MODAL_VIEW_KEY);
+  // Immediately log out active users if their session is revoked or their account is suspended/deleted
+  useEffect(() => {
+    const handleSessionInvalidated = (e) => {
+      setUser((prev) => {
+        if (prev) {
+          showToast(
+            e?.detail?.message || 'Your session has ended. Please sign in again.',
+            'error',
+            4000,
+          );
+        }
+        return null;
+      });
+    };
+
+    window.addEventListener('cmopol:session-invalidated', handleSessionInvalidated);
+    return () => {
+      window.removeEventListener('cmopol:session-invalidated', handleSessionInvalidated);
+    };
+  }, [showToast]);
+
+  useEffect(() => {
+    if (!user) return undefined;
+
+    const verifyActiveSession = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      try {
+        const data = await authService.getProfile();
+        if (!data?.user) {
+          setUser(null);
+        }
+      } catch {
+        setUser(null);
       }
-    } catch {
-      // Ignore storage error
-    }
-  }, []);
+    };
+
+    const intervalId = setInterval(verifyActiveSession, 10000);
+    const handleFocus = () => verifyActiveSession();
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [user]);
+
+  const login = useCallback(
+    (userData) => {
+      setUser(userData);
+      setIsAuthModalOpen(false);
+      setAuthModalNotice('');
+      setLoginDraft({ email: '', password: '' });
+      if (
+        userData?.isEmailVerified ||
+        (userData?.email &&
+          unverifiedEmail &&
+          userData.email.toLowerCase() === unverifiedEmail.toLowerCase())
+      ) {
+        saveUnverifiedEmail('');
+        saveRegistrationFormData(null);
+      }
+      try {
+        if (typeof window !== 'undefined') {
+          sessionStorage.removeItem(MODAL_VIEW_KEY);
+        }
+      } catch {
+        // Ignore storage error
+      }
+    },
+    [unverifiedEmail, saveUnverifiedEmail, saveRegistrationFormData],
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -182,6 +254,10 @@ export const AuthProvider = ({ children }) => {
     setUnverifiedEmail: saveUnverifiedEmail,
     registrationFormData,
     saveRegistrationFormData,
+    loginDraft,
+    setLoginDraft,
+    signupDraft,
+    setSignupDraft,
     login,
     logout,
     checkAuth,

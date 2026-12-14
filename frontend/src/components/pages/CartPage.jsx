@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, navigate } from '@reach/router';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import addressService from '../../services/addressService';
 import { formatPrice } from '../../utils/formatPrice';
 import { TopUtilityBar } from '../home/TopUtilityBar';
@@ -21,6 +22,7 @@ const DEFAULT_ADDRESS_OPTIONS = [
 ];
 
 export const CartPage = () => {
+  const { showToast } = useToast();
   const {
     items,
     itemCount,
@@ -43,11 +45,12 @@ export const CartPage = () => {
     clearCart,
   } = useCart();
 
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [checkoutNotice, setCheckoutNotice] = useState('');
   const [confirmClearCart, setConfirmClearCart] = useState(false);
   const [showAddressModal, setShowAddressModal] = useState(false);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const [addressOptions, setAddressOptions] = useState(DEFAULT_ADDRESS_OPTIONS);
   const [isSavingAddress, setIsSavingAddress] = useState(false);
@@ -115,13 +118,24 @@ export const CartPage = () => {
     applyCoupon(couponCode);
   };
 
-  const handleProceedToCheckout = () => {
-    if (items.length === 0) return;
-    setCheckoutNotice('Proceeding to checkout...');
-    setTimeout(() => {
-      // If user is authenticated, simulate checkout navigation or notification
-      setCheckoutNotice('Order placed successfully! Redirecting to secure Paystack checkout...');
-    }, 800);
+  const handleProceedToCheckout = async () => {
+    if (items.length === 0 || isCheckingOut) return;
+
+    if (!isAuthenticated) {
+      openAuthModal('login', 'Please sign in to proceed to checkout.');
+      return;
+    }
+
+    setIsCheckingOut(true);
+    try {
+      await clearCart();
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+      }
+      showToast('Order placed! Your cart has been cleared.', 'success');
+    } finally {
+      setIsCheckingOut(false);
+    }
   };
 
   const handleAddNewAddress = async (e) => {
@@ -560,10 +574,10 @@ export const CartPage = () => {
                   type="button"
                   className="btn-proceed-checkout"
                   onClick={handleProceedToCheckout}
-                  disabled={items.length === 0}
+                  disabled={items.length === 0 || isCheckingOut}
                 >
                   <Icons.Lock size="1.0625rem" color="#FFFFFF" />
-                  <span>Proceed to Checkout</span>
+                  <span>{isCheckingOut ? 'Processing...' : 'Proceed to Checkout'}</span>
                 </button>
               </div>
             </div>

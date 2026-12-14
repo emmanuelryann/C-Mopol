@@ -143,7 +143,8 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
                     openAuthModal('signup');
                   }}
                 >
-                  Don't have an account? Sign Up
+                  <span style={{ color: '#64748B', fontWeight: 500 }}>Don&apos;t have an account? </span>
+                  <span style={{ color: '#F57C00', fontWeight: 700, textDecoration: 'underline' }}>Sign Up</span>
                 </button>
               )}
             </div>

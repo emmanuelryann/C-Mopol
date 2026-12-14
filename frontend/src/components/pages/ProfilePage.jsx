@@ -13,7 +13,7 @@ import { Icons } from '../home/HomeSVGs';
 import { ShieldCheckIcon, MonitorIcon, UserIcon, MailIcon } from '../common/Icons';
 
 export const ProfilePage = () => {
-  const { user, setUser, isAuthenticated, logout, openAuthModal } = useAuth();
+  const { user, setUser, isAuthenticated, logout, openAuthModal, markEmailVerified } = useAuth();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
 
@@ -21,6 +21,13 @@ export const ProfilePage = () => {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isPasswordExpanded, setIsPasswordExpanded] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [justChangedEmail, setJustChangedEmail] = useState(false);
+  const [emailVerifyCooldown, setEmailVerifyCooldown] = useState(0);
+  const [isResendingVerify, setIsResendingVerify] = useState(false);
+  const [isProfileVerifyModalOpen, setIsProfileVerifyModalOpen] = useState(false);
+  const [profileOtpCode, setProfileOtpCode] = useState('');
+  const [isVerifyingProfileEmail, setIsVerifyingProfileEmail] = useState(false);
+  const [profileVerifyError, setProfileVerifyError] = useState('');
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
@@ -39,6 +46,78 @@ export const ProfilePage = () => {
       });
     }
   }, [user]);
+
+  useEffect(() => {
+    if (emailVerifyCooldown <= 0) return undefined;
+    const timer = setInterval(() => {
+      setEmailVerifyCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [emailVerifyCooldown]);
+
+  const formatCooldown = (secs) => {
+    const mins = Math.floor(secs / 60);
+    const rem = secs % 60;
+    return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+  };
+
+  const handleResendEmailVerification = async () => {
+    if (!user?.email || emailVerifyCooldown > 0 || isResendingVerify) return;
+    setIsResendingVerify(true);
+    setProfileNotice({ type: '', text: '' });
+    try {
+      const res = await authService.resendVerification(user.email);
+      setJustChangedEmail(true);
+      setEmailVerifyCooldown(120);
+      setProfileOtpCode('');
+      setProfileVerifyError('');
+      setIsProfileVerifyModalOpen(true);
+      const msg = res?.message || 'Verification email sent. Please check your inbox.';
+      setProfileNotice({ type: 'success', text: msg });
+    } catch (err) {
+      if (err?.data?.remainingSeconds) {
+        setJustChangedEmail(true);
+        setEmailVerifyCooldown(err.data.remainingSeconds);
+      }
+      setProfileNotice({
+        type: 'error',
+        text: err?.message || 'Could not send verification email.',
+      });
+    } finally {
+      setIsResendingVerify(false);
+    }
+  };
+
+  const handleProfileVerifySubmit = async (e) => {
+    e.preventDefault();
+    const cleaned = profileOtpCode.trim().toUpperCase();
+    if (cleaned.length < 6) {
+      setProfileVerifyError('Please enter the 6-character verification code.');
+      return;
+    }
+
+    setIsVerifyingProfileEmail(true);
+    setProfileVerifyError('');
+    try {
+      await authService.verifyEmail({
+        email: user?.email,
+        code: cleaned,
+      });
+      if (markEmailVerified) markEmailVerified();
+      setIsProfileVerifyModalOpen(false);
+      setProfileOtpCode('');
+      setJustChangedEmail(false);
+      setEmailVerifyCooldown(0);
+      setProfileNotice({
+        type: 'success',
+        text: 'Your new email address has been verified.',
+      });
+    } catch (err) {
+      setProfileVerifyError(err?.message || 'Invalid or expired verification code.');
+    } finally {
+      setIsVerifyingProfileEmail(false);
+    }
+  };
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -65,6 +144,13 @@ export const ProfilePage = () => {
       }
 
       setIsEditingProfile(false);
+      if (res?.verificationSent) {
+        setJustChangedEmail(true);
+        setEmailVerifyCooldown(120);
+        setProfileOtpCode('');
+        setProfileVerifyError('');
+        setIsProfileVerifyModalOpen(true);
+      }
       const msg = res?.message || 'Profile information updated successfully.';
       setProfileNotice({
         type: 'success',
@@ -317,11 +403,16 @@ export const ProfilePage = () => {
           >
             {user?.isEmailVerified ? 'Verified Email' : 'Email Unverified'}
           </span>
-          {!user?.isEmailVerified && isAuthenticated && (
-            <Link to="/profile/verify-email" className="account-btn-secondary">
+          {!user?.isEmailVerified && isAuthenticated && !justChangedEmail && (
+            <button
+              type="button"
+              className="account-btn-secondary"
+              onClick={handleResendEmailVerification}
+              disabled={isResendingVerify}
+            >
               <MailIcon size="0.9375rem" />
-              <span>Verify Email</span>
-            </Link>
+              <span>{isResendingVerify ? 'Sending...' : 'Verify Email'}</span>
+            </button>
           )}
         </div>
       </div>
@@ -360,6 +451,7 @@ export const ProfilePage = () => {
             <AlertNotice
               type={profileNotice.type}
               message={profileNotice.text}
+              autoDismiss={false}
               onClose={() => setProfileNotice({ type: '', text: '' })}
             />
           </div>
@@ -406,8 +498,35 @@ export const ProfilePage = () => {
               />
               {isEditingProfile && (
                 <span style={{ fontSize: '0.75rem', color: '#64748B' }}>
-                  Changing your email will require re-verifying the new address.
+                  Changing your email will immediately send a verification code (valid for 10 minutes).
                 </span>
+              )}
+              {!user?.isEmailVerified && (justChangedEmail || emailVerifyCooldown > 0) && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                    flexWrap: 'wrap',
+                    marginTop: '0.375rem',
+                  }}
+                >
+                  <span style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 600 }}>
+                    {emailVerifyCooldown > 0
+                      ? `Resend available in ${formatCooldown(emailVerifyCooldown)}`
+                      : 'Did not receive the code?'}
+                  </span>
+                  <button
+                    type="button"
+                    className="account-btn-secondary"
+                    style={{ padding: '0.3125rem 0.625rem', fontSize: '0.75rem' }}
+                    disabled={emailVerifyCooldown > 0 || isResendingVerify}
+                    onClick={handleResendEmailVerification}
+                  >
+                    {isResendingVerify ? 'Sending...' : 'Resend Verification Email'}
+                  </button>
+                </div>
               )}
             </div>
 
@@ -997,6 +1116,84 @@ export const ProfilePage = () => {
                   }}
                 >
                   {isDeletingAccount ? 'Deleting...' : 'Permanently Delete'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Dedicated Modal for Verifying Newly Changed Profile Email */}
+      {isProfileVerifyModalOpen && (
+        <div
+          className="admin-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Verify new email address"
+          onClick={() => setIsProfileVerifyModalOpen(false)}
+        >
+          <div
+            className="admin-modal-card"
+            style={{ width: 'min(94vw, 26rem)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="admin-modal-head">
+              <h3 className="admin-modal-title">Verify Your New Email</h3>
+              <button
+                type="button"
+                onClick={() => setIsProfileVerifyModalOpen(false)}
+                style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#475569' }}
+                aria-label="Close verification modal"
+              >
+                <Icons.Close size="1.25rem" />
+              </button>
+            </div>
+
+            <p style={{ fontSize: '0.875rem', color: '#475569', margin: '0 0 1rem 0', lineHeight: 1.5 }}>
+              Enter the 6-character verification code sent to <strong style={{ color: '#0B1B33' }}>{user?.email}</strong>.
+            </p>
+
+            {profileVerifyError && (
+              <div style={{ marginBottom: '0.875rem' }}>
+                <AlertNotice
+                  type="error"
+                  message={profileVerifyError}
+                  onClose={() => setProfileVerifyError('')}
+                />
+              </div>
+            )}
+
+            <form onSubmit={handleProfileVerifySubmit}>
+              <input
+                type="text"
+                className="account-text-input"
+                maxLength={6}
+                placeholder="6-character code"
+                value={profileOtpCode}
+                onChange={(e) => {
+                  setProfileOtpCode(e.target.value.toUpperCase());
+                  if (profileVerifyError) setProfileVerifyError('');
+                }}
+                style={{ textAlign: 'center', letterSpacing: '0.35rem', fontWeight: 700 }}
+                autoFocus
+                required
+              />
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.625rem', marginTop: '1rem' }}>
+                <button
+                  type="button"
+                  className="account-btn-secondary"
+                  onClick={() => setIsProfileVerifyModalOpen(false)}
+                  disabled={isVerifyingProfileEmail}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="account-btn-primary"
+                  disabled={isVerifyingProfileEmail || profileOtpCode.trim().length < 6}
+                >
+                  {isVerifyingProfileEmail ? 'Verifying...' : 'Verify Code'}
                 </button>
               </div>
             </form>

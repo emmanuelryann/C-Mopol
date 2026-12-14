@@ -45,13 +45,20 @@ export async function request(endpoint, options = {}) {
     config.body = JSON.stringify(config.body);
   }
 
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new ApiError(
+      'No internet connection. Please check your network and try again.',
+      0,
+    );
+  }
+
   let response;
   try {
     response = await fetch(url, config);
   } catch (networkError) {
     throw new ApiError(
-      'Unable to connect right now. Please check your internet connection and try again.',
-      0
+      'No internet connection or server unreachable. Please check your network and try again.',
+      0,
     );
   }
 
@@ -106,6 +113,21 @@ export async function request(endpoint, options = {}) {
       (data && typeof data === 'object' && (data.message || data.error)) ||
       (typeof data === 'string' && data) ||
       'Something went wrong. Please try again.';
+
+    if (
+      typeof window !== 'undefined' &&
+      !endpoint.includes('/login') &&
+      !endpoint.includes('/register') &&
+      (response.status === 401 ||
+        (response.status === 403 && errorMessage.toLowerCase().includes('suspended or deleted')))
+    ) {
+      window.dispatchEvent(
+        new CustomEvent('cmopol:session-invalidated', {
+          detail: { message: errorMessage },
+        }),
+      );
+    }
+
     throw new ApiError(errorMessage, response.status, data);
   }
 

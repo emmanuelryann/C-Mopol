@@ -101,6 +101,11 @@ button {
   outline: none;
 }
 
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 input {
   font-family: inherit;
   outline: none;

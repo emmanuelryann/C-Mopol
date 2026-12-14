@@ -227,7 +227,7 @@ router.post('/register', authEmailActionLimiter, validate(createUser), async (re
       phone: phone ? phone.trim() : null,
       verificationCodeHash: hashToken(verificationCode),
       verificationTokenHash: hashToken(verificationToken),
-      expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes TTL auto-purge
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes TTL auto-purge
       lastResentAt: new Date(),
     });
 
@@ -724,6 +724,8 @@ router.patch(
       };
 
       let emailChanged = false;
+      let verificationCode = null;
+      let verificationToken = null;
       if (email) {
         const normalizedEmail = email.trim().toLowerCase();
         if (normalizedEmail !== req.user.email) {
@@ -736,8 +738,33 @@ router.patch(
             error.statusCode = 409;
             return next(error);
           }
+
+          // Enforce 2-minute verification email rate limit cooldown
+          const currentUser = await User.findById(req.user._id).select('+lastVerificationEmailSentAt');
+          const timeSinceLast =
+            Date.now() -
+            (currentUser?.lastVerificationEmailSentAt
+              ? currentUser.lastVerificationEmailSentAt.getTime()
+              : 0);
+          if (timeSinceLast < RESEND_COOLDOWN_MS) {
+            const remainingSeconds = Math.ceil((RESEND_COOLDOWN_MS - timeSinceLast) / 1000);
+            const error = new Error(
+              'Please wait until the countdown is over before requesting a new verification email.',
+            );
+            error.statusCode = 429;
+            error.remainingSeconds = remainingSeconds;
+            return next(error);
+          }
+
+          verificationCode = generateVerificationCode();
+          verificationToken = crypto.randomBytes(32).toString('hex');
+
           updatePayload.email = normalizedEmail;
           updatePayload.isEmailVerified = false;
+          updatePayload.emailVerificationCode = hashToken(verificationCode);
+          updatePayload.emailVerificationToken = hashToken(verificationToken);
+          updatePayload.emailVerificationExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+          updatePayload.lastVerificationEmailSentAt = new Date();
           emailChanged = true;
         }
       }
@@ -754,10 +781,24 @@ router.patch(
         return next(error);
       }
 
+      if (emailChanged && verificationCode) {
+        await emailService.sendVerificationEmail({
+          to: updatedUser.email,
+          firstName: updatedUser.firstName,
+          code: verificationCode,
+          token: verificationToken,
+        });
+
+        if (process.env.NODE_ENV === 'development') {
+          console.log(`\n📨 [DEV ONLY] Email-change verification code for ${updatedUser.email}: ${verificationCode}\n`);
+        }
+      }
+
       res.status(200).json({
         success: true,
+        verificationSent: emailChanged,
         message: emailChanged
-          ? 'Profile updated. Please verify your new email address.'
+          ? 'Profile updated and a verification code has been sent to your new email address.'
           : 'Profile information updated successfully.',
         user: {
           _id: updatedUser._id,
@@ -1088,7 +1129,7 @@ router.post('/resend-verification', authEmailActionLimiter, async (req, res, nex
       if (timeSinceLast < RESEND_COOLDOWN_MS) {
         const remainingSeconds = Math.ceil((RESEND_COOLDOWN_MS - timeSinceLast) / 1000);
         const error = new Error(
-          `Please wait ${remainingSeconds} second${remainingSeconds !== 1 ? 's' : ''} before requesting a new verification email.`,
+          'Please wait until the countdown is over before requesting a new verification email.',
         );
         error.statusCode = 429;
         error.remainingSeconds = remainingSeconds;
@@ -1101,7 +1142,7 @@ router.post('/resend-verification', authEmailActionLimiter, async (req, res, nex
       pending.verificationCodeHash = hashToken(verificationCode);
       pending.verificationTokenHash = hashToken(verificationToken);
       pending.lastResentAt = new Date();
-      pending.expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+      pending.expiresAt = new Date(Date.now() + 10 * 60 * 1000);
       await pending.save();
 
       await emailService.sendVerificationEmail({
@@ -1144,7 +1185,7 @@ router.post('/resend-verification', authEmailActionLimiter, async (req, res, nex
     if (timeSinceLast < RESEND_COOLDOWN_MS) {
       const remainingSeconds = Math.ceil((RESEND_COOLDOWN_MS - timeSinceLast) / 1000);
       const error = new Error(
-        `Please wait ${remainingSeconds} second${remainingSeconds !== 1 ? 's' : ''} before requesting a new verification email.`,
+        'Please wait until the countdown is over before requesting a new verification email.',
       );
       error.statusCode = 429;
       error.remainingSeconds = remainingSeconds;
@@ -1157,7 +1198,7 @@ router.post('/resend-verification', authEmailActionLimiter, async (req, res, nex
     user.emailVerificationCode = hashToken(verificationCode);
     user.emailVerificationToken = hashToken(verificationToken);
     user.lastVerificationEmailSentAt = new Date();
-    user.emailVerificationExpires = Date.now() + 15 * 60 * 1000;
+    user.emailVerificationExpires = Date.now() + 10 * 60 * 1000;
     await user.save();
 
     await emailService.sendVerificationEmail({

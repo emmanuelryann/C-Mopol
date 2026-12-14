@@ -23,6 +23,7 @@ export const AdminUsersSection = ({ currentAdminId }) => {
   const [editRole, setEditRole] = useState('customer');
   const [editStatus, setEditStatus] = useState('active');
   const [isModalBusy, setIsModalBusy] = useState(false);
+  const [confirmDeleteUser, setConfirmDeleteUser] = useState(false);
 
   const loadUsers = useCallback(async () => {
     setIsLoading(true);
@@ -54,6 +55,7 @@ export const AdminUsersSection = ({ currentAdminId }) => {
     setSelectedUser(u);
     setEditRole(u.role || 'customer');
     setEditStatus(u.status || 'active');
+    setConfirmDeleteUser(false);
     setUserOrderStats(null);
     setUserSessions([]);
     setIsStatsLoading(true);
@@ -101,6 +103,22 @@ export const AdminUsersSection = ({ currentAdminId }) => {
       setUserSessions([]);
     } catch (err) {
       setNotice({ type: 'error', text: err?.message || 'Could not revoke sessions.' });
+    } finally {
+      setIsModalBusy(false);
+    }
+  };
+
+  const handleDeleteUser = async () => {
+    if (!selectedUser) return;
+    setIsModalBusy(true);
+    try {
+      const res = await adminService.deleteUser(selectedUser._id);
+      setNotice({ type: 'success', text: res?.message || `User ${selectedUser.email} deleted.` });
+      setSelectedUser(null);
+      setConfirmDeleteUser(false);
+      loadUsers();
+    } catch (err) {
+      setNotice({ type: 'error', text: err?.message || 'Could not delete user.' });
     } finally {
       setIsModalBusy(false);
     }
@@ -309,7 +327,37 @@ export const AdminUsersSection = ({ currentAdminId }) => {
                   </select>
                 </div>
 
-                <div className="admin-form-full" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <div className="admin-form-full" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  {confirmDeleteUser ? (
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <button
+                        type="button"
+                        className="admin-btn-danger-sm"
+                        disabled={isModalBusy}
+                        onClick={handleDeleteUser}
+                      >
+                        Confirm Permanent Delete
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-btn-ghost"
+                        disabled={isModalBusy}
+                        onClick={() => setConfirmDeleteUser(false)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="admin-btn-danger-sm"
+                      disabled={isModalBusy}
+                      onClick={() => setConfirmDeleteUser(true)}
+                    >
+                      Delete User
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     className="admin-btn-orange"

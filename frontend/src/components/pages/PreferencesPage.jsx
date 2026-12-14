@@ -216,7 +216,6 @@ export const PreferencesPage = () => {
                 onChange={(e) => {
                   const nextLang = e.target.value;
                   setPrefs((p) => ({ ...p, language: nextLang }));
-                  applyGoogleTranslateLanguage(nextLang);
                 }}
               >
                 {SUPPORTED_LANGUAGES.map((lang) => (

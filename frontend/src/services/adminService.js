@@ -118,6 +118,10 @@ export const adminService = {
     return request(`/api/v1/admin/users/${encodeURIComponent(id)}`, { method: 'GET' });
   },
 
+  deleteUser: async (id) => {
+    return request(`/api/v1/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+
   updateUser: async (id, payload) => {
     return request(`/api/v1/admin/users/${encodeURIComponent(id)}`, {
       method: 'PATCH',

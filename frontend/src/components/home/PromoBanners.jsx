@@ -11,8 +11,10 @@ export const PromoBanners = () => {
         {/* Banner 1: Gaming Accessories */}
         <div className="promo-banner-card dark-banner gaming-banner">
           <div className="promo-banner-content">
-            <h3 className="promo-banner-title">Gaming Accessories</h3>
-            <p className="promo-banner-sub">Level up your game</p>
+            <h3 className="promo-banner-title">
+              Gaming <span className="promo-title-accent">Accessories</span>
+            </h3>
+            <p className="promo-banner-sub">Play better, win more.</p>
             <Link to="/category/gaming" className="promo-banner-btn">
               <span>Shop now</span>
               <span className="promo-btn-arrow">→</span>
@@ -28,11 +30,11 @@ export const PromoBanners = () => {
           </div>
         </div>
 
-        {/* Banner 2: Stay Charged */}
+        {/* Banner 2: Power Banks */}
         <div className="promo-banner-card light-banner charging-banner">
           <div className="promo-banner-content">
-            <h3 className="promo-banner-title">Stay Charged</h3>
-            <p className="promo-banner-sub">Power banks &amp; chargers</p>
+            <h3 className="promo-banner-title">Power Banks</h3>
+            <p className="promo-banner-sub">Stay charged always.</p>
             <Link to="/category/charging" className="promo-banner-btn">
               <span>Shop now</span>
               <span className="promo-btn-arrow">→</span>
@@ -52,7 +54,7 @@ export const PromoBanners = () => {
         <div className="promo-banner-card dark-banner audio-banner">
           <div className="promo-banner-content">
             <h3 className="promo-banner-title">Audio Essentials</h3>
-            <p className="promo-banner-sub">Hear the difference</p>
+            <p className="promo-banner-sub">Feel the difference.</p>
             <Link to="/category/audio" className="promo-banner-btn">
               <span>Shop now</span>
               <span className="promo-btn-arrow">→</span>

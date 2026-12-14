@@ -299,6 +299,53 @@ router.patch('/users/:id', validate(adminUpdateUser), async (req, res, next) => 
   }
 });
 
+// Permanently delete a user and their associated records
+router.delete('/users/:id', async (req, res, next) => {
+  try {
+    const userId = req.params.id?.toLowerCase();
+    if (!mongoose.isValidObjectId(userId)) {
+      const error = new Error('Invalid user ID.');
+      error.statusCode = 400;
+      return next(error);
+    }
+
+    if (userId === req.user._id.toString().toLowerCase()) {
+      const error = new Error('You cannot delete your own admin account.');
+      error.statusCode = 400;
+      return next(error);
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      const error = new Error('User not found.');
+      error.statusCode = 404;
+      return next(error);
+    }
+
+    if (user.role === 'super_admin' && req.user.role !== 'super_admin') {
+      const error = new Error('Only a super admin can delete another super admin.');
+      error.statusCode = 403;
+      return next(error);
+    }
+
+    await Promise.all([
+      Session.deleteMany({ user: user._id }),
+      Cart.deleteMany({ user: user._id }),
+      Favorite.deleteMany({ user: user._id }),
+      Address.deleteMany({ user: user._id }),
+    ]);
+
+    await User.findByIdAndDelete(user._id);
+
+    res.status(200).json({
+      success: true,
+      message: `User ${user.email} permanently deleted.`,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ─────────────────────────────────────────────────────────────────
 //  SESSION MANAGEMENT
 // ─────────────────────────────────────────────────────────────────

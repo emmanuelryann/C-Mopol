@@ -12,19 +12,20 @@ import { AuthDivider } from './AuthDivider';
 
 export const LoginForm = () => {
   const {
+    user,
     login,
     setAuthModalView,
     authModalNotice,
     setAuthModalNotice,
     unverifiedEmail,
     setUnverifiedEmail,
+    loginDraft,
+    setLoginDraft,
   } = useAuth();
 
   const { showToast } = useToast();
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-  });
+  const formData = loginDraft;
+  const setFormData = setLoginDraft;
   const [clientErrors, setClientErrors] = useState({});
   const [successNotice, setSuccessNotice] = useState(() => {
     try {
@@ -106,7 +107,7 @@ export const LoginForm = () => {
       <AuthDivider text="OR" />
 
       {/* Resume pending verification banner if user previously closed modal during OTP step */}
-      {unverifiedEmail && !successNotice && (
+      {unverifiedEmail && !successNotice && !user && (
         <div
           style={{
             backgroundColor: '#FFF7ED',

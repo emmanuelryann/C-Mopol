@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Router, Location } from '@reach/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext';
-import { ToastProvider } from './context/ToastContext';
+import { ToastProvider, useToast } from './context/ToastContext';
 import { FavoriteProvider } from './context/FavoriteContext';
 import { CartProvider } from './context/CartContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -36,6 +36,27 @@ const LanguageSync = () => {
       // Ignore storage error
     }
   }, []);
+  return null;
+};
+
+const NetworkStatusListener = () => {
+  const { showToast } = useToast();
+
+  useEffect(() => {
+    const handleOffline = () => {
+      showToast('No internet connection. Please check your network.', 'error', 4000);
+    };
+    const handleOnline = () => {
+      showToast('Internet connection restored.', 'success', 2500);
+    };
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [showToast]);
+
   return null;
 };
 
@@ -85,6 +106,7 @@ export const App = () => {
               <CartProvider>
                 <ScrollToTop />
                 <LanguageSync />
+                <NetworkStatusListener />
                 <div className="app-root-shell">
                   <div className="app-main-viewport">
                     <Router className="router-outlet-container">

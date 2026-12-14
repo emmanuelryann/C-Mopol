@@ -313,9 +313,16 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
-  .account-btn-primary:hover {
+  .account-btn-primary:hover:not(:disabled) {
     background-color: #E65100;
   }
+}
+
+.account-btn-primary:disabled {
+  opacity: 0.45;
+  background-color: #CBD5E1;
+  color: #64748B;
+  cursor: not-allowed;
 }
 
 .account-btn-secondary {
@@ -335,10 +342,18 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
-  .account-btn-secondary:hover {
+  .account-btn-secondary:hover:not(:disabled) {
     border-color: #0B1B33;
     background-color: #F8FAFC;
   }
+}
+
+.account-btn-secondary:disabled {
+  opacity: 0.45;
+  background-color: #F1F5F9;
+  color: #94A3B8;
+  border-color: #E2E8F0;
+  cursor: not-allowed;
 }
 
 .account-btn-danger {

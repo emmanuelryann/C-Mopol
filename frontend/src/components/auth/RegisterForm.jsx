@@ -14,17 +14,48 @@ export const RegisterForm = () => {
     setUnverifiedEmail,
     registrationFormData,
     saveRegistrationFormData,
+    signupDraft,
+    setSignupDraft,
   } = useAuth();
 
-  // Populate from previous registration data if user returned from "use another account"
-  const [formData, setFormData] = useState({
-    firstName: registrationFormData?.firstName || '',
-    lastName: registrationFormData?.lastName || '',
-    email: registrationFormData?.email || '',
-    phone: registrationFormData?.phone || '',
-    password: '',
-    confirmPassword: '',
-  });
+  // Preserve draft across modal close/reopen; pre-fill from registrationFormData if returning from "use another account"
+  const formData =
+    signupDraft.firstName ||
+    signupDraft.lastName ||
+    signupDraft.email ||
+    signupDraft.phone ||
+    signupDraft.password ||
+    signupDraft.confirmPassword
+      ? signupDraft
+      : {
+          firstName: registrationFormData?.firstName || '',
+          lastName: registrationFormData?.lastName || '',
+          email: registrationFormData?.email || '',
+          phone: registrationFormData?.phone || '',
+          password: '',
+          confirmPassword: '',
+        };
+  const setFormData = (updater) => {
+    setSignupDraft((prev) => {
+      const base =
+        prev.firstName ||
+        prev.lastName ||
+        prev.email ||
+        prev.phone ||
+        prev.password ||
+        prev.confirmPassword
+          ? prev
+          : {
+              firstName: registrationFormData?.firstName || '',
+              lastName: registrationFormData?.lastName || '',
+              email: registrationFormData?.email || '',
+              phone: registrationFormData?.phone || '',
+              password: '',
+              confirmPassword: '',
+            };
+      return typeof updater === 'function' ? updater(base) : updater;
+    });
+  };
   const [clientErrors, setClientErrors] = useState({});
 
   const registerMutation = useMutation({

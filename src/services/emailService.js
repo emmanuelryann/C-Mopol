@@ -30,7 +30,7 @@ const LOGO_BUFFER = loadLogoBuffer();
 
 // Default sender address (Resend provides onboarding@resend.dev for testing before domain verification)
 const DEFAULT_FROM = process.env.EMAIL_FROM || 'C-Mopol <onboarding@resend.dev>';
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
+const getFrontendUrl = () => (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
 class EmailService {
   constructor() {
@@ -272,7 +272,7 @@ class EmailService {
   <div class="wrapper">
     <div class="container">
       <div class="header">
-        <img class="logo-badge" src="${LOGO_BUFFER ? 'cid:cmopol-logo' : `${FRONTEND_URL}/logo.png`}" alt="C.mopol GH Logo" style="object-fit: contain;" />
+        <img class="logo-badge" src="${LOGO_BUFFER ? 'cid:cmopol-logo' : `${getFrontendUrl()}/logo.png`}" alt="C.mopol GH Logo" style="object-fit: contain;" />
         <h2 class="brand-title">C-Mopol</h2>
       </div>
       <div class="body-content">
@@ -292,7 +292,8 @@ class EmailService {
    * 1. Send Email Verification Code & Link
    */
   async sendVerificationEmail({ to, firstName = 'there', code, token }) {
-    const verificationUrl = `${FRONTEND_URL}/verify-email?code=${encodeURIComponent(code)}&email=${encodeURIComponent(to)}`;
+    const frontendUrl = getFrontendUrl();
+    const verificationUrl = `${frontendUrl}/verify-email?code=${encodeURIComponent(code)}&email=${encodeURIComponent(to)}`;
 
     const content = `
       <h1 class="h1">Verify your email</h1>
@@ -308,7 +309,7 @@ class EmailService {
       </div>
 
       <p style="font-size: 13px; color: #6B7280; text-align: center; margin-top: 20px;">
-        This code expires in <strong>15 minutes</strong>. If you did not create an account with C-Mopol, you can safely ignore this email.
+        This code expires in <strong>10 minutes</strong>. If you did not create an account with C-Mopol, you can safely ignore this email.
       </p>
     `;
 
@@ -320,7 +321,7 @@ class EmailService {
         preheader: `Your C-Mopol email verification code is ${code}`,
         content,
       }),
-      text: `Hello ${firstName},\n\nYour C-Mopol email verification code is: ${code}\n\nOr click here to verify:\n${verificationUrl}\n\nThis code expires in 15 minutes.`,
+      text: `Hello ${firstName},\n\nYour C-Mopol email verification code is: ${code}\n\nOr click here to verify:\n${verificationUrl}\n\nThis code expires in 10 minutes.`,
     });
   }
 
@@ -328,7 +329,8 @@ class EmailService {
    * 2. Send Password Reset Link & Token
    */
   async sendPasswordResetEmail({ to, firstName = 'there', resetToken }) {
-    const resetUrl = `${FRONTEND_URL}/reset-password/${encodeURIComponent(resetToken)}`;
+    const frontendUrl = getFrontendUrl();
+    const resetUrl = `${frontendUrl}/reset-password/${encodeURIComponent(resetToken)}`;
 
     const content = `
       <h1 class="h1">Reset your password</h1>
@@ -377,7 +379,7 @@ class EmailService {
       </div>
 
       <div class="btn-container">
-        <a href="${FRONTEND_URL}" class="btn">Sign In to Your Account</a>
+        <a href="${getFrontendUrl()}" class="btn">Sign In to Your Account</a>
       </div>
 
       <p style="font-size: 13px; color: #EF4444; margin-top: 24px; font-weight: 500;">
@@ -401,6 +403,7 @@ class EmailService {
    * 4. Send Welcome Email upon Registration
    */
   async sendWelcomeEmail({ to, firstName = 'there' }) {
+    const frontendUrl = getFrontendUrl();
     const content = `
       <h1 class="h1">Welcome to C-Mopol GH!</h1>
       <p style="font-size: 15px; color: #111827; text-align: center; line-height: 1.6; margin: 0 0 14px 0;">
@@ -412,7 +415,7 @@ class EmailService {
       </p>
 
       <div class="btn-container">
-        <a href="${FRONTEND_URL}" class="btn">Start Shopping</a>
+        <a href="${frontendUrl}" class="btn">Start Shopping</a>
       </div>
 
       <p style="font-size: 13px; color: #6B7280; text-align: center; margin-top: 20px;">
@@ -428,7 +431,7 @@ class EmailService {
         preheader: 'Welcome to C-Mopol GH — your mobile accessory hub',
         content,
       }),
-      text: `Hello ${firstName},\n\nWelcome to C-Mopol GH — your trusted hub for authentic mobile accessories and tech gadgets in Ghana.\n\nShop genuine fast chargers, power banks, wireless audio, gaming gear, and cables with fast nationwide delivery: ${FRONTEND_URL}\n\nNeed help? Reply to this email or call +233 598 225 284.`,
+      text: `Hello ${firstName},\n\nWelcome to C-Mopol GH — your trusted hub for authentic mobile accessories and tech gadgets in Ghana.\n\nShop genuine fast chargers, power banks, wireless audio, gaming gear, and cables with fast nationwide delivery: ${frontendUrl}\n\nNeed help? Reply to this email or call +233 598 225 284.`,
     });
   }
 
