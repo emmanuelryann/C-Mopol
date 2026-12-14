@@ -233,6 +233,12 @@ router.patch('/admin/:id/status', authorize('admin'), validate(updateOrderStatus
 
 // POST /checkout — Create an order from the cart
 router.post('/checkout', checkoutLimiter, validate(checkout), async (req, res, next) => {
+  if (!req.user?.isEmailVerified) {
+    const error = new Error('Please verify your email address before proceeding to checkout.');
+    error.statusCode = 403;
+    return next(error);
+  }
+
   const session = await mongoose.startSession();
 
   try {

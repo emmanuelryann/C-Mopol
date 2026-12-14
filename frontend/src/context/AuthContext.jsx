@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { navigate } from '@reach/router';
 import authService from '../services/authService';
 import { useToast } from './ToastContext';
@@ -11,6 +11,7 @@ export const AuthProvider = ({ children }) => {
   const { showToast } = useToast();
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const sessionToastShownRef = useRef(false);
 
   // Email shown during registration verification flow
   const [unverifiedEmail, setUnverifiedEmail] = useState(() => {
@@ -145,6 +146,7 @@ export const AuthProvider = ({ children }) => {
       setIsLoading(true);
       const data = await authService.getProfile();
       if (data && data.user) {
+        sessionToastShownRef.current = false;
         setUser(data.user);
       } else {
         setUser(null);
@@ -160,13 +162,13 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  // Immediately log out active users if their session is revoked or their account is suspended/deleted
-  useEffect(() => {
-    const handleSessionInvalidated = (e) => {
+  const handleForcedLogout = useCallback(
+    (message) => {
       setUser((prev) => {
-        if (prev) {
+        if (prev && !sessionToastShownRef.current) {
+          sessionToastShownRef.current = true;
           showToast(
-            e?.detail?.message || 'Your session has ended. Please sign in again.',
+            message || 'Your session has ended. Please sign in again.',
             'error',
             4000,
           );
@@ -176,13 +178,21 @@ export const AuthProvider = ({ children }) => {
         }
         return null;
       });
+    },
+    [showToast],
+  );
+
+  // Immediately log out active users if their session is revoked or their account is suspended/deleted
+  useEffect(() => {
+    const handleSessionInvalidated = (e) => {
+      handleForcedLogout(e?.detail?.message);
     };
 
     window.addEventListener('cmopol:session-invalidated', handleSessionInvalidated);
     return () => {
       window.removeEventListener('cmopol:session-invalidated', handleSessionInvalidated);
     };
-  }, [showToast]);
+  }, [handleForcedLogout]);
 
   useEffect(() => {
     if (!user) return undefined;
@@ -192,18 +202,10 @@ export const AuthProvider = ({ children }) => {
       try {
         const data = await authService.getProfile();
         if (!data?.user) {
-          setUser(null);
-          showToast('Your session has ended. Please sign in again.', 'error', 4000);
-          if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin-portal')) {
-            navigate('/', { replace: true });
-          }
+          handleForcedLogout('Your session has ended. Please sign in again.');
         }
-      } catch {
-        setUser(null);
-        showToast('Your account session is no longer active.', 'error', 4000);
-        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin-portal')) {
-          navigate('/', { replace: true });
-        }
+      } catch (err) {
+        handleForcedLogout(err?.message || 'Your account session is no longer active.');
       }
     };
 
@@ -215,10 +217,11 @@ export const AuthProvider = ({ children }) => {
       clearInterval(intervalId);
       window.removeEventListener('focus', handleFocus);
     };
-  }, [user, showToast]);
+  }, [user, handleForcedLogout]);
 
   const login = useCallback(
     (userData) => {
+      sessionToastShownRef.current = false;
       setUser(userData);
       setIsAuthModalOpen(false);
       setAuthModalNotice('');

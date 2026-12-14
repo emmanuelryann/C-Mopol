@@ -68,8 +68,6 @@ export const HomeFooter = () => {
           <ul className="footer-nav-list">
             <li><Link to="/shipping-delivery">Ghana-Wide Shipping</Link></li>
             <li><Link to="/returns-policy">Returns & Exchange</Link></li>
-            <li><Link to="/privacy">Privacy Policy</Link></li>
-            <li><Link to="/terms">Terms of Service</Link></li>
           </ul>
         </div>
 
@@ -117,8 +115,6 @@ export const HomeFooter = () => {
             <Link to="/privacy">Privacy Policy</Link>
             <span className="footer-dot">•</span>
             <Link to="/terms">Terms of Service</Link>
-            <span className="footer-dot">•</span>
-            <Link to="/profile">Security</Link>
           </div>
         </div>
       </div>

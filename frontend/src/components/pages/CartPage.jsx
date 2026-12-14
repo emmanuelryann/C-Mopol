@@ -126,6 +126,12 @@ export const CartPage = () => {
       return;
     }
 
+    if (!user?.isEmailVerified) {
+      showToast('Please verify your email address before proceeding to checkout.', 'error', 4000);
+      navigate('/profile');
+      return;
+    }
+
     setIsCheckingOut(true);
     try {
       await clearCart();

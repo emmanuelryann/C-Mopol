@@ -118,6 +118,7 @@ export async function request(endpoint, options = {}) {
       typeof window !== 'undefined' &&
       !endpoint.includes('/login') &&
       !endpoint.includes('/register') &&
+      !endpoint.includes('/auth/me') &&
       (response.status === 401 ||
         (response.status === 403 && errorMessage.toLowerCase().includes('suspended or deleted')))
     ) {
