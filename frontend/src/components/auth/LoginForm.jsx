@@ -101,6 +101,7 @@ export const LoginForm = () => {
     loginMutation.mutate({
       email: formData.email.trim().toLowerCase(),
       password: formData.password,
+      portal: 'storefront',
     });
   };
 

@@ -5,6 +5,9 @@ import Product from '../models/product.js';
 import Category from '../models/category.js';
 import Order from '../models/order.js';
 import Session from '../models/session.js';
+import Cart from '../models/cart.js';
+import Favorite from '../models/favorite.js';
+import Address from '../models/address.js';
 import AuditLog from '../models/auditLog.js';
 import { authenticate, authorize } from '../middlewares/auth.js';
 import {

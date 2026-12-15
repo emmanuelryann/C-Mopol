@@ -400,7 +400,7 @@ export const ProfilePage = () => {
         <div>
           <div className="account-header-kicker">ACCOUNT PROFILE</div>
           <h1 className="account-header-title">
-            Welcome, {user?.firstName ? user.firstName : 'Customer'}
+            Welcome, <span className="notranslate" translate="no">{user?.firstName ? user.firstName : 'Customer'}</span>
           </h1>
           <p className="account-header-subtitle">
             Manage your personal details, delivery addresses, password, and active device sessions.

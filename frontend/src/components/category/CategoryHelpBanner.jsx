@@ -36,7 +36,7 @@ export const CategoryHelpBanner = ({ helpText = 'Our team is here to help you fi
 
   const handleChatClick = () => {
     setChatOpened(true);
-    const phone = '+233598225284';
+    const phone = '+233548225284';
     const message = encodeURIComponent('Hello C-Mopol, I need help choosing the right accessory.');
     window.open(`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${message}`, '_blank', 'noopener,noreferrer');
 

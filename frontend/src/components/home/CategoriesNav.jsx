@@ -61,21 +61,23 @@ export const CategoriesNav = ({ activeCategory = '' }) => {
             <span className="categories-all-btn-label">All Categories</span>
           </button>
 
-          {isCategoriesDropdownOpen && (
-            <div className="categories-flyout-menu" role="menu">
-              {categoriesList.map((cat, idx) => (
-                <Link
-                  key={idx}
-                  to={cat.path}
-                  className="categories-flyout-item"
-                  role="menuitem"
-                  onClick={() => setIsCategoriesDropdownOpen(false)}
-                >
-                  {cat.name}
-                </Link>
-              ))}
-            </div>
-          )}
+          <div
+            className={`categories-flyout-menu ${isCategoriesDropdownOpen ? 'is-open' : ''}`}
+            role="menu"
+            aria-hidden={!isCategoriesDropdownOpen}
+          >
+            {categoriesList.map((cat, idx) => (
+              <Link
+                key={idx}
+                to={cat.path}
+                className="categories-flyout-item"
+                role="menuitem"
+                onClick={() => setIsCategoriesDropdownOpen(false)}
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
         </div>
 
         {/* Center: Main Category Horizontal Links (More option removed) */}

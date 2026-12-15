@@ -380,11 +380,9 @@ export const PreferencesPage = () => {
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}
         >
           <span style={{ fontSize: '0.8125rem', color: '#64748B' }}>
-            {isLoadingPrefs
-              ? 'Loading your saved preferences...'
-              : 'Remember to save your preferences after making changes.'}
+            Remember to save your preferences after making changes.
           </span>
-          <button type="submit" className="account-btn-primary" disabled={isSaving || isLoadingPrefs}>
+          <button type="submit" className="account-btn-primary" disabled={isSaving}>
             {isSaving ? 'Saving...' : 'Save Preferences'}
           </button>
         </div>

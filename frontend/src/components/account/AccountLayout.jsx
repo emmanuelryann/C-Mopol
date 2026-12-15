@@ -43,10 +43,10 @@ export const AccountLayout = ({ activeTab = 'profile', children }) => {
           {/* Account Header & Horizontal Navigation Tabs across all screens */}
           <aside className="account-sidebar-card" aria-label="Account Navigation">
             <div className="account-sidebar-user">
-              <div className="account-user-avatar">{initials}</div>
+              <div className="account-user-avatar notranslate" translate="no">{initials}</div>
               <div className="account-user-meta">
-                <span className="account-user-fullname">{fullName}</span>
-                <span className="account-user-email">{user?.email || 'Not signed in'}</span>
+                <span className="account-user-fullname notranslate" translate="no">{fullName}</span>
+                <span className="account-user-email notranslate" translate="no">{user?.email || 'Not signed in'}</span>
               </div>
             </div>
 

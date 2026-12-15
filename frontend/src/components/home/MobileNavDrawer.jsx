@@ -151,9 +151,14 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
 
             {/* Help Contact */}
             <div className="mobile-drawer-footer">
-              <a href="tel:+233598225284" className="mobile-drawer-help-btn">
+              <a href="tel:+233548225284" className="mobile-drawer-help-btn">
                 <Icons.Phone size="1.125rem" color="#F57C00" />
-                <span>Need Help? +233 598 225 284</span>
+                <span>
+                  Need Help?{' '}
+                  <span className="notranslate" translate="no">
+                    +233 54 822 5284
+                  </span>
+                </span>
               </a>
             </div>
           </aside>

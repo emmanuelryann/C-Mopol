@@ -50,28 +50,28 @@ export const FlashDealsBar = () => {
         {/* Center: Countdown Timer Boxes with Labels Below */}
         <div className="flash-deals-timer-wrap">
           <div className="timer-col">
-            <div className="timer-box">
+            <div className="timer-box notranslate" translate="no">
               <span className="timer-digits">{formatNumber(timeLeft.days)}</span>
             </div>
             <span className="timer-unit">Days</span>
           </div>
 
           <div className="timer-col">
-            <div className="timer-box">
+            <div className="timer-box notranslate" translate="no">
               <span className="timer-digits">{formatNumber(timeLeft.hours)}</span>
             </div>
             <span className="timer-unit">Hrs</span>
           </div>
 
           <div className="timer-col">
-            <div className="timer-box">
+            <div className="timer-box notranslate" translate="no">
               <span className="timer-digits">{formatNumber(timeLeft.minutes)}</span>
             </div>
             <span className="timer-unit">Mins</span>
           </div>
 
           <div className="timer-col">
-            <div className="timer-box">
+            <div className="timer-box notranslate" translate="no">
               <span className="timer-digits">{formatNumber(timeLeft.seconds)}</span>
             </div>
             <span className="timer-unit">Secs</span>

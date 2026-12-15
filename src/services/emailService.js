@@ -383,7 +383,7 @@ class EmailService {
       </div>
 
       <p style="font-size: 13px; color: #EF4444; margin-top: 24px; font-weight: 500;">
-        ⚠️ If you did NOT initiate this password change, your account may have been compromised. Please contact support immediately at support@c-mopol-gh.com or +233 598 225 284.
+        ⚠️ If you did NOT initiate this password change, your account may have been compromised. Please contact support immediately at support@c-mopol-gh.com or +233 54 822 5284.
       </p>
     `;
 
@@ -395,7 +395,7 @@ class EmailService {
         preheader: 'Your C-Mopol password was recently changed',
         content,
       }),
-      text: `Hello ${firstName},\n\nYour C-Mopol password has been changed successfully. All active sessions have been revoked.\n\nIf you did not make this change, please contact support immediately at support@c-mopol-gh.com or +233 598 225 284.`,
+      text: `Hello ${firstName},\n\nYour C-Mopol password has been changed successfully. All active sessions have been revoked.\n\nIf you did not make this change, please contact support immediately at support@c-mopol-gh.com or +233 54 822 5284.`,
     });
   }
 
@@ -419,7 +419,7 @@ class EmailService {
       </div>
 
       <p style="font-size: 13px; color: #6B7280; text-align: center; margin-top: 20px;">
-        Need help choosing an accessory? Reply to this email or call +233 598 225 284 anytime.
+        Need help choosing an accessory? Reply to this email or call +233 54 822 5284 anytime.
       </p>
     `;
 
@@ -431,7 +431,7 @@ class EmailService {
         preheader: 'Welcome to C-Mopol GH — your mobile accessory hub',
         content,
       }),
-      text: `Hello ${firstName},\n\nWelcome to C-Mopol GH — your trusted hub for authentic mobile accessories and tech gadgets in Ghana.\n\nShop genuine fast chargers, power banks, wireless audio, gaming gear, and cables with fast nationwide delivery: ${frontendUrl}\n\nNeed help? Reply to this email or call +233 598 225 284.`,
+      text: `Hello ${firstName},\n\nWelcome to C-Mopol GH — your trusted hub for authentic mobile accessories and tech gadgets in Ghana.\n\nShop genuine fast chargers, power banks, wireless audio, gaming gear, and cables with fast nationwide delivery: ${frontendUrl}\n\nNeed help? Reply to this email or call +233 54 822 5284.`,
     });
   }
 

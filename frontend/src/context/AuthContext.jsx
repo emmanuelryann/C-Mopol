@@ -145,9 +145,15 @@ export const AuthProvider = ({ children }) => {
     try {
       setIsLoading(true);
       const data = await authService.getProfile();
+      const isStorefront =
+        typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin-portal');
       if (data && data.user) {
-        sessionToastShownRef.current = false;
-        setUser(data.user);
+        if (isStorefront && ['admin', 'super_admin'].includes(data.user.role)) {
+          setUser(null);
+        } else {
+          sessionToastShownRef.current = false;
+          setUser(data.user);
+        }
       } else {
         setUser(null);
       }

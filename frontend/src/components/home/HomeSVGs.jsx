@@ -13,7 +13,11 @@ export const LogoBrand = ({ className = '', size = '2.5rem', variant = 'dark' })
   const subColor = variant === 'light' ? '#CBD5E1' : '#64748B';
 
   return (
-    <div className={`c-mopol-logo-container ${className}`} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', textDecoration: 'none' }}>
+    <div
+      className={`c-mopol-logo-container notranslate ${className}`}
+      translate="no"
+      style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', textDecoration: 'none' }}
+    >
       <img
         src={logoImg}
         alt="C.mopol GH Official Logo"

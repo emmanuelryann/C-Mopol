@@ -599,10 +599,14 @@
   min-width: 14rem;
   max-width: calc(100vw - 2rem);
   box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.35);
-  display: flex;
+  display: none;
   flex-direction: column;
   padding: 0.375rem 0;
   z-index: 1050;
+}
+
+.categories-flyout-menu.is-open {
+  display: flex;
 }
 
 .categories-flyout-menu.more-flyout {
@@ -1413,6 +1417,35 @@
   font-weight: 600;
 }
 
+.footer-socials-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 1rem;
+}
+
+.footer-social-btn {
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 50%;
+  background-color: #0E223D;
+  border: 0.0625rem solid #1C3963;
+  color: #E2E8F0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 48.0625rem) {
+  .footer-social-btn:hover {
+    background-color: #F57C00;
+    border-color: #F57C00;
+    color: #0B1B33;
+  }
+}
+
 .footer-col-heading {
   color: #FFFFFF;
   font-size: clamp(0.875rem, 1vw, 1rem);
@@ -1534,10 +1567,8 @@
   color: #E2E8F0;
 }
 
-.payment-pill.paystack { color: #00C2CB; }
 .payment-pill.momo { color: #FBBF24; }
-.payment-pill.telecel { color: #EF4444; }
-.payment-pill.card { color: #60A5FA; }
+.payment-pill.bank { color: #60A5FA; }
 
 .home-footer-bottom {
   border-top: 0.0625rem solid #112542;
