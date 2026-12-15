@@ -3,8 +3,12 @@ import adminService from '../../services/adminService';
 import { formatPrice } from '../../utils/formatPrice';
 import { AlertNotice } from '../common/AlertNotice';
 import { Icons } from '../home/HomeSVGs';
+import { useToast } from '../../context/ToastContext';
 
-export const AdminUsersSection = ({ currentAdminId }) => {
+export const AdminUsersSection = ({ currentAdminId, currentAdminRole }) => {
+  const { showToast } = useToast();
+  const isSuperAdmin = currentAdminRole === 'super_admin';
+
   const [users, setUsers] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [isLoading, setIsLoading] = useState(true);
@@ -17,9 +21,17 @@ export const AdminUsersSection = ({ currentAdminId }) => {
 
   // User Detail / Sessions Modal
   const [selectedUser, setSelectedUser] = useState(null);
+  const [userDetail, setUserDetail] = useState(null);
+  const [userAddresses, setUserAddresses] = useState([]);
   const [userOrderStats, setUserOrderStats] = useState(null);
   const [isStatsLoading, setIsStatsLoading] = useState(false);
   const [userSessions, setUserSessions] = useState([]);
+  const [editProfile, setEditProfile] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+  });
   const [editRole, setEditRole] = useState('customer');
   const [editStatus, setEditStatus] = useState('active');
   const [isModalBusy, setIsModalBusy] = useState(false);
@@ -53,8 +65,16 @@ export const AdminUsersSection = ({ currentAdminId }) => {
 
   const openUserInspector = async (u) => {
     setSelectedUser(u);
+    setUserDetail(u);
+    setUserAddresses([]);
+    setEditProfile({
+      firstName: u.firstName || '',
+      lastName: u.lastName || '',
+      email: u.email || '',
+      phone: u.phone || '',
+    });
     setEditRole(u.role || 'customer');
-    setEditStatus(u.status || 'active');
+    setEditStatus(u.status === 'suspended' ? 'suspended' : 'active');
     setConfirmDeleteUser(false);
     setUserOrderStats(null);
     setUserSessions([]);
@@ -64,6 +84,17 @@ export const AdminUsersSection = ({ currentAdminId }) => {
         adminService.getUser(u._id),
         adminService.getUserSessions(u._id),
       ]);
+      if (detailRes?.data?.user) {
+        const fetched = detailRes.data.user;
+        setUserDetail(fetched);
+        setEditProfile({
+          firstName: fetched.firstName || '',
+          lastName: fetched.lastName || '',
+          email: fetched.email || '',
+          phone: fetched.phone || '',
+        });
+      }
+      setUserAddresses(detailRes?.data?.addresses || []);
       setUserOrderStats(detailRes?.data?.orderStats || { totalOrders: 0, totalSpent: 0 });
       setUserSessions(sessRes?.data?.sessions || []);
     } catch {
@@ -73,19 +104,40 @@ export const AdminUsersSection = ({ currentAdminId }) => {
     }
   };
 
-  const handleSaveUserUpdate = async () => {
+  const handleSaveUserUpdate = async (e) => {
+    e.preventDefault();
     if (!selectedUser) return;
+
+    const isSelf = String(selectedUser._id) === String(currentAdminId);
+    const canEditProfile = isSuperAdmin || (!isSelf && selectedUser.role === 'customer');
+    const canEditRoleStatus = !isSelf && (isSuperAdmin || selectedUser.role === 'customer');
+
+    const payload = {};
+    if (canEditProfile) {
+      if (!editProfile.firstName.trim() || !editProfile.lastName.trim() || !editProfile.email.trim()) {
+        setNotice({ type: 'error', text: 'First name, last name, and email are required.' });
+        return;
+      }
+      payload.firstName = editProfile.firstName.trim();
+      payload.lastName = editProfile.lastName.trim();
+      payload.email = editProfile.email.trim().toLowerCase();
+      payload.phone = editProfile.phone.trim();
+    }
+
+    if (canEditRoleStatus) {
+      payload.role = editRole;
+      payload.status = editStatus;
+    }
+
+    if (Object.keys(payload).length === 0) return;
+
     setIsModalBusy(true);
     try {
-      const res = await adminService.updateUser(selectedUser._id, {
-        role: editRole,
-        status: editStatus,
-      });
-      const updated = res?.data?.user;
-      setNotice({ type: 'success', text: `User ${selectedUser.email} updated.` });
-      if (updated) {
-        setSelectedUser(updated);
-      }
+      await adminService.updateUser(selectedUser._id, payload);
+      const msg = `User ${payload.email || selectedUser.email} updated.`;
+      setNotice({ type: 'success', text: msg });
+      showToast(msg, 'success');
+      setSelectedUser(null);
       loadUsers();
     } catch (err) {
       setNotice({ type: 'error', text: err?.message || 'Could not update user.' });
@@ -99,8 +151,12 @@ export const AdminUsersSection = ({ currentAdminId }) => {
     setIsModalBusy(true);
     try {
       const res = await adminService.revokeUserSessions(selectedUser._id);
-      setNotice({ type: 'success', text: res?.message || 'All sessions revoked.' });
+      const msg = res?.message || 'All sessions revoked.';
+      setNotice({ type: 'success', text: msg });
+      showToast(msg, 'success');
       setUserSessions([]);
+      setSelectedUser(null);
+      loadUsers();
     } catch (err) {
       setNotice({ type: 'error', text: err?.message || 'Could not revoke sessions.' });
     } finally {
@@ -113,7 +169,9 @@ export const AdminUsersSection = ({ currentAdminId }) => {
     setIsModalBusy(true);
     try {
       const res = await adminService.deleteUser(selectedUser._id);
-      setNotice({ type: 'success', text: res?.message || `User ${selectedUser.email} deleted.` });
+      const msg = res?.message || `User ${selectedUser.email} deleted.`;
+      setNotice({ type: 'success', text: msg });
+      showToast(msg, 'success');
       setSelectedUser(null);
       setConfirmDeleteUser(false);
       loadUsers();
@@ -123,6 +181,14 @@ export const AdminUsersSection = ({ currentAdminId }) => {
       setIsModalBusy(false);
     }
   };
+
+  const isSelf = selectedUser && String(selectedUser._id) === String(currentAdminId);
+  const canEditProfile =
+    selectedUser && (isSuperAdmin || (!isSelf && selectedUser.role === 'customer'));
+  const canEditRoleStatus =
+    selectedUser && !isSelf && (isSuperAdmin || selectedUser.role === 'customer');
+  const canDelete =
+    selectedUser && !isSelf && (isSuperAdmin || selectedUser.role === 'customer');
 
   return (
     <div className="admin-panel-card">
@@ -156,7 +222,7 @@ export const AdminUsersSection = ({ currentAdminId }) => {
             <option value="">All Roles</option>
             <option value="customer">Customer</option>
             <option value="admin">Admin</option>
-            <option value="super_admin">Super Admin</option>
+            {isSuperAdmin && <option value="super_admin">Super Admin</option>}
           </select>
           <select
             className="admin-select-sm"
@@ -169,7 +235,6 @@ export const AdminUsersSection = ({ currentAdminId }) => {
             <option value="">All Statuses</option>
             <option value="active">Active</option>
             <option value="suspended">Suspended</option>
-            <option value="deleted">Deleted</option>
           </select>
         </div>
       </div>
@@ -209,7 +274,7 @@ export const AdminUsersSection = ({ currentAdminId }) => {
                       </span>
                     </td>
                     <td>
-                      <span className={`admin-pill ${u.status === 'active' ? 'pill-green' : u.status === 'suspended' ? 'pill-orange' : 'pill-red'}`}>
+                      <span className={`admin-pill ${u.status === 'active' ? 'pill-green' : 'pill-orange'}`}>
                         {u.status}
                       </span>
                     </td>
@@ -275,6 +340,7 @@ export const AdminUsersSection = ({ currentAdminId }) => {
               </button>
             </div>
 
+            {/* Order Stats */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
               <div style={{ backgroundColor: '#F8FAFC', borderRadius: '0.5rem', padding: '0.75rem' }}>
                 <div style={{ fontSize: '0.6875rem', color: '#64748B', fontWeight: 700 }}>TOTAL ORDERS</div>
@@ -294,87 +360,215 @@ export const AdminUsersSection = ({ currentAdminId }) => {
               </div>
             </div>
 
-            {/* Role & Account Status Controls */}
-            {String(selectedUser._id) === String(currentAdminId) ? (
-              <div style={{ fontSize: '0.8125rem', color: '#64748B', padding: '0.75rem', backgroundColor: '#F8FAFC', borderRadius: '0.5rem', marginBottom: '1rem' }}>
-                This is your own admin account. You cannot modify your own role or suspend yourself.
+            {/* Metadata Summary */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                gap: '0.5rem 1rem',
+                backgroundColor: '#F8FAFC',
+                borderRadius: '0.5rem',
+                padding: '0.75rem',
+                marginBottom: '1rem',
+                fontSize: '0.75rem',
+              }}
+            >
+              <div>
+                <span style={{ color: '#64748B', fontWeight: 600 }}>Email Status: </span>
+                <strong style={{ color: userDetail?.isEmailVerified ? '#047857' : '#C2410C' }}>
+                  {userDetail?.isEmailVerified ? 'Verified' : 'Unverified'}
+                </strong>
               </div>
-            ) : (
+              <div>
+                <span style={{ color: '#64748B', fontWeight: 600 }}>Language: </span>
+                <strong style={{ color: '#0B1B33' }}>{userDetail?.preferences?.language || 'en-GH'}</strong>
+              </div>
+              <div>
+                <span style={{ color: '#64748B', fontWeight: 600 }}>Joined: </span>
+                <strong style={{ color: '#0B1B33' }}>
+                  {userDetail?.createdAt ? new Date(userDetail.createdAt).toLocaleString() : '—'}
+                </strong>
+              </div>
+              <div>
+                <span style={{ color: '#64748B', fontWeight: 600 }}>Last Login: </span>
+                <strong style={{ color: '#0B1B33' }}>
+                  {userDetail?.lastLogin ? new Date(userDetail.lastLogin).toLocaleString() : 'Never'}
+                </strong>
+              </div>
+            </div>
+
+            {/* Full Personal Info + Role & Status Form */}
+            <form onSubmit={handleSaveUserUpdate}>
               <div className="admin-form-grid" style={{ marginBottom: '1rem' }}>
                 <div className="account-form-field">
-                  <label className="account-field-label">Role</label>
-                  <select
-                    className="account-select-input"
-                    value={editRole}
-                    onChange={(e) => setEditRole(e.target.value)}
-                  >
-                    <option value="customer">Customer</option>
-                    <option value="admin">Admin</option>
-                    <option value="super_admin">Super Admin</option>
-                  </select>
+                  <label className="account-field-label">First Name</label>
+                  <input
+                    type="text"
+                    className="account-text-input"
+                    value={editProfile.firstName}
+                    onChange={(e) => setEditProfile((p) => ({ ...p, firstName: e.target.value }))}
+                    disabled={!canEditProfile}
+                    required
+                  />
                 </div>
 
                 <div className="account-form-field">
-                  <label className="account-field-label">Account Status</label>
-                  <select
-                    className="account-select-input"
-                    value={editStatus}
-                    onChange={(e) => setEditStatus(e.target.value)}
-                  >
-                    <option value="active">Active</option>
-                    <option value="suspended">Suspended</option>
-                    <option value="deleted">Deleted</option>
-                  </select>
+                  <label className="account-field-label">Last Name</label>
+                  <input
+                    type="text"
+                    className="account-text-input"
+                    value={editProfile.lastName}
+                    onChange={(e) => setEditProfile((p) => ({ ...p, lastName: e.target.value }))}
+                    disabled={!canEditProfile}
+                    required
+                  />
                 </div>
 
-                <div className="admin-form-full" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  {confirmDeleteUser ? (
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <button
-                        type="button"
-                        className="admin-btn-danger-sm"
-                        disabled={isModalBusy}
-                        onClick={handleDeleteUser}
+                <div className="account-form-field">
+                  <label className="account-field-label">Email Address</label>
+                  <input
+                    type="email"
+                    className="account-text-input"
+                    value={editProfile.email}
+                    onChange={(e) => setEditProfile((p) => ({ ...p, email: e.target.value }))}
+                    disabled={!canEditProfile}
+                    required
+                  />
+                </div>
+
+                <div className="account-form-field">
+                  <label className="account-field-label">Phone Number</label>
+                  <input
+                    type="tel"
+                    className="account-text-input"
+                    placeholder="None provided"
+                    value={editProfile.phone}
+                    onChange={(e) => setEditProfile((p) => ({ ...p, phone: e.target.value }))}
+                    disabled={!canEditProfile}
+                  />
+                </div>
+
+                {canEditRoleStatus && (
+                  <>
+                    <div className="account-form-field">
+                      <label className="account-field-label">Role</label>
+                      <select
+                        className="account-select-input"
+                        value={editRole}
+                        onChange={(e) => setEditRole(e.target.value)}
                       >
-                        Confirm Permanent Delete
-                      </button>
-                      <button
-                        type="button"
-                        className="admin-btn-ghost"
-                        disabled={isModalBusy}
-                        onClick={() => setConfirmDeleteUser(false)}
-                      >
-                        Cancel
-                      </button>
+                        <option value="customer">Customer</option>
+                        {isSuperAdmin && <option value="admin">Admin</option>}
+                        {isSuperAdmin && <option value="super_admin">Super Admin</option>}
+                      </select>
                     </div>
-                  ) : (
-                    <button
-                      type="button"
-                      className="admin-btn-danger-sm"
-                      disabled={isModalBusy}
-                      onClick={() => setConfirmDeleteUser(true)}
-                    >
-                      Delete User
-                    </button>
-                  )}
 
-                  <button
-                    type="button"
-                    className="admin-btn-orange"
-                    disabled={isModalBusy}
-                    onClick={handleSaveUserUpdate}
-                  >
-                    Save Role / Status
-                  </button>
-                </div>
+                    <div className="account-form-field">
+                      <label className="account-field-label">Account Status</label>
+                      <select
+                        className="account-select-input"
+                        value={editStatus}
+                        onChange={(e) => setEditStatus(e.target.value)}
+                      >
+                        <option value="active">Active</option>
+                        <option value="suspended">Suspended</option>
+                      </select>
+                    </div>
+                  </>
+                )}
+
+                {!canEditProfile && (
+                  <div className="admin-form-full" style={{ fontSize: '0.8125rem', color: '#64748B', padding: '0.75rem', backgroundColor: '#F8FAFC', borderRadius: '0.5rem' }}>
+                    {isSelf
+                      ? 'Regular admins cannot edit their own account details.'
+                      : 'Only super admins can edit another administrator’s account.'}
+                  </div>
+                )}
+
+                {(canEditProfile || canDelete) && (
+                  <div className="admin-form-full" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+                    {canDelete ? (
+                      confirmDeleteUser ? (
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <button
+                            type="button"
+                            className="admin-btn-danger-sm"
+                            disabled={isModalBusy}
+                            onClick={handleDeleteUser}
+                          >
+                            Confirm Permanent Delete
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-btn-ghost"
+                            disabled={isModalBusy}
+                            onClick={() => setConfirmDeleteUser(false)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="admin-btn-danger-sm"
+                          disabled={isModalBusy}
+                          onClick={() => setConfirmDeleteUser(true)}
+                        >
+                          Delete User
+                        </button>
+                      )
+                    ) : <span />}
+
+                    {canEditProfile && (
+                      <button
+                        type="submit"
+                        className="admin-btn-orange"
+                        disabled={isModalBusy}
+                      >
+                        {isModalBusy ? 'Saving...' : 'Save Changes'}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
+            </form>
+
+            {/* Saved Delivery Addresses */}
+            <div style={{ borderTop: '0.0625rem solid #E2E8F0', paddingTop: '1rem', marginBottom: '1rem' }}>
+              <strong style={{ fontSize: '0.875rem', display: 'block', marginBottom: '0.5rem' }}>
+                Saved Addresses ({userAddresses.length})
+              </strong>
+              {userAddresses.length === 0 ? (
+                <div style={{ fontSize: '0.8125rem', color: '#64748B' }}>No saved delivery addresses.</div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {userAddresses.map((addr) => (
+                    <div
+                      key={addr._id}
+                      style={{
+                        padding: '0.625rem 0.75rem',
+                        border: '0.0625rem solid #E2E8F0',
+                        borderRadius: '0.375rem',
+                        fontSize: '0.75rem',
+                      }}
+                    >
+                      <div style={{ fontWeight: 700, color: '#0B1B33' }}>
+                        {addr.fullName} {addr.isDefault ? '(Default)' : ''} • {addr.label?.toUpperCase()}
+                      </div>
+                      <div style={{ color: '#475569' }}>
+                        {addr.addressLine1}, {addr.city}, {addr.state} ({addr.phone})
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Active Sessions */}
             <div style={{ borderTop: '0.0625rem solid #E2E8F0', paddingTop: '1rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', gap: '0.5rem', flexWrap: 'wrap' }}>
                 <strong style={{ fontSize: '0.875rem' }}>Active Sessions ({userSessions.length})</strong>
-                {userSessions.length > 0 && (
+                {userSessions.length > 0 && canEditRoleStatus && (
                   <button
                     type="button"
                     className="admin-btn-danger-sm"

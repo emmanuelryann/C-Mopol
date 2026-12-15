@@ -319,26 +319,41 @@ router.post('/login', authLoginLimiter, validate(loginUser), async (req, res, ne
     // Verify password before checking status to prevent account enumeration
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
+      const ATTEMPTS_PER_LOCK = 5;
+      const MAX_LOCKS_BEFORE_SUSPEND = 3; // 5 * 3 = 15 failed attempts total
       const nextAttempts = (user.failedLoginAttempts || 0) + 1;
       const updateFields = { failedLoginAttempts: nextAttempts };
       let lockedNow = false;
-      let lockDurationMinutes = 0;
+      let suspendedNow = false;
+      let lockDurationHours = 0;
 
-      if (nextAttempts >= 10) {
-        lockDurationMinutes = 60;
-        updateFields.lockUntil = new Date(Date.now() + 60 * 60 * 1000);
+      if (nextAttempts >= ATTEMPTS_PER_LOCK * MAX_LOCKS_BEFORE_SUSPEND) {
+        updateFields.status = 'suspended';
+        updateFields.lockUntil = null;
+        suspendedNow = true;
+      } else if (nextAttempts === ATTEMPTS_PER_LOCK * 2) {
+        lockDurationHours = 3; // 1h + 2h = 3h on 2nd lock
+        updateFields.lockUntil = new Date(Date.now() + 3 * 60 * 60 * 1000);
         lockedNow = true;
-      } else if (nextAttempts >= 5) {
-        lockDurationMinutes = 15;
-        updateFields.lockUntil = new Date(Date.now() + 15 * 60 * 1000);
+      } else if (nextAttempts === ATTEMPTS_PER_LOCK) {
+        lockDurationHours = 1; // 1h on 1st lock
+        updateFields.lockUntil = new Date(Date.now() + 1 * 60 * 60 * 1000);
         lockedNow = true;
       }
 
       await User.updateOne({ _id: user._id }, { $set: updateFields });
 
+      if (suspendedNow) {
+        await Session.deleteMany({ user: user._id });
+      }
+
       logAuditEvent({
-        category: lockedNow ? 'security' : 'auth',
-        action: lockedNow ? 'ACCOUNT_LOCKED' : 'LOGIN_FAILED',
+        category: suspendedNow || lockedNow ? 'security' : 'auth',
+        action: suspendedNow
+          ? 'ACCOUNT_SUSPENDED_FAILED_LOGINS'
+          : lockedNow
+            ? 'ACCOUNT_LOCKED'
+            : 'LOGIN_FAILED',
         status: 'failure',
         req,
         actor: user._id,
@@ -346,13 +361,21 @@ router.post('/login', authLoginLimiter, validate(loginUser), async (req, res, ne
         metadata: {
           reason: 'invalid_password',
           failedAttempts: nextAttempts,
-          ...(lockedNow && { lockDurationMinutes }),
+          ...(lockedNow && { lockDurationHours }),
         },
       });
 
+      if (suspendedNow) {
+        const error = new Error(
+          'Your account has been permanently suspended due to repeated failed login attempts. Please contact support for help.',
+        );
+        error.statusCode = 403;
+        return next(error);
+      }
+
       if (lockedNow) {
         const error = new Error(
-          `Too many failed login attempts. Your account has been locked for ${lockDurationMinutes} minutes.`,
+          `Too many failed login attempts. Your account has been locked for ${lockDurationHours} hour${lockDurationHours === 1 ? '' : 's'}.`,
         );
         error.statusCode = 429;
         return next(error);
@@ -392,7 +415,7 @@ router.post('/login', authLoginLimiter, validate(loginUser), async (req, res, ne
         metadata: { userStatus: user.status },
       });
 
-      const error = new Error('Your account has been suspended or deleted.');
+      const error = new Error('Your account has been suspended. Please contact support for assistance.');
       error.statusCode = 403;
       return next(error);
     }
@@ -522,7 +545,7 @@ router.post('/google', authLoginLimiter, validate(googleAuthSchema), async (req,
       }
 
       if (user.status !== 'active') {
-        const error = new Error('Your account has been suspended or deleted.');
+        const error = new Error('Your account has been suspended. Please contact support for assistance.');
         error.statusCode = 403;
         return next(error);
       }
@@ -658,7 +681,7 @@ router.post('/refresh', async (req, res, next) => {
 
     if (user.status !== 'active') {
       await Session.deleteMany({ user: user._id });
-      const error = new Error('Your account has been suspended or deleted.');
+      const error = new Error('Your account has been suspended. Please contact support for assistance.');
       error.statusCode = 403;
       return next(error);
     }
@@ -716,6 +739,12 @@ router.patch(
   validate(updateProfileSchema),
   async (req, res, next) => {
     try {
+      if (req.user.role === 'admin') {
+        const error = new Error('Regular admins cannot edit their own profile information. Please contact a super admin.');
+        error.statusCode = 403;
+        return next(error);
+      }
+
       const { firstName, lastName, email, phone } = req.body;
       const updatePayload = {
         firstName: firstName.trim(),

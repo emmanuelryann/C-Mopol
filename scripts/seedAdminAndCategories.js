@@ -11,6 +11,8 @@ const STANDARD_CATEGORIES = [
   { name: 'Power Banks', slug: 'power-banks', description: 'High-capacity power banks with fast charging.' },
   { name: 'Storage', slug: 'storage', description: 'MicroSD cards, USB drives, and portable SSDs.' },
   { name: 'Gaming', slug: 'gaming', description: 'Gaming controllers, cooling fans, and low-latency audio.' },
+  { name: 'Wearable Tech', slug: 'wearables', description: 'Smartwatches, fitness bands, and wearable accessories.' },
+  { name: 'Networking', slug: 'networking', description: 'Routers, pocket Wi-Fi devices, and network adapters.' },
   { name: 'Best Sellers', slug: 'best-sellers', description: 'Top rated and most popular customer favorites.' },
 ];
 

@@ -10,7 +10,7 @@ const slugify = (str) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-export const AdminCategoriesSection = () => {
+export const AdminCategoriesSection = ({ isSuperAdmin = false }) => {
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [notice, setNotice] = useState({ type: '', text: '' });
@@ -203,13 +203,15 @@ export const AdminCategoriesSection = () => {
                       >
                         {cat.isActive ? 'Deactivate' : 'Restore'}
                       </button>
-                      <button
-                        type="button"
-                        className="admin-btn-danger-sm"
-                        onClick={() => handleDelete(cat)}
-                      >
-                        Delete
-                      </button>
+                      {isSuperAdmin && (
+                        <button
+                          type="button"
+                          className="admin-btn-danger-sm"
+                          onClick={() => handleDelete(cat)}
+                        >
+                          Delete
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

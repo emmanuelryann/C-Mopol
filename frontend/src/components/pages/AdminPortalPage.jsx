@@ -18,6 +18,7 @@ import { AdminInventorySection } from '../admin/AdminInventorySection';
 import { AdminUsersSection } from '../admin/AdminUsersSection';
 import { AdminPaymentsSection } from '../admin/AdminPaymentsSection';
 import { AdminAuditLogsSection } from '../admin/AdminAuditLogsSection';
+import { AdminAccountSection } from '../admin/AdminAccountSection';
 
 const ADMIN_NAV_ITEMS = [
   { key: 'overview', label: 'Dashboard Overview', group: 'Analytics', icon: Icons.Grid },
@@ -27,7 +28,8 @@ const ADMIN_NAV_ITEMS = [
   { key: 'inventory', label: 'Inventory Monitor', group: 'Sales', icon: Icons.Store },
   { key: 'payments', label: 'Payments & Revenue', group: 'Finance', icon: Icons.Card },
   { key: 'users', label: 'Users & Sessions', group: 'Access Control', icon: Icons.Account },
-  { key: 'audit-logs', label: 'Security & Activity Logs', group: 'Access Control', icon: Icons.Shield },
+  { key: 'audit-logs', label: 'Security & Activity Logs', group: 'Access Control', icon: Icons.Shield, superAdminOnly: true },
+  { key: 'account', label: 'Account & Password', group: 'Access Control', icon: Icons.Settings },
 ];
 
 export const AdminPortalPage = () => {
@@ -223,7 +225,11 @@ export const AdminPortalPage = () => {
           {groups.map((grp) => (
             <React.Fragment key={grp}>
               <div className="admin-nav-section-label">{grp}</div>
-              {ADMIN_NAV_ITEMS.filter((item) => item.group === grp).map((item) => {
+              {ADMIN_NAV_ITEMS.filter(
+                (item) =>
+                  item.group === grp &&
+                  (!item.superAdminOnly || user.role === 'super_admin'),
+              ).map((item) => {
                 const IconComp = item.icon;
                 const isActive = activeTab === item.key;
                 return (
@@ -280,12 +286,15 @@ export const AdminPortalPage = () => {
         <main className="admin-content-body">
           {activeTab === 'overview' && <AdminOverviewSection onNavigateTab={setActiveTab} />}
           {activeTab === 'products' && <AdminProductsSection />}
-          {activeTab === 'categories' && <AdminCategoriesSection />}
+          {activeTab === 'categories' && <AdminCategoriesSection isSuperAdmin={user.role === 'super_admin'} />}
           {activeTab === 'orders' && <AdminOrdersSection />}
           {activeTab === 'inventory' && <AdminInventorySection />}
           {activeTab === 'payments' && <AdminPaymentsSection />}
-          {activeTab === 'users' && <AdminUsersSection currentAdminId={user._id} />}
-          {activeTab === 'audit-logs' && <AdminAuditLogsSection />}
+          {activeTab === 'users' && (
+            <AdminUsersSection currentAdminId={user._id} currentAdminRole={user.role} />
+          )}
+          {activeTab === 'audit-logs' && user.role === 'super_admin' && <AdminAuditLogsSection />}
+          {activeTab === 'account' && <AdminAccountSection />}
         </main>
       </div>
 

@@ -64,7 +64,7 @@ export const AdminProductsSection = () => {
 
   useEffect(() => {
     adminService
-      .getCategories({ active: 'true' })
+      .getCategories()
       .then((res) => setCategories(res?.data?.categories || []))
       .catch(() => {});
   }, []);
@@ -225,7 +225,7 @@ export const AdminProductsSection = () => {
           <input
             type="search"
             className="admin-input-sm"
-            placeholder="Search name, description, SKU..."
+            placeholder="Search name, description..."
             value={search}
             onChange={(e) => {
               setPage(1);

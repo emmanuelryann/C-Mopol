@@ -81,11 +81,8 @@ export const AdminOrdersSection = () => {
         payload.cancellationReason = cancelReason.trim();
       }
       const res = await adminService.updateOrderStatus(selectedOrder._id, payload);
-      const updated = res?.data?.order;
       setNotice({ type: 'success', text: `Order ${selectedOrder.orderNumber} marked "${newStatus}".` });
-      if (updated) {
-        openOrderModal({ ...selectedOrder, ...updated });
-      }
+      setSelectedOrder(null);
       loadOrders();
     } catch (err) {
       setNotice({ type: 'error', text: err?.message || 'Failed to update order status.' });
@@ -99,11 +96,8 @@ export const AdminOrdersSection = () => {
     setIsUpdating(true);
     try {
       const res = await adminService.updateOrderPaymentStatus(selectedOrder._id, newPaymentStatus);
-      const updated = res?.data?.order;
       setNotice({ type: 'success', text: `Payment updated to "${newPaymentStatus}".` });
-      if (updated) {
-        openOrderModal({ ...selectedOrder, ...updated });
-      }
+      setSelectedOrder(null);
       loadOrders();
     } catch (err) {
       setNotice({ type: 'error', text: err?.message || 'Failed to update payment status.' });

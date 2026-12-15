@@ -245,7 +245,11 @@ const initializePayment = Joi.object({
 
 const adminUpdateUser = Joi.object({
   role: Joi.string().valid('customer', 'admin', 'super_admin'),
-  status: Joi.string().valid('active', 'suspended', 'deleted'),
+  status: Joi.string().valid('active', 'suspended'),
+  firstName: Joi.string().trim().min(1).max(50),
+  lastName: Joi.string().trim().min(1).max(50),
+  email: Joi.string().email().lowercase().trim(),
+  phone: Joi.string().trim().max(25).allow('', null),
 }).min(1);
 
 const adminUpdatePaymentStatus = Joi.object({

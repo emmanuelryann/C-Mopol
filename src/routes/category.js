@@ -258,7 +258,7 @@ router.patch('/:id/restore', authenticate, authorize('admin'), async (req, res, 
 });
 
 // Delete a category
-router.delete('/:id', authenticate, authorize('admin'), async (req, res, next) => {
+router.delete('/:id', authenticate, authorize('super_admin'), async (req, res, next) => {
   try {
     // Check if any products reference this category (both active and archived)
     const [activeCount, archivedCount] = await Promise.all([

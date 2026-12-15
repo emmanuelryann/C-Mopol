@@ -138,12 +138,19 @@ router.get('/users', async (req, res, next) => {
     const skip = (pageNum - 1) * limitNum;
 
     const filter = {};
+    const isSuperAdmin = req.user.role === 'super_admin';
 
     if (typeof role === 'string' && ['customer', 'admin', 'super_admin'].includes(role)) {
-      filter.role = role;
+      if (!isSuperAdmin && role === 'super_admin') {
+        filter.role = '__hidden_super_admin__';
+      } else {
+        filter.role = role;
+      }
+    } else if (!isSuperAdmin) {
+      filter.role = { $ne: 'super_admin' };
     }
 
-    if (typeof status === 'string' && ['active', 'suspended', 'deleted'].includes(status)) {
+    if (typeof status === 'string' && ['active', 'suspended'].includes(status)) {
       filter.status = status;
     }
 
@@ -215,22 +222,25 @@ router.get('/users/:id', async (req, res, next) => {
 
     const user = await User.findById(userId).select('-__v');
 
-    if (!user) {
+    if (!user || (user.role === 'super_admin' && req.user.role !== 'super_admin')) {
       const error = new Error('User not found.');
       error.statusCode = 404;
       return next(error);
     }
 
-    // Fetch user's order summary (excluding cancelled and failed orders)
-    const orderSummary = await Order.aggregate([
-      { $match: { user: user._id, status: { $nin: ['cancelled', 'failed'] } } },
-      {
-        $group: {
-          _id: null,
-          totalOrders: { $sum: 1 },
-          totalSpent: { $sum: '$totalAmount' },
+    // Fetch user's order summary and saved addresses in parallel
+    const [orderSummary, addresses] = await Promise.all([
+      Order.aggregate([
+        { $match: { user: user._id, status: { $nin: ['cancelled', 'failed'] } } },
+        {
+          $group: {
+            _id: null,
+            totalOrders: { $sum: 1 },
+            totalSpent: { $sum: '$totalAmount' },
+          },
         },
-      },
+      ]),
+      Address.find({ user: user._id }).sort({ isDefault: -1, createdAt: -1 }),
     ]);
 
     const stats = orderSummary[0] || { totalOrders: 0, totalSpent: 0 };
@@ -240,6 +250,7 @@ router.get('/users/:id', async (req, res, next) => {
       message: 'User retrieved.',
       data: {
         user,
+        addresses,
         orderStats: {
           totalOrders: stats.totalOrders,
           totalSpent: Math.round(stats.totalSpent * 100) / 100,
@@ -251,7 +262,7 @@ router.get('/users/:id', async (req, res, next) => {
   }
 });
 
-// Update a user's role or status
+// Update a user's profile, role, or status (silent — no notification sent to user)
 router.patch('/users/:id', validate(adminUpdateUser), async (req, res, next) => {
   try {
     const userId = req.params.id?.toLowerCase();
@@ -261,30 +272,70 @@ router.patch('/users/:id', validate(adminUpdateUser), async (req, res, next) => 
       return next(error);
     }
 
-    // Prevent admin from modifying their own role/status
-    if (userId === req.user._id.toString().toLowerCase()) {
-      const error = new Error('You cannot modify your own role or status.');
-      error.statusCode = 400;
-      return next(error);
-    }
+    const isSelf = userId === req.user._id.toString().toLowerCase();
+    const isSuperAdmin = req.user.role === 'super_admin';
 
     const user = await User.findById(userId);
 
-    if (!user) {
+    if (!user || (user.role === 'super_admin' && !isSuperAdmin)) {
       const error = new Error('User not found.');
       error.statusCode = 404;
       return next(error);
     }
 
-    // Apply changes
+    if (isSelf && !isSuperAdmin) {
+      const error = new Error('Regular admins cannot modify their own account information.');
+      error.statusCode = 403;
+      return next(error);
+    }
+
+    if (!isSelf && user.role === 'admin' && !isSuperAdmin) {
+      const error = new Error('Only super admins can modify regular admin accounts.');
+      error.statusCode = 403;
+      return next(error);
+    }
+
+    if (isSelf && (req.body.role !== undefined || req.body.status !== undefined)) {
+      const error = new Error('You cannot modify your own role or status.');
+      error.statusCode = 400;
+      return next(error);
+    }
+
     if (req.body.role !== undefined) {
+      if (!isSuperAdmin && ['admin', 'super_admin'].includes(req.body.role)) {
+        const error = new Error('Only super admins can assign administrator roles.');
+        error.statusCode = 403;
+        return next(error);
+      }
       user.role = req.body.role;
+    }
+
+    if (req.body.firstName !== undefined) {
+      user.firstName = req.body.firstName.trim();
+    }
+    if (req.body.lastName !== undefined) {
+      user.lastName = req.body.lastName.trim();
+    }
+    if (req.body.phone !== undefined) {
+      user.phone = req.body.phone ? req.body.phone.trim() : null;
+    }
+    if (req.body.email !== undefined) {
+      const normalizedEmail = req.body.email.trim().toLowerCase();
+      if (normalizedEmail !== user.email) {
+        const existing = await User.findOne({ email: normalizedEmail, _id: { $ne: user._id } });
+        if (existing) {
+          const error = new Error('This email address is already in use by another account.');
+          error.statusCode = 409;
+          return next(error);
+        }
+        user.email = normalizedEmail;
+      }
     }
 
     if (req.body.status !== undefined) {
       user.status = req.body.status;
 
-      // Invalidate all sessions when suspending or deleting
+      // Invalidate all sessions when suspending
       if (req.body.status !== 'active') {
         await Session.deleteMany({ user: user._id });
       }
@@ -319,14 +370,14 @@ router.delete('/users/:id', async (req, res, next) => {
     }
 
     const user = await User.findById(userId);
-    if (!user) {
+    if (!user || (user.role === 'super_admin' && req.user.role !== 'super_admin')) {
       const error = new Error('User not found.');
       error.statusCode = 404;
       return next(error);
     }
 
-    if (user.role === 'super_admin' && req.user.role !== 'super_admin') {
-      const error = new Error('Only a super admin can delete another super admin.');
+    if (['admin', 'super_admin'].includes(user.role) && req.user.role !== 'super_admin') {
+      const error = new Error('Only a super admin can delete administrator accounts.');
       error.statusCode = 403;
       return next(error);
     }
@@ -769,7 +820,7 @@ router.patch('/orders/:id/payment', validate(adminUpdatePaymentStatus), async (r
 //  SECURITY & AUDIT LOGS
 // ─────────────────────────────────────────────────────────────────
 
-router.get('/audit-logs', async (req, res, next) => {
+router.get('/audit-logs', authorize('super_admin'), async (req, res, next) => {
   try {
     const { page = 1, limit = 25, category, status } = req.query;
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
