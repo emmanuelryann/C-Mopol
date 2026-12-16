@@ -74,6 +74,7 @@ import { FavoritesPage } from './components/pages/FavoritesPage';
 import { AdminPortalPage } from './components/pages/AdminPortalPage';
 import { TermsPage } from './components/pages/TermsPage';
 import { PrivacyPage } from './components/pages/PrivacyPage';
+import { PaymentCallbackPage } from './components/pages/PaymentCallbackPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 
 const ProtectedRoute = ({ component: Component, ...rest }) => {
@@ -142,6 +143,7 @@ export const App = () => {
                       <ProductDetailsPage path="/product" />
                       <ProductDetailsPage path="/product/:productId" />
                       <CartPage path="/cart" />
+                      <ProtectedRoute path="/checkout/payment/callback" component={PaymentCallbackPage} />
                       <ProfileVerifyEmailPage path="/verify-email" />
                       <ProtectedRoute path="/profile/verify-email" component={ProfileVerifyEmailPage} />
                       <ResetPasswordPage path="/reset-password" />

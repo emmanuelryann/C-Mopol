@@ -4,6 +4,7 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import addressService from '../../services/addressService';
+import paymentService from '../../services/paymentService';
 import { formatPrice } from '../../utils/formatPrice';
 import { TopUtilityBar } from '../home/TopUtilityBar';
 import { MainHeader } from '../home/MainHeader';
@@ -51,6 +52,7 @@ export const CartPage = () => {
   const [confirmClearCart, setConfirmClearCart] = useState(false);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('mobile_money');
 
   const [addressOptions, setAddressOptions] = useState(DEFAULT_ADDRESS_OPTIONS);
   const [isSavingAddress, setIsSavingAddress] = useState(false);
@@ -132,13 +134,68 @@ export const CartPage = () => {
       return;
     }
 
+    const isObjectId = /^[0-9a-fA-F]{24}$/.test(String(deliveryAddress || ''));
+    if (deliveryMethod === 'delivery' && !isObjectId) {
+      setAddressError('Please add your full delivery address (street, city, region, and phone) before checkout.');
+      setShowAddressModal(true);
+      return;
+    }
+
     setIsCheckingOut(true);
+    setCheckoutNotice('');
+
     try {
+      const checkoutPayload =
+        deliveryMethod === 'pickup'
+          ? {
+              paymentMethod,
+              shippingAddress: {
+                fullName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'C-Mopol Customer',
+                phone: user?.phone || '+233548225284',
+                addressLine1: 'Store Pickup — Kwame Nkrumah Interchange, Ring Road Central',
+                city: 'Accra',
+                state: 'Greater Accra',
+                postalCode: '00233',
+                country: 'Ghana',
+              },
+              notes: 'Customer store pickup',
+            }
+          : {
+              addressId: deliveryAddress,
+              paymentMethod,
+            };
+
+      const orderRes = await paymentService.checkoutOrder(checkoutPayload);
+      const createdOrder = orderRes?.data?.order;
+
       await clearCart();
-      if (typeof window !== 'undefined') {
-        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+
+      if (paymentMethod === 'cash_on_delivery') {
+        showToast('Order placed successfully! Pay cash on delivery.', 'success', 4000);
+        navigate('/orders');
+        return;
       }
-      showToast('Order placed! Your cart has been cleared.', 'success');
+
+      const callbackUrl =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/checkout/payment/callback`
+          : undefined;
+
+      const initRes = await paymentService.initializePayment({
+        orderId: createdOrder._id,
+        callbackUrl,
+      });
+
+      const authUrl = initRes?.data?.payment?.authorizationUrl;
+      if (!authUrl) {
+        throw new Error('Could not obtain Paystack checkout link. Please pay from My Orders.');
+      }
+
+      if (typeof window !== 'undefined') {
+        window.location.assign(authUrl);
+      }
+    } catch (err) {
+      showToast(err?.message || 'Checkout failed. Please try again.', 'error', 4000);
     } finally {
       setIsCheckingOut(false);
     }
@@ -574,6 +631,29 @@ export const CartPage = () => {
                     </div>
                   </div>
                 )}
+
+                {/* Payment Method Selector */}
+                <div className="delivery-address-section" style={{ marginTop: '0.75rem' }}>
+                  <div className="address-header-row">
+                    <h3 className="address-section-title">Payment Method</h3>
+                  </div>
+                  <div className="address-select-wrap">
+                    <select
+                      className="address-select-input"
+                      value={paymentMethod}
+                      onChange={(e) => setPaymentMethod(e.target.value)}
+                      aria-label="Select payment method"
+                    >
+                      <option value="mobile_money">MTN MoMo / Mobile Money (Paystack)</option>
+                      <option value="card">Visa / Mastercard (Paystack)</option>
+                      <option value="bank_transfer">Bank Transfer (Paystack)</option>
+                      <option value="cash_on_delivery">Cash on Delivery</option>
+                    </select>
+                    <div className="address-select-arrow">
+                      <Icons.ChevronDown size="0.875rem" />
+                    </div>
+                  </div>
+                </div>
 
                 {/* Proceed to Checkout CTA Button */}
                 <button
