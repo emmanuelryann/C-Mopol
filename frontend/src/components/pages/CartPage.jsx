@@ -644,10 +644,8 @@ export const CartPage = () => {
                       onChange={(e) => setPaymentMethod(e.target.value)}
                       aria-label="Select payment method"
                     >
-                      <option value="mobile_money">MTN MoMo / Mobile Money (Paystack)</option>
-                      <option value="card">Visa / Mastercard (Paystack)</option>
-                      <option value="bank_transfer">Bank Transfer (Paystack)</option>
-                      <option value="cash_on_delivery">Cash on Delivery</option>
+                      <option value="mobile_money">Mobile Money</option>
+                      <option value="bank_transfer">Bank Transfer</option>
                     </select>
                     <div className="address-select-arrow">
                       <Icons.ChevronDown size="0.875rem" />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from '@reach/router';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -47,7 +47,26 @@ export const AdminPortalPage = () => {
   const [gateError, setGateError] = useState('');
   const [isGateSubmitting, setIsGateSubmitting] = useState(false);
 
+  // Admin gate forgot-password state
+  const [isForgotView, setIsForgotView] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotNotice, setForgotNotice] = useState({ type: '', text: '' });
+  const [isForgotSubmitting, setIsForgotSubmitting] = useState(false);
+
   const isAdminUser = user?.role === 'admin' || user?.role === 'super_admin';
+
+  // Lock browser Back button while an admin is signed in to prevent backing out
+  useEffect(() => {
+    if (!isAuthenticated || !isAdminUser) return undefined;
+    window.history.pushState({ adminLocked: true }, '', window.location.href);
+    const handlePopState = () => {
+      window.history.pushState({ adminLocked: true }, '', window.location.href);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [isAuthenticated, isAdminUser]);
 
   const handleGateLogin = async (e) => {
     e.preventDefault();
@@ -82,6 +101,27 @@ export const AdminPortalPage = () => {
     }
   };
 
+  const handleAdminForgotSubmit = async (e) => {
+    e.preventDefault();
+    if (!forgotEmail.trim()) return;
+    setForgotNotice({ type: '', text: '' });
+    setIsForgotSubmitting(true);
+    try {
+      const res = await authService.forgotPassword(forgotEmail.trim().toLowerCase());
+      setForgotNotice({
+        type: 'success',
+        text: res?.message || 'If an account with that email exists, a password reset link has been sent.',
+      });
+    } catch (err) {
+      setForgotNotice({
+        type: 'error',
+        text: err?.message || 'Unable to process request. Please try again.',
+      });
+    } finally {
+      setIsForgotSubmitting(false);
+    }
+  };
+
   const handleConfirmAdminLogout = async () => {
     setIsLoggingOut(true);
     try {
@@ -104,45 +144,109 @@ export const AdminPortalPage = () => {
           <span className="admin-gate-badge">RESTRICTED ADMIN PORTAL</span>
 
           <div>
-            <h1 className="admin-gate-title">Admin Operations Sign In</h1>
+            <h1 className="admin-gate-title">
+              {isForgotView ? 'Reset Admin Password' : 'Admin Operations Sign In'}
+            </h1>
             <p className="admin-gate-sub">
-              Authorized administrators and super admins only.
+              {isForgotView
+                ? 'Enter your administrator email address and we will send you a password reset link.'
+                : 'Authorized administrators and super admins only.'}
             </p>
           </div>
 
-          {gateError && (
-            <AlertNotice type="error" message={gateError} onClose={() => setGateError('')} />
+          {isForgotView ? (
+            <>
+              {forgotNotice.text && (
+                <AlertNotice
+                  type={forgotNotice.type}
+                  message={forgotNotice.text}
+                  onClose={() => setForgotNotice({ type: '', text: '' })}
+                />
+              )}
+
+              <form onSubmit={handleAdminForgotSubmit} className="auth-native-form">
+                <InputField
+                  id="admin-forgot-email"
+                  name="email"
+                  type="email"
+                  label="Administrator Email"
+                  placeholder="support@c-mopol-gh.com"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  required
+                />
+
+                <div className="form-submit-row">
+                  <Button type="submit" variant="primary" isLoading={isForgotSubmitting} fullWidth>
+                    {isForgotSubmitting ? 'Sending Reset Link...' : 'Send Reset Link'}
+                  </Button>
+                </div>
+              </form>
+
+              <div style={{ textAlign: 'center', marginTop: '0.75rem' }}>
+                <button
+                  type="button"
+                  className="auth-forgot-link"
+                  onClick={() => {
+                    setIsForgotView(false);
+                    setForgotNotice({ type: '', text: '' });
+                  }}
+                >
+                  ← Back to Admin Sign In
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {gateError && (
+                <AlertNotice type="error" message={gateError} onClose={() => setGateError('')} />
+              )}
+
+              <form onSubmit={handleGateLogin} className="auth-native-form">
+                <InputField
+                  id="admin-login-email"
+                  name="email"
+                  type="email"
+                  label="Administrator Email"
+                  placeholder="support@c-mopol-gh.com"
+                  value={adminCreds.email}
+                  onChange={(e) => setAdminCreds((p) => ({ ...p, email: e.target.value }))}
+                  required
+                />
+
+                <InputField
+                  id="admin-login-password"
+                  name="password"
+                  type="password"
+                  label="Password"
+                  placeholder="Enter administrator password"
+                  value={adminCreds.password}
+                  onChange={(e) => setAdminCreds((p) => ({ ...p, password: e.target.value }))}
+                  rightLabelAction={
+                    <button
+                      type="button"
+                      className="auth-forgot-link"
+                      onClick={() => {
+                        setGateError('');
+                        setForgotNotice({ type: '', text: '' });
+                        setForgotEmail(adminCreds.email || '');
+                        setIsForgotView(true);
+                      }}
+                    >
+                      Forgot Password?
+                    </button>
+                  }
+                  required
+                />
+
+                <div className="form-submit-row">
+                  <Button type="submit" variant="primary" isLoading={isGateSubmitting} fullWidth>
+                    {isGateSubmitting ? 'Verifying administrator credentials...' : 'Sign In to Admin Portal'}
+                  </Button>
+                </div>
+              </form>
+            </>
           )}
-
-          <form onSubmit={handleGateLogin} className="auth-native-form">
-            <InputField
-              id="admin-login-email"
-              name="email"
-              type="email"
-              label="Administrator Email"
-              placeholder="support@c-mopol-gh.com"
-              value={adminCreds.email}
-              onChange={(e) => setAdminCreds((p) => ({ ...p, email: e.target.value }))}
-              required
-            />
-
-            <InputField
-              id="admin-login-password"
-              name="password"
-              type="password"
-              label="Password"
-              placeholder="Enter administrator password"
-              value={adminCreds.password}
-              onChange={(e) => setAdminCreds((p) => ({ ...p, password: e.target.value }))}
-              required
-            />
-
-            <div className="form-submit-row">
-              <Button type="submit" variant="primary" isLoading={isGateSubmitting} fullWidth>
-                {isGateSubmitting ? 'Verifying administrator credentials...' : 'Sign In to Admin Portal'}
-              </Button>
-            </div>
-          </form>
 
           <div style={{ textAlign: 'center', marginTop: '0.25rem' }}>
             <Link to="/" style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#64748B' }}>

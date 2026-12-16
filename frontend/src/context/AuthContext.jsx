@@ -12,6 +12,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const sessionToastShownRef = useRef(false);
+  const isIntentionalLogoutRef = useRef(false);
 
   // Email shown during registration verification flow
   const [unverifiedEmail, setUnverifiedEmail] = useState(() => {
@@ -170,17 +171,26 @@ export const AuthProvider = ({ children }) => {
 
   const handleForcedLogout = useCallback(
     (message) => {
+      const lower = String(message || '').toLowerCase();
+      const isDeletedAccount =
+        lower.includes('no longer exists') || lower.includes('not found');
+      const displayMsg = lower.includes('suspended')
+        ? 'Your account has been suspended.'
+        : message || 'Your session has ended. Please sign in again.';
+
       setUser((prev) => {
-        if (prev && !sessionToastShownRef.current) {
+        if (prev && !isDeletedAccount && !sessionToastShownRef.current) {
           sessionToastShownRef.current = true;
-          showToast(
-            message || 'Your session has ended. Please sign in again.',
-            'error',
-            4000,
-          );
+          showToast(displayMsg, 'error', 4000);
+        }
+        if (prev) {
+          isIntentionalLogoutRef.current = true;
           if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin-portal')) {
             navigate('/', { replace: true });
           }
+          setTimeout(() => {
+            isIntentionalLogoutRef.current = false;
+          }, 500);
         }
         return null;
       });
@@ -228,6 +238,7 @@ export const AuthProvider = ({ children }) => {
   const login = useCallback(
     (userData) => {
       sessionToastShownRef.current = false;
+      isIntentionalLogoutRef.current = false;
       setUser(userData);
       setIsAuthModalOpen(false);
       setAuthModalNotice('');
@@ -244,6 +255,7 @@ export const AuthProvider = ({ children }) => {
       try {
         if (typeof window !== 'undefined') {
           sessionStorage.removeItem(MODAL_VIEW_KEY);
+          window.history.replaceState({ cmopolAuthed: true }, '', window.location.href);
         }
       } catch {
         // Ignore storage error
@@ -253,10 +265,14 @@ export const AuthProvider = ({ children }) => {
   );
 
   const logout = useCallback(async () => {
+    isIntentionalLogoutRef.current = true;
     try {
       await authService.logout();
     } finally {
       setUser(null);
+      setTimeout(() => {
+        isIntentionalLogoutRef.current = false;
+      }, 500);
     }
   }, []);
 
@@ -279,6 +295,7 @@ export const AuthProvider = ({ children }) => {
     setSignupDraft,
     login,
     logout,
+    isIntentionalLogoutRef,
     checkAuth,
     markEmailVerified,
     isAuthModalOpen,

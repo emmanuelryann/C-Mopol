@@ -3,10 +3,8 @@ import adminService from '../../services/adminService';
 import { formatPrice } from '../../utils/formatPrice';
 import { AlertNotice } from '../common/AlertNotice';
 import { Icons } from '../home/HomeSVGs';
-import { useToast } from '../../context/ToastContext';
 
 export const AdminUsersSection = ({ currentAdminId, currentAdminRole }) => {
-  const { showToast } = useToast();
   const isSuperAdmin = currentAdminRole === 'super_admin';
 
   const [users, setUsers] = useState([]);
@@ -136,7 +134,6 @@ export const AdminUsersSection = ({ currentAdminId, currentAdminRole }) => {
       await adminService.updateUser(selectedUser._id, payload);
       const msg = `User ${payload.email || selectedUser.email} updated.`;
       setNotice({ type: 'success', text: msg });
-      showToast(msg, 'success');
       setSelectedUser(null);
       loadUsers();
     } catch (err) {
@@ -153,7 +150,6 @@ export const AdminUsersSection = ({ currentAdminId, currentAdminRole }) => {
       const res = await adminService.revokeUserSessions(selectedUser._id);
       const msg = res?.message || 'All sessions revoked.';
       setNotice({ type: 'success', text: msg });
-      showToast(msg, 'success');
       setUserSessions([]);
       setSelectedUser(null);
       loadUsers();
@@ -171,7 +167,6 @@ export const AdminUsersSection = ({ currentAdminId, currentAdminRole }) => {
       const res = await adminService.deleteUser(selectedUser._id);
       const msg = res?.message || `User ${selectedUser.email} deleted.`;
       setNotice({ type: 'success', text: msg });
-      showToast(msg, 'success');
       setSelectedUser(null);
       setConfirmDeleteUser(false);
       loadUsers();

@@ -78,14 +78,16 @@ import { PaymentCallbackPage } from './components/pages/PaymentCallbackPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 
 const ProtectedRoute = ({ component: Component, ...rest }) => {
-  const { isAuthenticated, isLoading, openAuthModal } = useAuth();
+  const { isAuthenticated, isLoading, openAuthModal, isIntentionalLogoutRef } = useAuth();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       navigate('/', { replace: true });
-      openAuthModal('signup', 'Please create an account or sign in to access this page.');
+      if (!isIntentionalLogoutRef?.current) {
+        openAuthModal('signup', 'Please create an account or sign in to access this page.');
+      }
     }
-  }, [isLoading, isAuthenticated, openAuthModal]);
+  }, [isLoading, isAuthenticated, openAuthModal, isIntentionalLogoutRef]);
 
   if (isLoading || !isAuthenticated) {
     return null;

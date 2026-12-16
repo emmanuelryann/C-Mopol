@@ -37,7 +37,7 @@ const authenticate = async (req, res, next) => {
     }
 
     if (user.status !== 'active') {
-      const error = new Error('Your account has been suspended or deleted.');
+      const error = new Error('Your account has been suspended.');
       error.statusCode = 403;
       return next(error);
     }
