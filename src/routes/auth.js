@@ -1514,6 +1514,7 @@ router.post(
 
       res.status(200).json({
         success: true,
+        role: user.role,
         message:
           'Password reset successful. Please log in with your new password.',
       });

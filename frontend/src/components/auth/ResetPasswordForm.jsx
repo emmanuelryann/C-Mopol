@@ -28,10 +28,20 @@ export const ResetPasswordForm = ({ token: propToken = '' }) => {
   const resetMutation = useMutation({
     mutationFn: ({ token, password }) => authService.resetPassword({ token, password }),
     onSuccess: (data) => {
-      setSuccessMessage(data?.message || 'Password reset successful! Redirecting to homepage...');
+      const isAdminRole = data?.role === 'admin' || data?.role === 'super_admin';
+      setSuccessMessage(
+        data?.message ||
+          (isAdminRole
+            ? 'Password reset successful! Redirecting to Admin Portal...'
+            : 'Password reset successful! Redirecting to homepage...'),
+      );
       setTimeout(() => {
-        navigate('/');
-        openAuthModal('login', 'Password reset successful! Please sign in with your new password.');
+        if (isAdminRole) {
+          navigate('/admin-portal');
+        } else {
+          navigate('/');
+          openAuthModal('login', 'Password reset successful! Please sign in with your new password.');
+        }
       }, 1500);
     },
   });
