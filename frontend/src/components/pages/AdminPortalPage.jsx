@@ -170,7 +170,7 @@ export const AdminPortalPage = () => {
                   name="email"
                   type="email"
                   label="Administrator Email"
-                  placeholder="support@c-mopol-gh.com"
+                  placeholder="Enter admin email address"
                   value={forgotEmail}
                   onChange={(e) => setForgotEmail(e.target.value)}
                   required
@@ -208,7 +208,7 @@ export const AdminPortalPage = () => {
                   name="email"
                   type="email"
                   label="Administrator Email"
-                  placeholder="support@c-mopol-gh.com"
+                  placeholder="Enter admin email address"
                   value={adminCreds.email}
                   onChange={(e) => setAdminCreds((p) => ({ ...p, email: e.target.value }))}
                   required
